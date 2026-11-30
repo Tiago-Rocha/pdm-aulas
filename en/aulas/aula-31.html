@@ -49,170 +49,30 @@
 <section class="slide title" data-part="Start">
   <p class="kicker">Lesson 31 · Week 13 · Monday, 30 November 2026 · 16:00 to 18:00</p>
   <h1>Postmortems, Claude practice test and sprint 3</h1>
-  <p class="lead">Four real incidents and what each one teaches our app. Twenty questions like the ones in Anthropic's exam, on your phone. Then the last stretch before the review.</p>
-  <aside class="notes">Timing: postmortems 16:00 to 16:35, the certification and the warm-up question 16:35 to 16:45, practice test 16:45 to 17:15, traps 17:15 to 17:25, sprint 3 from 17:25 to 18:00. If time is short, go quickly through the table of 13 and the five domains slide. The practice test does not count towards the grade and is not in test 2: it shows the kind of questions a company asks people who build with agents.</aside>
+  <p class="lead">Four real accidents and what each one teaches our app. Twenty questions like the ones in Anthropic's exam, on your phone. Then the last hour before the review.</p>
+  <aside class="notes">Timing: postmortems 16:00 to 16:10, the certification and the warm-up question 16:10 to 16:20, practice test 16:20 to 16:50, traps 16:50 to 17:00, sprint 3 from 17:00 to 18:00. The practice test does not count towards the grade and is not in test 2: it shows the kind of questions a company asks people who build with agents.</aside>
 </section>
 
 <section class="slide" data-part="Postmortems">
-  <h2>What a postmortem is</h2>
+  <h2>Postmortem: the report of an accident</h2>
   <ul>
-    <li>A write-up made <strong>after</strong> an incident: what happened, hour by hour, why, and what will change.</li>
-    <li>It does not look for someone to blame. It looks for what let a small error become a big problem.</li>
-    <li>Four questions in every one: <strong>how it started, why we didn't see it, how we got out, what changes</strong>.</li>
+    <li>When a big service goes down, the company later publishes what happened, hour by hour.</li>
+    <li>It doesn't point fingers. It answers four questions: <strong>how it started, why we didn't notice, how we got out, what changes</strong>.</li>
+    <li>They are public and free. Today we look at four, one minute each.</li>
   </ul>
-  <p class="fonte">Picked from a list of 20 public postmortems shared by Raman Walia on LinkedIn. Every fact has its source on the slide.</p>
-  <aside class="notes">Open with: "who has seen an app say 'something went wrong'?". Say these are public and free, written by the companies themselves. Detection and recovery almost always fail on simple things: an email that never arrives, a tool that depends on what is down. Time: about 6 minutes per case.</aside>
+  <aside class="notes">Open with: "who has seen an app say 'something went wrong'?". The idea to get across: big accidents almost always start with a small, ordinary mistake, and what makes them big is that nobody notices in time.</aside>
 </section>
 
 <section class="slide" data-part="Postmortems">
-  <h2>GitLab, 2017: the backups nobody tested</h2>
-  <div class="stats">
-    <div class="stat mau"><b>~18 h</b><span>GitLab.com down</span><small>original text: "about 18 hours"</small></div>
-    <div class="stat"><b>~300 GB</b><span>deleted from the primary by mistake</span><small>by an engineer, ~23:30 UTC</small></div>
-    <div class="stat mau"><b>~6 h</b><span>of data lost</span><small>only a manual LVM snapshot saved the rest</small></div>
-  </div>
-  <ul class="curta">
-    <li><code>pg_dump</code> had been failing for days (version 9.2 against PostgreSQL 9.6) and the email alert was <strong>rejected</strong> for lack of DMARC.</li>
-    <li>Quote: "we were never aware of the backups failing, until it was too late."</li>
-  </ul>
-  <p class="fonte">Source: GitLab, "Postmortem of database outage of January 31" (about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/). Estimated loss: ~5,000 projects, ~5,000 comments, ~700 accounts.</p>
-  <aside class="notes">According to the text: pg_dump was failing, Azure snapshots were not enabled for the databases, the S3 bucket was empty and only the ~6 h LVM snapshot saved the data. The loss was from 17:20 to 23:30 UTC. What to say: a backup that was never restored is a hope. The 18 h copy took long because the disks were slow (~60 Mbps). The good side: the recovery was live-streamed, with a peak of ~5,000 viewers.</aside>
-</section>
-
-<section class="slide" data-part="Postmortems">
-  <h2>GitLab: what we do in our app</h2>
-  <ul>
-    <li><strong>An alert that really arrives.</strong> An OpenObserve alert for your app's errors, and proof that the email arrives, from an error triggered on purpose.</li>
-    <li><strong>Restore drill.</strong> Delete the app from the phone, install it again and see what came back (session, favourites, trails) and what was lost.</li>
-    <li>What lives only on the phone has no backup: decide what has to go to the API.</li>
-  </ul>
-  <aside class="notes">The groups already send logs to OpenObserve. Link to the case: GitLab's alert existed, but nobody received it. The restore drill takes two minutes and ties in with favourites in the API for sprint 3.</aside>
-</section>
-
-<section class="slide" data-part="Postmortems">
-  <h2>CrowdStrike, 2024: 21 fields, 20 values</h2>
-  <div class="linha">
-    <span class="h">Feb 2024</span><span>Sensor 7.11 defines a template type with <strong>21</strong> fields, but the code only supplies <strong>20</strong>. Nobody notices.</span>
-    <span class="h">19 Jul 2024</span><span>Two new instances of the content file pass the validator, which checks for 21. The sensor reads the 21st value, which does not exist.</span>
-    <span class="h mau">Result</span><span>Out-of-bounds read on the input array.</span>
-  </div>
-  <ul class="curta">
-    <li>The validator and the code disagreed about the <strong>same number</strong>.</li>
-    <li>The new instances were not rolled out in stages: the report admits they should have been.</li>
-  </ul>
-  <p class="fonte">Source: CrowdStrike, "Channel File 291 Incident Root Cause Analysis", 6 Aug 2024 (PDF).</p>
-  <aside class="notes">The point: it was configuration (data), not code, and it went out without the pace of a normal release. The report's mitigations: bounds checks on the array at runtime, validating the number of fields at compile time, broader tests, staged rollout with canary, and giving customers control over when they receive content. The sentence "Rapid Response Content is configuration data; it is not code" is in the text. If the case was covered last week, go quickly and stay on the next slide.</aside>
-</section>
-
-<section class="slide" data-part="Postmortems">
-  <h2>CrowdStrike: what we do in our app</h2>
-  <ul>
-    <li><strong>An API response that doesn't match.</strong> A missing field, an extra one, a <code>null</code>. The app must not crash: it shows an error and carries on.</li>
-    <li><strong>Staged rollout.</strong> In the Play console, publish to 10 % and only then to 100 %.</li>
-  </ul>
-<pre data-title="lib/models/trail.dart"><code class="language-dart">factory Trail.fromJson(Map&lt;String, dynamic> j) {
-  final name = j['name'];
-  final km = j['km'];
-  if (name is! String || km is! num) {
-    throw FormatException('Invalid trail: $j');
-  }
-  return Trail(name: name, km: km.toDouble());
-}</code></pre>
-  <aside class="notes">The opposite: j['km'] as double blows up if an integer arrives. Ask them to hunt in their project for an "as" or a "!" on network data: good work for sprint 3.</aside>
-</section>
-
-<section class="slide" data-part="Postmortems">
-  <h2>Cloudflare, 2025: the file that doubled</h2>
-  <div class="stats">
-    <div class="stat mau"><b>~6 h</b><span>from 11:20 to 17:06 UTC</span><small>HTTP 5xx errors on the CDN and security</small></div>
-    <div class="stat"><b>200</b><span>feature limit</span><small>typical use: ~60</small></div>
-    <div class="stat mau"><b>2×</b><span>the file size</span><small>duplicated rows in the query</small></div>
-  </div>
-  <div class="linha">
-    <span class="h">11:05</span><span>Permissions change on the ClickHouse database.</span>
-    <span class="h">11:31</span><span>The first automated test detects the problem.</span>
-    <span class="h mau">14:24</span><span>Propagation of the bad file stops; 14:30 main impact resolved.</span>
-  </div>
-  <p class="fonte">Source: Cloudflare, "Cloudflare outage on November 18, 2025" (blog.cloudflare.com/18-november-2025-outage/). The text states it was not an attack: "not caused, directly or indirectly, by a cyber attack".</p>
-  <aside class="notes">Finding the cause failed: the team suspected a DDoS attack, and the status page happened to be down at the same time, which reinforced the suspicion. The code unwrapped an error and panicked. Promised action: treat internally generated files "like user input", and more global kill switches.</aside>
-</section>
-
-<section class="slide" data-part="Postmortems">
-  <h2>Cloudflare: what we do in our app</h2>
-  <ul>
-    <li><strong>Everything from outside is user input</strong>, even if it comes from our own API or from PostHog flags.</li>
-    <li><strong>Default value.</strong> If the flag fails or is slow, the app uses a safe value and doesn't wait.</li>
-    <li><strong>Last good value.</strong> If the new response is invalid, show the previous cached one with an "old data" notice.</li>
-  </ul>
-  <aside class="notes">Concrete example: yesterday's forecast with a yellow notice beats a red screen. Ask the class what their app shows today if the pdm-api returns garbage.</aside>
-</section>
-
-<section class="slide" data-part="Postmortems">
-  <h2>Microsoft 365, Nov 2026: a bug 4 months old</h2>
-  <div class="linha">
-    <span class="h">Jul</span><span>A change starts a staged rollout and runs for 3 months without problems.</span>
-    <span class="h">12 Nov 01:07</span><span>Teams moves to the gateway that serves Exchange; load rises slowly.</span>
-    <span class="h mau">16:03 UTC</span><span>Monitoring detects more connection errors. 16:20: high-priority alert.</span>
-    <span class="h mau">&lt; 2 h</span><span>The defect shows up across the whole fleet. At worst, over 80 % of servers not responding.</span>
-    <span class="h">13 Nov 16:10</span><span>Incident over: about 24 hours.</span>
-  </div>
-  <p class="fonte">Source: Microsoft, Preliminary Post Incident Report, Microsoft 365, EX1550543/MO1550821, 15 Nov 2026 (PDF). Preliminary: the final report may change the facts.</p>
-  <aside class="notes">Three factors together: the latent bug (lock contention in Windows), a load spike from a Teams failover about 15 h earlier, and ~14 % of capacity out of service. Message: nothing failed on its own. It happened three weeks ago, so ask who noticed it.</aside>
-</section>
-
-<section class="slide" data-part="Postmortems">
-  <h2>When the servers come back, the traffic kills them again</h2>
-  <ul>
-    <li>Each server that went down pushed its load onto the rest: a <strong>cascade</strong>.</li>
-    <li>Coming back, each server was instantly "drowned" by the waiting traffic and fell again.</li>
-    <li>Recovery had to be <strong>gradual</strong>: take groups of servers out, fix them and return them bit by bit.</li>
-    <li>At Clerk (Feb 2026), one customer's aggressive retries made the spike worse.</li>
-  </ul>
-  <p class="fonte">Sources: Microsoft (report above); Clerk, "Postmortem: Clerk System Outage (February 19, 2026)" (clerk.com/blog/2026-02-19-system-outage-postmortem).</p>
-  <aside class="notes">Link to the app: our app is the client that can make a problem worse. Careful with Clerk: the text says they identified a customer with a traffic spike and aggressive retries at 16:32/16:50 UTC, but the root cause was a "query plan flip" in the database. Do not say the retries were the cause.</aside>
-</section>
-
-<section class="slide" data-part="Postmortems">
-  <h2>Microsoft: what we do in our app</h2>
-  <ul>
-    <li><strong>Exponential backoff with jitter.</strong> Wait 1 s, 2 s, 4 s, plus a little random extra, and give up after a few tries.</li>
-    <li>Never retry in a tight loop with no limit.</li>
-  </ul>
-<pre data-title="lib/services/retry.dart"><code class="language-dart">Future&lt;T> withRetry&lt;T>(Future&lt;T> Function() request) async {
-  var wait = const Duration(seconds: 1);
-  for (var i = 0; ; i++) {
-    try { return await request(); }
-    catch (e) {
-      if (i == 3) rethrow;
-      final jitter = Random().nextInt(500);
-      await Future.delayed(wait + Duration(milliseconds: jitter));
-      wait *= 2;
-    }
-  }
-}</code></pre>
-  <aside class="notes">Needs import 'dart:math'. The jitter keeps all the phones from retrying in the same millisecond. If anyone wants to try it in the sprint: apply it to the pdm-api call and turn off the emulator's network.</aside>
-</section>
-
-<section class="slide" data-part="Postmortems">
-  <h2>13 more to read at home</h2>
+  <h2>Four accidents, four lessons</h2>
   <div class="table-wrap"><table class="compacta">
-    <tr><th>Case</th><th>In one line (according to the text)</th></tr>
-    <tr><td>Cloudflare, Jul 2019</td><td>A WAF regex locked up the CPUs: 27 min, 13:42 to 14:09 UTC</td></tr>
-    <tr><td>AWS S3, Feb 2017</td><td>A command removed more servers than intended: ~4 h</td></tr>
-    <tr><td>Facebook, Oct 2021</td><td>A maintenance command cut the backbone; DNS went down and the tools with it</td></tr>
-    <tr><td>GitHub, Oct 2018</td><td>43 s without connectivity left two databases disagreeing: 24 h 11 min</td></tr>
-    <tr><td>Roblox, Oct 2021</td><td>A single Consul cluster: 73 h according to Roblox</td></tr>
-    <tr><td>Atlassian, Apr 2022</td><td>A script deleted 883 sites from mixed-up IDs; 14 days for some customers</td></tr>
-    <tr><td>Fastly, Jun 2021</td><td>A customer's valid config triggered a bug: 85 % of the network with errors</td></tr>
-    <tr><td>Slack, Jan 2021</td><td>First working day spike, AWS Transit Gateway overloaded</td></tr>
-    <tr><td>AWS us-east-1, Oct 2025</td><td>Race condition in DynamoDB's DNS: ~14 h 32</td></tr>
-    <tr><td>Azure Front Door, Oct 2025</td><td>Incompatible metadata: 8 h 24 (15:41 to 00:05 UTC)</td></tr>
-    <tr><td>Cloudflare, 5 Dec 2025</td><td>A killswitch: 25 min, ~28 % of HTTP traffic</td></tr>
-    <tr><td>Datadog, Mar 2023</td><td>A systemd update deleted routes: several regions down</td></tr>
-    <tr><td>Knight Capital, 2012</td><td>Old code reactivated: 4 million orders, over $460M lost (SEC)</td></tr>
+    <tr><th>Who</th><th>What happened</th><th>In our app</th></tr>
+    <tr><td><strong>GitLab</strong>, 2017</td><td>The database was deleted by mistake and the backups didn't work.</td><td>Test the restore, not just the backup.</td></tr>
+    <tr><td><strong>CrowdStrike</strong>, 2024</td><td>A file with one field missing stopped airports and banks.</td><td>Bad API data: an error, not a crash.</td></tr>
+    <tr><td><strong>Cloudflare</strong>, 2025</td><td>A file doubled in size and ChatGPT and X failed for hours.</td><td>If it fails, safe value and move on.</td></tr>
+    <tr><td><strong>Microsoft 365</strong>, 2026</td><td>Outlook and Teams down for a day: each server that came back fell again.</td><td>Retry calmly: 1&nbsp;s, 2&nbsp;s, 4&nbsp;s.</td></tr>
   </table></div>
-  <p class="fonte">Each line comes from the company's original write-up.</p>
-  <aside class="notes">Not for class time. If there is a spare minute: in each one, how did detection fail? Almost always because the tools depended on what was down.</aside>
+  <aside class="notes">One minute per row, told as a story. GitLab (31/01/2017): pg_dump was failing because of mismatched versions and the alert email was being rejected; only a manual copy from 6 h earlier saved the rest; the recovery was live-streamed. CrowdStrike (19/07/2024): the validator expected 21 fields and the code only supplied 20; the file was "configuration, not code" and went to everyone at once, with no staged rollout. Cloudflare (18/11/2025): a database permissions change made a query return duplicated rows; the file went over the 200-entry limit and the code crashed; at first they thought it was an attack. Microsoft (12 and 13/11/2026, preliminary report): a four-month-old bug only showed up under high load; over 80 % of servers not responding at the worst point; recovery was gradual. Closing question: which of these could already happen in your app today? Sources: each company's postmortem, from a list of 20 shared by Raman Walia on LinkedIn.</aside>
 </section>
 
 <section class="slide" data-part="Certification">
@@ -288,7 +148,7 @@
 </section>
 
 <section class="slide" data-part="Sprint 3">
-  <h2>Sprint 3: the last stretch before the review</h2>
+  <h2>Sprint 3: the last hour before the review</h2>
   <div class="cols">
     <div>
       <h3>On <code>main</code> by tomorrow night</h3>
