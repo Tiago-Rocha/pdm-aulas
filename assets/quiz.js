@@ -21,7 +21,7 @@
       level: "Nível",
       f1: "perguntas", f2: "domínios", f3: "para passar", f4: "por pergunta",
       go: "Começar", resume: "Continuar", restart: "Recomeçar", setsT: "Conjuntos de 20",
-      other: "English version", of: "de", next: "Seguinte", last: "Ver resultado",
+      other: "English version", light: "Tema claro", dark: "Tema escuro", of: "de", next: "Seguinte", last: "Ver resultado",
       right: "Certo", wrong: "Errado", pass: "Passavas na prova", fail: "Ainda não passavas",
       scaleNote: "Escala da prova: 100 a 1000. Passa com 720.",
       byDom: "Por domínio", review: "As que falhaste", none: "Não falhaste nenhuma. Mostra ao professor.",
@@ -47,7 +47,7 @@
       level: "Level",
       f1: "questions", f2: "domains", f3: "to pass", f4: "per question",
       go: "Start", resume: "Continue", restart: "Start over", setsT: "Sets of 20",
-      other: "Versão em português", of: "of", next: "Next", last: "See result",
+      other: "Versão em português", light: "Light theme", dark: "Dark theme", of: "of", next: "Next", last: "See result",
       right: "Correct", wrong: "Wrong", pass: "You would pass the exam", fail: "Not a pass yet",
       scaleNote: "Exam scale: 100 to 1000. Pass mark is 720.",
       byDom: "By domain", review: "The ones you missed", none: "You missed none. Show the teacher.",
@@ -208,6 +208,26 @@
     ]
   }[LANG];
 
+  /* Tema: claro ou escuro como o sistema, a não ser que a pessoa tenha escolhido no botão. */
+  var THEME_KEY = "pdm-quiz-theme", LIGHT = window.matchMedia("(prefers-color-scheme: light)");
+  var ROOT = document.documentElement, META = document.querySelector('meta[name="theme-color"]');
+  function isLight() { return ROOT.classList.contains("light") || (!ROOT.classList.contains("dark") && LIGHT.matches); }
+  function applyTheme(t) {
+    ROOT.classList.toggle("light", t === "light"); ROOT.classList.toggle("dark", t === "dark");
+    if (META) META.setAttribute("content", isLight() ? "#f5f6f8" : "#0b0f14");
+    Array.prototype.forEach.call(document.querySelectorAll(".theme"), function (b) { b.textContent = isLight() ? T.dark : T.light; });
+  }
+  function themeLink() { return '<a href="#" class="theme">' + (isLight() ? T.dark : T.light) + "</a>"; }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".theme");
+    if (!b) return;
+    e.preventDefault();
+    var t = isLight() ? "dark" : "light";
+    try { localStorage.setItem(THEME_KEY, t); } catch (err) {}
+    applyTheme(t);
+  });
+  if (LIGHT.addEventListener) LIGHT.addEventListener("change", function () { applyTheme(null); try { applyTheme(localStorage.getItem(THEME_KEY)); } catch (err) {} });
+
   /* Projeção: ecrã grande com rato. A letra base cresce até o ecrã ficar cheio. */
   var PROJ = window.matchMedia("(min-width: 900px) and (hover: hover)");
   var fitTo = null;
@@ -321,7 +341,7 @@
     var v = el('<section class="intro hub">' + dots(5) + "<h1>" + T.hubTitle + "</h1><p>" + T.hubIntro + "</p>" +
       '<div class="certs"></div><div class="qr"><img alt="QR" src="' + app.getAttribute("data-qr") + '"></div>' +
       '<p class="small">' + T.creditHub + ' <a href="' + BANK_SRC + '" target="_blank" rel="noopener">GitHub</a> · <a href="' + SRC + '" target="_blank" rel="noopener">Anas Riad</a></p>' +
-      '<p class="small"><a href="' + app.getAttribute("data-other") + '">' + T.other + "</a></p></section>");
+      '<p class="small"><a href="' + app.getAttribute("data-other") + '">' + T.other + "</a> · " + themeLink() + "</p></section>");
     var box = $(".certs", v);
     ORDER.forEach(function (c, n) {
       var tx = T.certs[c], decks = decksOf(c), tot = 0, done = 0, best = 0;
@@ -359,7 +379,7 @@
       '<h3 class="setsT">' + T.setsT + '</h3><div class="sets main"></div>' +
       (EXTRAS.length ? '<div class="more"><h2>' + T.more + "</h2><p>" + T.moreTxt + ' <a href="' + SRC + '" target="_blank" rel="noopener">' + T.src + '</a></p><div class="sets extra"></div></div>' : "") +
       '<p class="small">' + (T.enNote ? T.enNote + " " : "") + T.credit + ' <a href="' + BANK_SRC + '" target="_blank" rel="noopener">GitHub</a></p>' +
-      '<p class="small"><a href="' + app.getAttribute("data-hub") + '">' + T.all + '</a> · <a href="' + app.getAttribute("data-other") + '">' + T.other + "</a></p></section>");
+      '<p class="small"><a href="' + app.getAttribute("data-hub") + '">' + T.all + '</a> · <a href="' + app.getAttribute("data-other") + '">' + T.other + "</a> · " + themeLink() + "</p></section>");
     $(".go", v).addEventListener("click", function () { open(next); });
     var ms = $(".sets.main", v);
     DECKS.forEach(function (dk, n) { ms.appendChild(setBtn(dk, (n % 5) + 1)); });
@@ -473,5 +493,6 @@
     window.scrollTo(0, 0);
   }
 
+  try { applyTheme(localStorage.getItem(THEME_KEY)); } catch (err) { applyTheme(null); }
   if (CERT && DECKS.length) intro(); else hub();
 })();
