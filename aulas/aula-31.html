@@ -3,10 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aula 31 · Build e assinatura · PDM</title>
+<title>Aula 31 · Postmortems, simulado da certificação Claude e sprint 3 · PDM</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📱</text></svg>">
 <link rel="stylesheet" href="../assets/style.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<style>
+/* Números grandes */
+.deck .slide .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: .6em 0 .7em; }
+.deck .slide .stat { border: 1px solid var(--border); border-radius: 14px; padding: .6em .9em; background: var(--surface); }
+.deck .slide .stat b { display: block; font-size: 2.3em; line-height: 1.05; color: var(--accent); letter-spacing: -.02em; }
+.deck .slide .stat span { display: block; font-weight: 600; margin-top: .2em; }
+.deck .slide .stat small { display: block; color: var(--muted); font-size: .75em; margin-top: .2em; }
+.deck .slide .fonte { color: var(--muted); font-size: .7em; margin: .4em 0 0; }
+/* Postmortems */
+.deck .slide .linha { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .3em 1em; margin: .4em 0; font-size: .9em; }
+.deck .slide .linha .h { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent); }
+.deck .slide .linha .h.mau { color: var(--danger); }
+.deck .slide .stat.mau b { color: var(--danger); }
+/* Opções da pergunta de exemplo */
+.deck .slide ol.opcoes { list-style: upper-alpha; margin: .4em 0 0; padding-left: 1.6em; }
+.deck .slide ol.opcoes li { padding: .3em .2em; }
+.deck .slide ol.opcoes li::marker { font-weight: 700; color: var(--accent); }
+.deck .slide .cenario { border-left: 4px solid var(--accent); padding: .2em 0 .2em .9em; margin: .4em 0 .6em; }
+/* Peso dos domínios */
+.deck .slide .peso { display: inline-block; height: .55em; border-radius: 99px; background: var(--accent); vertical-align: middle; margin-right: .5em; }
+.deck .slide td:has(> .peso) { white-space: nowrap; }
+@media (min-width: 900px) { html.proj .deck .slide .lab-qr { grid-template-columns: min(52vh, 520px) 1fr; } html.proj .deck .slide .lab-qr .lab-url { font-size: 1.25rem; } }
+</style>
 </head>
 <body data-aula="31">
 <header class="site"><div class="wrap">
@@ -25,400 +48,292 @@
 
 <section class="slide title" data-part="Início">
   <p class="kicker">Aula 31 · Semana 13 · Segunda, 30 de novembro de 2026 · 16:00 às 18:00</p>
-  <h1>Build e assinatura</h1>
-  <p class="lead">Teoria: assinatura de aplicações no Android e no iOS, versionamento aceite pelas lojas, flavors e ambientes, segredos de build. Prática: build de release assinado com uma chave do grupo, app bundle, versionamento e flavors dev e prod.</p>
-  <div class="meta"><span>Repo: pdm-aula-31</span></div>
-  <aside class="notes">Pergunta quem já tem o JDK acessível na linha de comandos (keytool). Em Windows, o keytool está em C:\Program Files\Android\Android Studio\jbr\bin; quem não o tiver no PATH usa o caminho completo. Mostra o teu keystore de produção no gestor de palavras-passe (sem abrir) para deixar claro onde é que uma chave real vive.</aside>
+  <h1>Postmortems, simulado Claude e sprint 3</h1>
+  <p class="lead">Quatro incidentes reais e o que cada um ensina à nossa app. Vinte perguntas como as da prova da Anthropic, no vosso telemóvel. Depois, a última parte antes da review.</p>
+  <aside class="notes">Tempos: postmortems 16:00 a 16:35, certificação e exemplo 16:35 a 16:45, simulado 16:45 a 17:15, armadilhas 17:15 a 17:25, sprint 3 de 17:25 às 18:00. Se o tempo apertar, a tabela dos 13 e o slide dos cinco domínios passam depressa. O simulado não conta para a nota nem sai no teste 2: é para verem que tipo de perguntas uma empresa faz a quem trabalha com agentes.</aside>
 </section>
 
-<section class="slide" data-part="Objetivos">
-  <h2>No fim desta aula consegues</h2>
+<section class="slide" data-part="Postmortems">
+  <h2>O que é um postmortem</h2>
   <ul>
-    <li>Explicar o que uma assinatura digital prova numa app e o que acontece quando a chave se perde, no Android e no iOS.</li>
-    <li>Criar um keystore, ligá-lo ao Gradle com <code>key.properties</code> fora do repositório e gerar um app bundle assinado.</li>
-    <li>Distinguir <code>versionName</code> de <code>versionCode</code> e aplicar as regras das lojas ao <code>version</code> do <code>pubspec.yaml</code>.</li>
-    <li>Configurar flavors dev e prod com application id e ícone diferentes, e injetar configuração de build com <code>--dart-define</code>.</li>
-    <li>Descrever certificados, provisioning profiles e automatic signing no iOS.</li>
+    <li>Um texto escrito <strong>depois</strong> de um incidente: o que aconteceu, hora a hora, porquê, e o que vai mudar.</li>
+    <li>Não procura culpados. Procura o que deixou um erro pequeno virar um problema grande.</li>
+    <li>Quatro perguntas em todos: <strong>como começou, porque não o vimos, como saímos, o que muda</strong>.</li>
   </ul>
+  <p class="fonte">Seleção a partir de uma lista de 20 postmortems públicos partilhada por Raman Walia no LinkedIn. Cada facto tem a fonte no próprio slide.</p>
+  <aside class="notes">Abrir com: "quem já viu uma app a dizer 'algo correu mal'?". Dizer que são públicos e gratuitos, e que as próprias empresas os escrevem. A deteção e a recuperação falham quase sempre em coisas simples: um email que não chega, uma ferramenta que depende do que está em baixo. Tempo: cerca de 6 minutos por caso.</aside>
 </section>
 
-<section class="slide" data-part="Teoria">
-  <h2>Assinatura: porque existe (1 de 2)</h2>
+<section class="slide" data-part="Postmortems">
+  <h2>GitLab, 2017: os backups que ninguém testou</h2>
+  <div class="stats">
+    <div class="stat mau"><b>~18 h</b><span>GitLab.com em baixo</span><small>texto original: "about 18 hours"</small></div>
+    <div class="stat"><b>~300 GB</b><span>apagados do primário por engano</span><small>por um engenheiro, ~23:30 UTC</small></div>
+    <div class="stat mau"><b>~6 h</b><span>de dados perdidos</span><small>só um snapshot LVM manual salvou o resto</small></div>
+  </div>
+  <ul class="curta">
+    <li>O <code>pg_dump</code> falhava há dias (versão 9.2 contra PostgreSQL 9.6) e o alerta por email era <strong>rejeitado</strong> por falta de DMARC.</li>
+    <li>Citação: "we were never aware of the backups failing, until it was too late."</li>
+  </ul>
+  <p class="fonte">Fonte: GitLab, "Postmortem of database outage of January 31" (about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/). Estimativa de perda: ~5 000 projetos, ~5 000 comentários, ~700 contas.</p>
+  <aside class="notes">Segundo o texto: o pg_dump falhava, os snapshots Azure não estavam ativos nas bases de dados, o bucket S3 estava vazio e só o snapshot LVM de ~6 h salvou os dados. A perda foi das 17:20 às 23:30 UTC. O que dizer: um backup que nunca foi restaurado é uma esperança. A cópia de 18 h demorou porque os discos eram lentos (~60 Mbps). Bom lado: a transmissão em direto da recuperação, com pico de ~5 000 espetadores.</aside>
+</section>
+
+<section class="slide" data-part="Postmortems">
+  <h2>GitLab: o que fazemos na nossa app</h2>
   <ul>
-    <li>Assinar é calcular um resumo (hash) do pacote e cifrá-lo com uma <strong>chave privada</strong>. O certificado com a chave pública viaja dentro do pacote.</li>
-    <li>Prova duas coisas: <strong>quem construiu</strong> a app (a mesma chave é o mesmo autor) e que o pacote <strong>não foi alterado</strong> depois de assinado.</li>
-    <li>O sistema operativo só aceita uma atualização se o package name e a chave forem os mesmos da versão instalada. É isto que impede uma app falsa de substituir a tua.</li>
-    <li>Não prova que a app é segura, nem que o código presta. Prova identidade e integridade, mais nada.</li>
-    <li>Toda a app instalada num telemóvel está assinada, incluindo as de debug: o Flutter usa <code>~/.android/debug.keystore</code>, gerado na primeira compilação, diferente em cada máquina.</li>
+    <li><strong>Alerta que chega mesmo.</strong> Um alerta no OpenObserve para os erros da vossa app, e a prova de que o email chega, a partir de um erro provocado de propósito.</li>
+    <li><strong>Ensaio de restauro.</strong> Apagar a app do telemóvel, instalar outra vez e ver o que voltou (sessão, favoritos, trilhos) e o que se perdeu.</li>
+    <li>O que está só no telemóvel não tem backup: decidir o que tem de ir para a API.</li>
   </ul>
-  <p><strong>Para os testes:</strong> a assinatura prova autoria e integridade; não prova qualidade nem segurança.</p>
-  <div class="callout"><strong>Analogia</strong> A assinatura é o selo de um notário. Prova quem fez a app (a mesma chave é o mesmo autor) e que ninguém a alterou pelo caminho (o hash bate certo). Não diz nada sobre o conteúdo do documento: um contrato mau com selo continua a ser um contrato mau.</div>
-  <aside class="notes">Exemplo real que já apanhou grupos: o colega A instala a app de debug no telemóvel do colega B; depois B tenta correr flutter run e recebe INSTALL_FAILED_UPDATE_INCOMPATIBLE, porque a chave de debug de cada portátil é diferente. A solução é desinstalar. Isto é a assinatura a funcionar.</aside>
+  <aside class="notes">Os grupos já mandam logs para o OpenObserve. Ligação ao caso: o alerta do GitLab existia, mas ninguém o recebia. O ensaio de restauro faz-se em dois minutos e liga aos favoritos na API da sprint 3.</aside>
 </section>
 
-<section class="slide">
-  <h2>Assinatura: perder a chave (2 de 2)</h2>
-  <div class="table-wrap"><table>
-  <thead><tr><th></th><th>Android sem Play App Signing</th><th>Android com Play App Signing</th><th>iOS</th></tr></thead>
-  <tbody>
-  <tr><td>Quem tem a chave final</td><td>Tu, num ficheiro <code>.jks</code></td><td>A Google guarda a <em>app signing key</em>; tu assinas com uma <em>upload key</em></td><td>A Apple assina para a loja; tu tens certificados que expiram ao fim de um ano</td></tr>
-  <tr><td>Se perdes a tua chave</td><td>Nunca mais atualizas a app. Publicas outra com outro package name e perdes utilizadores, avaliações e histórico</td><td>Pedes à Google uma nova upload key e continuas</td><td>Revogas o certificado e crias outro. Incómodo, não catástrofe</td></tr>
-  <tr><td>Estado atual</td><td>Só apps antigas</td><td>Obrigatório para apps novas desde 2021</td><td>Sempre foi assim</td></tr>
-  </tbody></table></div>
-  <div class="callout warn"><strong>Mesmo com Play App Signing</strong> O keystore e as palavras-passe vivem no gestor de palavras-passe da equipa, com cópia de segurança. Nunca no repositório, nunca só no portátil de uma pessoa.</div>
-  <div class="callout"><strong>Analogia</strong> A keystore é o próprio carimbo do notário. Quem o perde nunca mais consegue assinar uma atualização como sendo a mesma app: para o sistema, uma app com outro carimbo é outra app. O Play App Signing é a Google a guardar uma cópia do carimbo final; a tua upload key é um carimbo secundário que, se se perder, se substitui.</div>
+<section class="slide" data-part="Postmortems">
+  <h2>CrowdStrike, 2024: 21 campos, 20 valores</h2>
+  <div class="linha">
+    <span class="h">Fev 2024</span><span>Sensor 7.11 define um tipo de modelo com <strong>21</strong> campos, mas o código só entrega <strong>20</strong>. Ninguém repara.</span>
+    <span class="h">19 jul 2024</span><span>Duas instâncias novas do ficheiro de conteúdo passam no validador, que confere 21. O sensor lê o 21.º valor que não existe.</span>
+    <span class="h mau">Resultado</span><span>Leitura fora dos limites do array de entradas (out-of-bounds read).</span>
+  </div>
+  <ul class="curta">
+    <li>O validador e o código discordavam sobre o <strong>mesmo número</strong>.</li>
+    <li>As instâncias novas não foram lançadas por fases: o relatório admite que deviam.</li>
+  </ul>
+  <p class="fonte">Fonte: CrowdStrike, "Channel File 291 Incident Root Cause Analysis", 6 ago 2024 (PDF).</p>
+  <aside class="notes">O ponto: era configuração (dados), não código, e entrou sem passar pelo ritmo de um lançamento normal. As mitigações do relatório: verificar limites do array em runtime, validar o número de campos na compilação, testes com mais cobertura, lançamento por fases com canary, e dar aos clientes controlo sobre quando recebem o conteúdo. A frase "Rapid Response Content is configuration data; it is not code" está no texto. Se o caso já foi falado na semana passada, passar depressa e ficar no slide seguinte.</aside>
 </section>
 
-<section class="slide">
-  <h2>Android: keystore, key.properties, signingConfigs</h2>
-  <figure class="diagram">
-  <svg viewBox="0 0 900 330" role="img" aria-label="Cadeia de assinatura Android: o keytool cria o keystore, guardado fora do repositório; o key.properties diz onde está e como abri-lo; o signingConfigs no build.gradle usa-o no build type release; o flutter build appbundle gera um AAB assinado; o Play App Signing guarda a chave final e gera os APKs por dispositivo; perder o keystore sem Play App Signing significa nunca mais atualizar a app">
-    <rect x="40" y="20" width="250" height="84" rx="10" class="box accent"/>
-    <text x="60" y="44" class="t b">1. Keystore (keytool)</text>
-    <text x="60" y="66" class="t mono">upload-keystore.jks</text>
-    <text x="60" y="88" class="t s">fora do repo, com backup</text>
-    <path d="M290 62H323" class="arrow"/>
-    <rect x="325" y="20" width="250" height="84" rx="10" class="box"/>
-    <text x="345" y="44" class="t b">2. key.properties</text>
-    <text x="345" y="66" class="t s">caminho, alias e palavras-passe</text>
-    <text x="345" y="88" class="t s">no .gitignore; a CI escreve-o</text>
-    <path d="M575 62H608" class="arrow"/>
-    <rect x="610" y="20" width="250" height="84" rx="10" class="box"/>
-    <text x="630" y="44" class="t b">3. signingConfigs</text>
-    <text x="630" y="66" class="t mono">app/build.gradle.kts</text>
-    <text x="630" y="88" class="t s">release assina com esta chave</text>
-    <path d="M735 104V138" class="arrow"/>
-    <rect x="610" y="140" width="250" height="84" rx="10" class="box"/>
-    <text x="630" y="164" class="t b">4. Build de release</text>
-    <text x="630" y="186" class="t mono">flutter build appbundle</text>
-    <text x="630" y="208" class="t s">sem isto: chave de debug</text>
-    <path d="M610 182H577" class="arrow"/>
-    <rect x="325" y="140" width="250" height="84" rx="10" class="box"/>
-    <text x="345" y="164" class="t b">5. AAB assinado</text>
-    <text x="345" y="186" class="t mono">app-release.aab</text>
-    <text x="345" y="208" class="t s">com a tua upload key</text>
-    <path d="M325 182H292" class="arrow"/>
-    <rect x="40" y="140" width="250" height="84" rx="10" class="box ok"/>
-    <text x="60" y="164" class="t b">6. Play App Signing</text>
-    <text x="60" y="186" class="t s">Google guarda a app signing key</text>
-    <text x="60" y="208" class="t s">gera APKs por dispositivo</text>
-    <rect x="40" y="250" width="820" height="56" rx="10" class="box danger"/>
-    <text x="60" y="273" class="t b">Perder o keystore sem Play App Signing = nunca mais atualizar a app</text>
-    <text x="60" y="294" class="t s">Publicas outra app e perdes utilizadores e avaliações. Keystore e palavras-passe: no gestor da equipa, com backup.</text>
-  </svg>
-  <figcaption>O keystore assina; o key.properties só diz onde ele está. Nenhum dos dois entra no git.</figcaption>
-  </figure>
+<section class="slide" data-part="Postmortems">
+  <h2>CrowdStrike: o que fazemos na nossa app</h2>
   <ul>
-    <li><strong>Keystore</strong> (<code>.jks</code>): ficheiro com o par de chaves, protegido por palavra-passe. Cada chave lá dentro tem um <em>alias</em>. Cria-se uma vez com <code>keytool</code>.</li>
-    <li><strong><code>android/key.properties</code></strong>: quatro linhas com o caminho do keystore, o alias e as palavras-passe. O Gradle lê-o. Vai para o <code>.gitignore</code>.</li>
-    <li><strong><code>signingConfigs</code></strong> em <code>android/app/build.gradle.kts</code>: diz ao Gradle que o build type <code>release</code> assina com essa chave.</li>
-    <li>Sem isto, <code>flutter build appbundle</code> assina com a chave de debug e a Play Console recusa o upload.</li>
-    <li>Em CI, o keystore entra como <em>secret</em> em base64 e o <code>key.properties</code> é escrito no momento do build.</li>
+    <li><strong>Resposta da API que não bate certo.</strong> Um campo em falta, um a mais, um <code>null</code>. A app não pode fechar: mostra erro e segue.</li>
+    <li><strong>Lançamento por fases.</strong> Na consola da Play, publicar a 10 % e só depois a 100 %.</li>
   </ul>
-  <p><strong>Para os testes:</strong> o keystore assina; o <code>key.properties</code> só diz onde ele está e como abri-lo. Nenhum dos dois entra no git.</p>
-</section>
-
-<section class="slide">
-  <h2>APK vs AAB</h2>
-  <div class="table-wrap"><table>
-  <thead><tr><th></th><th>APK</th><th>AAB (Android App Bundle)</th></tr></thead>
-  <tbody>
-  <tr><td>O que é</td><td>Pacote instalável, com tudo lá dentro</td><td>Formato de publicação; a Play gera um APK à medida de cada dispositivo</td></tr>
-  <tr><td>Tamanho</td><td>Todas as arquiteturas (arm64, armv7, x86_64) e densidades</td><td>Só o que aquele telemóvel precisa: tipicamente 15 a 30 % mais pequeno</td></tr>
-  <tr><td>Onde se usa</td><td>Instalar à mão, Firebase App Distribution, testers</td><td>Obrigatório na Play Store para apps novas desde 2021</td></tr>
-  <tr><td>Assinatura</td><td>A tua chave é a final</td><td>Assinas com a upload key; a Google volta a assinar com a app signing key</td></tr>
-  <tr><td>Comando</td><td><code>flutter build apk</code></td><td><code>flutter build appbundle</code></td></tr>
-  </tbody></table></div>
-  <p>Um AAB não se instala com <code>adb install</code>. Para testar localmente a partir de um bundle usa-se o <code>bundletool</code> da Google, ou gera-se também um APK.</p>
-</section>
-
-<section class="slide">
-  <h2>iOS: certificados e provisioning profiles (1 de 2)</h2>
-  <figure class="diagram">
-  <svg viewBox="0 0 900 350" role="img" aria-label="Assinatura iOS: em developer.apple.com existem o certificado, o App ID com o bundle id e a lista de dispositivos; juntos formam o provisioning profile, que o Xcode usa para assinar e gerar o IPA; há um perfil de desenvolvimento, limitado aos dispositivos listados, e um de distribuição para TestFlight e App Store">
-    <text x="40" y="22" class="t s b">Apple Developer (developer.apple.com)</text>
-    <rect x="40" y="34" width="240" height="56" rx="10" class="box"/>
-    <text x="60" y="57" class="t b">Certificado (identidade)</text>
-    <text x="60" y="78" class="t s">pedido por CSR; válido um ano</text>
-    <rect x="40" y="106" width="240" height="56" rx="10" class="box"/>
-    <text x="60" y="129" class="t b">App ID (bundle id)</text>
-    <text x="60" y="150" class="t mono">pt.uac.tempoacores</text>
-    <rect x="40" y="178" width="240" height="56" rx="10" class="box"/>
-    <text x="60" y="201" class="t b">Dispositivos (UDID)</text>
-    <text x="60" y="222" class="t s">só em desenvolvimento e ad hoc</text>
-    <path d="M280 206H305V134H328" class="arrow dashed"/>
-    <path d="M280 62H305V134H328" class="arrow"/>
-    <path d="M280 134H328" class="arrow"/>
-    <rect x="330" y="92" width="240" height="84" rx="10" class="box accent"/>
-    <text x="350" y="117" class="t b">Provisioning profile</text>
-    <text x="350" y="140" class="t s">= certificado + App ID</text>
-    <text x="350" y="160" class="t s">+ dispositivos + entitlements</text>
-    <path d="M570 134H618" class="arrow"/>
-    <rect x="620" y="92" width="240" height="84" rx="10" class="box"/>
-    <text x="640" y="117" class="t b">Xcode assina</text>
-    <text x="640" y="140" class="t s">automatic signing trata disto</text>
-    <text x="640" y="160" class="t mono">flutter build ipa</text>
-    <path d="M740 176V198" class="arrow"/>
-    <rect x="620" y="200" width="240" height="56" rx="10" class="box ok"/>
-    <text x="640" y="223" class="t b">IPA assinado</text>
-    <text x="640" y="244" class="t s">perfil embutido; upload: Transporter</text>
-    <rect x="40" y="272" width="400" height="56" rx="10" class="box"/>
-    <text x="60" y="295" class="t b">Perfil de desenvolvimento</text>
-    <text x="60" y="316" class="t s">correr no teu iPhone; só nos dispositivos listados</text>
-    <rect x="460" y="272" width="400" height="56" rx="10" class="box ok"/>
-    <text x="480" y="295" class="t b">Perfil de distribuição</text>
-    <text x="480" y="316" class="t s">TestFlight e App Store; por equipa; conta paga</text>
-  </svg>
-  <figcaption>Certificado, App ID e dispositivos juntam-se num provisioning profile; é com ele que o Xcode assina o IPA.</figcaption>
-  </figure>
-  <ul>
-    <li><strong>Certificado de desenvolvimento</strong>: por programador, para correr no teu iPhone. <strong>Certificado de distribuição</strong>: por equipa, para TestFlight e App Store. Ambos emitidos pela Apple a partir de um pedido (CSR) e válidos um ano.</li>
-    <li>A chave privada do certificado fica no Keychain do Mac que fez o pedido. Para outra máquina ou para CI exporta-se em <code>.p12</code>.</li>
-    <li><strong>App ID / bundle identifier</strong>: registado em developer.apple.com, em notação DNS invertida (<code>pt.uac.tempoacores</code>). As capacidades (push, associated domains) ficam-lhe associadas.</li>
-    <li><strong>Provisioning profile</strong> = certificado + App ID + lista de dispositivos (em desenvolvimento e ad hoc) + entitlements. Vai embutido no <code>.ipa</code>.</li>
-    <li>Um Apple ID gratuito chega para correr no próprio iPhone: perfil de 7 dias, sem TestFlight nem loja. A conta paga custa 99 USD por ano.</li>
-  </ul>
-  <div class="callout"><strong>Analogia</strong> No iOS há ainda o registo notarial da Apple. O certificado é a identidade do notário (quem és); o provisioning profile é o registo de em que dispositivos e para que app o selo vale. Sem os dois o Xcode não assina, e o selo final que chega à loja é o da própria Apple.</div>
-</section>
-
-<section class="slide">
-  <h2>iOS: bundle id e automatic signing (2 de 2)</h2>
-  <ul>
-    <li><strong>Automatically manage signing</strong> no Xcode cria certificados, App ID e perfis por ti. Chega para quase todos os projetos, incluindo o vosso.</li>
-    <li>Assinatura manual só quando precisas de controlar o perfil: CI, extensões (widgets, notificações ricas), várias equipas. Nesse mundo usa-se <em>fastlane match</em>, que guarda os certificados cifrados num repositório privado.</li>
-    <li>O bundle id é único no mundo e não muda depois de publicado. Escolhe-o bem à primeira.</li>
-    <li><code>flutter build ipa</code> gera o ficheiro .ipa; o upload faz-se com o Transporter ou com <code>xcrun altool</code>. Só em macOS.</li>
-    <li>O versionamento é o mesmo que no Android: vem do <code>pubspec.yaml</code>, como vais ver a seguir.</li>
-  </ul>
-  <p><strong>Para os testes:</strong> no iOS quem assina a app que chega à loja é a Apple; o teu certificado de distribuição só te autoriza a fazer o upload.</p>
-  <aside class="notes">Mostra o Xcode: Runner → Signing &amp; Capabilities → Team. Mostra também developer.apple.com → Certificates, IDs &amp; Profiles com a tua conta, para verem que os três objetos existem mesmo. Não gastes mais de 5 minutos: quem não tem Mac não vai fazer isto.</aside>
-</section>
-
-<section class="slide">
-  <h2>Versionamento: <code>version: 1.2.3+45</code></h2>
-  <div class="table-wrap"><table>
-  <thead><tr><th>No pubspec.yaml</th><th>Android</th><th>iOS</th><th>Quem o vê</th></tr></thead>
-  <tbody>
-  <tr><td><code>1.2.3</code> (antes do <code>+</code>)</td><td><code>versionName</code></td><td><code>CFBundleShortVersionString</code></td><td>O utilizador, na loja e nas definições</td></tr>
-  <tr><td><code>45</code> (depois do <code>+</code>)</td><td><code>versionCode</code></td><td><code>CFBundleVersion</code></td><td>A loja, para ordenar builds</td></tr>
-  </tbody></table></div>
-  <ul>
-    <li>O Flutter copia os dois valores para o Gradle (<code>flutter.versionName</code>, <code>flutter.versionCode</code>) e para o Xcode (<code>Generated.xcconfig</code>) em cada build. O pubspec é a fonte única.</li>
-    <li>Na linha de comandos podes sobrepor: <code>--build-name=1.2.4 --build-number=46</code>. É o que o CI faz com o número da execução.</li>
-    <li>Segue semver no nome: <em>major</em> quando partes compatibilidade, <em>minor</em> quando acrescentas, <em>patch</em> quando corriges.</li>
-  </ul>
-</section>
-
-<section class="slide">
-  <h2>Versionamento: regras das lojas</h2>
-  <ul>
-    <li><strong>Play:</strong> o <code>versionCode</code> é um inteiro que tem de ser <em>estritamente maior</em> do que qualquer um já carregado para a app, em qualquer track. Máximo 2 100 000 000. Não se reutiliza nunca.</li>
-    <li><strong>App Store:</strong> dentro da mesma versão (<code>1.2.3</code>) o build number tem de subir; o TestFlight recusa um build repetido. Uma versão nova pode recomeçar o build em 1, mas ninguém o faz.</li>
-    <li>O nome de versão pode repetir-se entre uploads (vários builds da 1.2.3 em teste); o código nunca.</li>
-    <li>No telemóvel, instalar um <code>versionCode</code> menor do que o instalado dá <code>INSTALL_FAILED_VERSION_DOWNGRADE</code>. É o mesmo mecanismo que impede que um utilizador seja "atualizado" para trás.</li>
-    <li>Estratégia simples para o projeto: <code>1.0.0+N</code>, com N a subir a cada build que sai do portátil para outra pessoa.</li>
-  </ul>
-  <p><strong>Para os testes:</strong> <code>versionName</code> é para humanos e pode repetir-se; <code>versionCode</code> é para a loja e nunca pode descer nem repetir.</p>
-</section>
-
-<section class="slide">
-  <h2>Flavors e ambientes</h2>
-  <ul>
-    <li><strong>Porquê:</strong> a app de dev fala com a API de dev, a de prod com a de prod; as duas instalam-se lado a lado no mesmo telemóvel; o ícone diz qual é qual; a de prod não tem logs nem menus escondidos.</li>
-    <li><strong>Android:</strong> <code>productFlavors</code> no Gradle, com <code>applicationIdSuffix</code> (<code>.dev</code>) e <em>source sets</em> por flavor (<code>src/dev/res</code>) para ícone e nome.</li>
-    <li><strong>iOS:</strong> schemes e configurations (<code>Debug-dev</code>, <code>Release-prod</code>) com ficheiros <code>.xcconfig</code>. Mais trabalho manual; há packages que o automatizam.</li>
-    <li><strong>Flutter:</strong> <code>flutter run --flavor dev</code>. O nome do flavor tem de existir nas duas plataformas se compilas as duas.</li>
-    <li>Dois ambientes chegam para o projeto. Em empresas vês dev, staging e prod, raramente mais.</li>
-  </ul>
-  <p><strong>Para os testes:</strong> um flavor muda a identidade da app (id, nome, ícone) e a configuração de build; não muda o código Dart.</p>
-</section>
-
-<section class="slide">
-  <h2><code>--dart-define</code> para configuração e segredos de build</h2>
-  <ul>
-    <li><code>--dart-define=API_URL=https://...</code> na linha de comandos e <code>String.fromEnvironment('API_URL')</code> no código. É uma constante de compilação: existe também <code>bool.fromEnvironment</code> e <code>int.fromEnvironment</code>.</li>
-    <li>Com muitas chaves: <code>--dart-define-from-file=env/prod.json</code>. O ficheiro de prod vai para o <code>.gitignore</code> e para os secrets do CI.</li>
-    <li>O valor entra no binário como texto. A ofuscação (<code>--obfuscate</code>) dificulta mas não impede que alguém o extraia de um APK. Serve para configuração e chaves de baixo risco (URL, chave de mapas com restrição por package), não para segredos que dariam acesso a dados.</li>
-    <li>O segredo do grupo para a API do curso fica onde já está: obtido em runtime e guardado no <code>flutter_secure_storage</code>, como fizemos na aula 17.</li>
-    <li>Flavor e dart-define combinam-se: o flavor muda a identidade da app, o dart-define muda o que o Dart lê.</li>
-  </ul>
-  <p><strong>Para os testes:</strong> <code>--dart-define</code> injeta valores em tempo de compilação; tudo o que entra no binário pode ser lido por quem o descompilar.</p>
-</section>
-
-<section class="slide" data-part="Prática">
-  <h2>Assinar, versionar e separar ambientes</h2>
-<pre class="term"><code class="language-bash">git clone https://github.com/pdm-daw-2026/pdm-aula-31.git
-cd pdm-aula-31/starter
-flutter pub get
-flutter run</code></pre>
-  <p><code>starter/</code> é a app Tempo Açores da aula 28 com TODOs numerados no <code>build.gradle.kts</code>, no <code>pubspec.yaml</code> e em <code>lib/config/ambiente.dart</code>. <code>solucao/</code> tem o estado final, sem o keystore, claro.</p>
-  <div class="callout task"><strong>Antes de começar</strong> Confirma que <code>keytool</code> responde no terminal. Se não, usa o caminho completo: em macOS e Linux <code>$(/usr/libexec/java_home)/bin/keytool</code> ou o JDK do Android Studio; em Windows <code>"C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe"</code>.</div>
-  <aside class="notes">Faz o passo 1 ao vivo no teu portátil para o keystore do repo da aula, e deixa o teu ecrã visível. As perguntas do keytool (nome, organização, cidade) confundem: diz-lhes que podem responder qualquer coisa, só o alias e as palavras-passe importam.</aside>
-</section>
-
-<section class="slide">
-  <h2>1. Criar o keystore e o key.properties</h2>
-  <ol class="steps">
-    <li><strong>Gera a chave</strong>, fora da pasta do projeto. Guarda as duas palavras-passe no gestor de palavras-passe do grupo.
-<pre class="term"><code class="language-bash">keytool -genkey -v -keystore ~/tempo-acores-upload.jks \
-  -keyalg RSA -keysize 2048 -validity 10000 -alias upload</code></pre></li>
-    <li><strong>Escreve o <code>key.properties</code></strong> dentro de <code>android/</code>, com o caminho absoluto do keystore.
-<pre data-title="android/key.properties"><code class="language-ini">storePassword=a-tua-palavra-passe
-keyPassword=a-tua-palavra-passe
-keyAlias=upload
-storeFile=/Users/eu/tempo-acores-upload.jks</code></pre></li>
-    <li><strong>Protege os dois no git</strong> antes de fazeres qualquer commit.
-<pre data-title=".gitignore"><code class="language-ini">android/key.properties
-**/*.jks
-**/*.keystore</code></pre></li>
-  </ol>
-  <div class="callout task"><strong>Exercício 1</strong> Cria o keystore, o <code>key.properties</code> e as linhas do <code>.gitignore</code>. Corre <code>git status</code> e confirma que nenhum dos dois aparece.</div>
-</section>
-
-<section class="slide">
-  <h2>2. signingConfigs no build.gradle.kts</h2>
-<pre data-title="android/app/build.gradle.kts"><code class="language-kotlin">import java.util.Properties
-import java.io.FileInputStream
-
-val keystoreProperties = Properties()
-val keystorePropertiesFile = rootProject.file("key.properties")
-if (keystorePropertiesFile.exists()) {
-    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
-}
-
-android {
-    // ...namespace, compileSdk, defaultConfig ficam como estão
-    signingConfigs {
-        create("release") {
-            keyAlias = keystoreProperties["keyAlias"] as String
-            keyPassword = keystoreProperties["keyPassword"] as String
-            storeFile = keystoreProperties["storeFile"]?.let { file(it) }
-            storePassword = keystoreProperties["storePassword"] as String
-        }
-    }
-    buildTypes {
-        release {
-            signingConfig = signingConfigs.getByName("release")   // TODO 1: era "debug"
-        }
-    }
+<pre data-title="lib/models/trilho.dart"><code class="language-dart">factory Trilho.fromJson(Map&lt;String, dynamic> j) {
+  final nome = j['nome'];
+  final km = j['km'];
+  if (nome is! String || km is! num) {
+    throw FormatException('Trilho inválido: $j');
+  }
+  return Trilho(nome: nome, km: km.toDouble());
 }</code></pre>
-  <div class="callout task"><strong>Exercício 2</strong> Aplica o TODO 1. Os <code>import</code> vão para o topo do ficheiro, antes de <code>plugins { }</code>. Corre <code>flutter build appbundle</code> e confirma que termina sem erros.</div>
+  <aside class="notes">O contrário: j['km'] as double rebenta se vier um inteiro. Pedir que cacem no projeto deles um "as" ou um "!" sobre dados da rede: é trabalho bom para a sprint 3.</aside>
 </section>
 
-<section class="slide">
-  <h2>3. Gerar, instalar e verificar o release</h2>
-  <ol class="steps">
-    <li><strong>App bundle para a loja.</strong> Fica em <code>build/app/outputs/bundle/release/app-release.aab</code>.
-<pre class="term"><code class="language-bash">flutter build appbundle --release</code></pre></li>
-    <li><strong>APK de release para instalar</strong> no telemóvel. Desinstala primeiro a versão de debug: a chave é outra e o Android recusa a atualização.
-<pre class="term"><code class="language-bash">flutter build apk --release
-adb uninstall pt.uac.tempoacores
-adb install build/app/outputs/flutter-apk/app-release.apk</code></pre></li>
-    <li><strong>Verifica quem assinou.</strong> O <code>keytool</code> lê o certificado de dentro do APK. Compara o SHA-256 com o do teu keystore.
-<pre class="term"><code class="language-bash">keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk
-keytool -list -v -keystore ~/tempo-acores-upload.jks -alias upload</code></pre></li>
-  </ol>
-  <div class="callout task"><strong>Exercício 3</strong> Instala o APK de release no telemóvel de um colega de outro grupo e mostra-lhe o SHA-256 do certificado. Repara que o release arranca mais depressa e não tem o banner de debug.</div>
+<section class="slide" data-part="Postmortems">
+  <h2>Cloudflare, 2025: o ficheiro que duplicou</h2>
+  <div class="stats">
+    <div class="stat mau"><b>~6 h</b><span>de 11:20 a 17:06 UTC</span><small>erros HTTP 5xx no CDN e na segurança</small></div>
+    <div class="stat"><b>200</b><span>limite de features</span><small>uso típico: ~60</small></div>
+    <div class="stat mau"><b>2×</b><span>o tamanho do ficheiro</span><small>linhas duplicadas na query</small></div>
+  </div>
+  <div class="linha">
+    <span class="h">11:05</span><span>Alteração de permissões na base ClickHouse.</span>
+    <span class="h">11:31</span><span>O primeiro teste automático deteta o problema.</span>
+    <span class="h mau">14:24</span><span>Para a propagação do ficheiro mau; 14:30 impacto principal resolvido.</span>
+  </div>
+  <p class="fonte">Fonte: Cloudflare, "Cloudflare outage on November 18, 2025" (blog.cloudflare.com/18-november-2025-outage/). O texto afirma que não foi um ataque: "not caused, directly or indirectly, by a cyber attack".</p>
+  <aside class="notes">Falhou a deteção da causa: a equipa suspeitou de um ataque DDoS, e a página de estado calhou estar em baixo ao mesmo tempo, o que reforçou a suspeita. O código fez unwrap de um erro e entrou em pânico. Ação prometida: tratar ficheiros gerados internamente "como input de utilizador", e mais kill switches globais.</aside>
 </section>
 
-<section class="slide">
-  <h2>4. Subir a versão, e o que acontece se não subires</h2>
-<pre data-title="pubspec.yaml"><code class="language-yaml">name: tempo_acores
-description: Previsão meteorológica para os Açores.
-publish_to: 'none'
-
-version: 1.0.1+2   # TODO 2: era 1.0.0+1
-
-environment:
-  sdk: ^3.5.0</code></pre>
+<section class="slide" data-part="Postmortems">
+  <h2>Cloudflare: o que fazemos na nossa app</h2>
   <ul>
-    <li>Instala o novo build por cima do anterior: funciona, porque <code>versionCode</code> 2 &gt; 1 e a chave é a mesma.</li>
-    <li>Volta a <code>1.0.1+1</code>, compila e tenta instalar por cima do 2: <code>INSTALL_FAILED_VERSION_DOWNGRADE</code>. Na Play Console o equivalente é "Version code 1 has already been used".</li>
-    <li>Sem tocar no pubspec: <code>flutter build apk --build-name=1.0.1 --build-number=3</code>.</li>
+    <li><strong>Tudo o que vem de fora é input de utilizador</strong>, mesmo que venha da nossa API ou das flags do PostHog.</li>
+    <li><strong>Valor por omissão.</strong> Se a flag falha ou demora, a app usa um valor seguro e não fica à espera.</li>
+    <li><strong>Último valor bom.</strong> Se a resposta nova é inválida, mostrar a anterior em cache com o aviso "dados antigos".</li>
   </ul>
-  <div class="callout task"><strong>Exercício 4</strong> Faz as três experiências acima e anota a mensagem de erro exata do downgrade. Vai aparecer-te na vida real quando o CI reutilizar um número de build.</div>
+  <aside class="notes">Exemplo concreto: a previsão de ontem com um aviso amarelo é melhor do que um ecrã vermelho. Perguntar à turma o que a app deles mostra hoje se a pdm-api devolver lixo.</aside>
 </section>
 
-<section class="slide">
-  <h2>5. Flavors dev e prod no Android</h2>
-<pre data-title="android/app/build.gradle.kts"><code class="language-kotlin">android {
-    // ...
-    flavorDimensions += "ambiente"
-    productFlavors {
-        create("dev") {
-            dimension = "ambiente"
-            applicationIdSuffix = ".dev"          // pt.uac.tempoacores.dev
-            versionNameSuffix = "-dev"
-            resValue("string", "app_name", "Tempo Açores DEV")
-        }
-        create("prod") {
-            dimension = "ambiente"
-            resValue("string", "app_name", "Tempo Açores")
-        }
+<section class="slide" data-part="Postmortems">
+  <h2>Microsoft 365, nov. 2026: um bug com 4 meses</h2>
+  <div class="linha">
+    <span class="h">Jul</span><span>Uma alteração começa a ser lançada por fases e fica 3 meses sem problemas.</span>
+    <span class="h">12 nov 01:07</span><span>O Teams passa para o gateway que serve o Exchange; a carga sobe devagar.</span>
+    <span class="h mau">16:03 UTC</span><span>O monitor deteta mais erros de ligação. 16:20: alerta de alta prioridade.</span>
+    <span class="h mau">&lt; 2 h</span><span>O defeito aparece na frota inteira. No pior momento, mais de 80 % dos servidores sem resposta.</span>
+    <span class="h">13 nov 16:10</span><span>Fim do incidente: cerca de 24 horas.</span>
+  </div>
+  <p class="fonte">Fonte: Microsoft, Preliminary Post Incident Report, Microsoft 365, EX1550543/MO1550821, 15 nov 2026 (PDF). Preliminar: o relatório final pode mudar os factos.</p>
+  <aside class="notes">Três fatores juntos: o bug latente (contenção de locks em Windows), um pico de carga por failover do Teams cerca de 15 h antes, e ~14 % da capacidade fora de serviço. Mensagem: nada falhou sozinho. Aconteceu há três semanas, por isso é bom perguntar quem deu por ele.</aside>
+</section>
+
+<section class="slide" data-part="Postmortems">
+  <h2>Quando os servidores voltam, o tráfego mata-os outra vez</h2>
+  <ul>
+    <li>Cada servidor que caía mandava a sua carga para os restantes: <strong>cascata</strong>.</li>
+    <li>Ao voltar, cada servidor era logo "afogado" pelo tráfego à espera e caía de novo.</li>
+    <li>A recuperação teve de ser <strong>gradual</strong>: tirar grupos de servidores, corrigir e devolvê-los aos poucos.</li>
+    <li>No Clerk (fev. 2026), os retries agressivos de um cliente agravaram o pico.</li>
+  </ul>
+  <p class="fonte">Fontes: Microsoft (relatório acima); Clerk, "Postmortem: Clerk System Outage (February 19, 2026)" (clerk.com/blog/2026-02-19-system-outage-postmortem).</p>
+  <aside class="notes">Ligar à app: a nossa app é o cliente que pode agravar um problema. Cuidado com o Clerk: o texto diz que identificaram um cliente com pico de tráfego e retries agressivos às 16:32/16:50 UTC, mas a causa raiz foi um "query plan flip" na base de dados. Não dizer que os retries foram a causa.</aside>
+</section>
+
+<section class="slide" data-part="Postmortems">
+  <h2>Microsoft: o que fazemos na nossa app</h2>
+  <ul>
+    <li><strong>Backoff exponencial com jitter.</strong> Esperar 1 s, 2 s, 4 s, mais um bocadinho ao calhas, e desistir ao fim de poucas tentativas.</li>
+    <li>Nunca repetir em ciclo apertado e sem limite.</li>
+  </ul>
+<pre data-title="lib/services/repetir.dart"><code class="language-dart">Future&lt;T> comRepeticao&lt;T>(Future&lt;T> Function() pedido) async {
+  var espera = const Duration(seconds: 1);
+  for (var i = 0; ; i++) {
+    try { return await pedido(); }
+    catch (e) {
+      if (i == 3) rethrow;
+      final jitter = Random().nextInt(500);
+      await Future.delayed(espera + Duration(milliseconds: jitter));
+      espera *= 2;
     }
+  }
 }</code></pre>
-  <ul>
-    <li>No <code>AndroidManifest.xml</code>, <code>android:label="@string/app_name"</code> passa a usar o valor do flavor.</li>
-    <li>Ícone diferente: copia <code>android/app/src/main/res/mipmap-*</code> para <code>android/app/src/dev/res/mipmap-*</code> e troca as imagens. O source set do flavor sobrepõe-se ao <code>main</code>.</li>
-    <li>Corre com <code>flutter run --flavor dev</code>. As duas apps ficam instaladas ao mesmo tempo, com nomes e ícones diferentes.</li>
-  </ul>
-  <div class="callout task"><strong>Exercício 5</strong> Aplica o TODO 3 (flavors) e o TODO 4 (label no manifesto). Gera o ícone de dev com o <code>flutter_launcher_icons</code> que já usaste na aula 27, apontando para <code>assets/icon-dev.png</code>, e instala os dois flavors lado a lado.</div>
-  <aside class="notes">Erro clássico: depois de adicionar flavors, flutter run sem --flavor falha com "The android project must specify a flavor". Deixa-os apanhar o erro e ler a mensagem. No VS Code, configura o launch.json com "args": ["--flavor", "dev"].</aside>
+  <aside class="notes">Precisa de import 'dart:math'. O jitter serve para os telemóveis todos não voltarem a tentar no mesmo milissegundo. Se alguém quiser experimentar na sprint: aplicar à chamada à pdm-api e desligar a rede do emulador.</aside>
 </section>
 
-<section class="slide">
-  <h2>6. <code>--dart-define</code> para o URL da API</h2>
-<pre data-title="lib/config/ambiente.dart"><code class="language-dart">class Ambiente {
-  // TODO 5: substituir o URL fixo por String.fromEnvironment
-  static const apiUrl = String.fromEnvironment(
-    'API_URL',
-    defaultValue: 'https://api.pdm-daw.pt/v1',
-  );
-  static const nome = String.fromEnvironment('AMBIENTE', defaultValue: 'prod');
-  static const isDev = nome == 'dev';
-}</code></pre>
-<pre class="term"><code class="language-bash">flutter run --flavor dev \
-  --dart-define=AMBIENTE=dev --dart-define=API_URL=https://api-dev.pdm-daw.pt/v1
-flutter build appbundle --flavor prod --dart-define-from-file=env/prod.json</code></pre>
-  <ul>
-    <li><code>env/prod.json</code> é um objeto JSON com as mesmas chaves. Entra no <code>.gitignore</code>; em CI vem de um secret.</li>
-    <li>O <code>ApiClient</code> passa a receber <code>Ambiente.apiUrl</code>. Em dev mostra o nome do ambiente na AppBar para ninguém confundir os dois.</li>
-  </ul>
-  <div class="callout task"><strong>Exercício 6</strong> Aplica o TODO 5 e o TODO 6 (banner "DEV" na AppBar quando <code>Ambiente.isDev</code>). Corre o flavor dev com um URL inventado e confirma que o ecrã de erro da aula 14 aparece com a mensagem certa.</div>
+<section class="slide" data-part="Postmortems">
+  <h2>Mais 13 para ler em casa</h2>
+  <div class="table-wrap"><table class="compacta">
+    <tr><th>Caso</th><th>Em uma linha (segundo o texto)</th></tr>
+    <tr><td>Cloudflare, jul. 2019</td><td>Uma regex WAF travou as CPUs: 27 min, de 13:42 a 14:09 UTC</td></tr>
+    <tr><td>AWS S3, fev. 2017</td><td>Um comando removeu mais servidores do que devia: ~4 h</td></tr>
+    <tr><td>Facebook, out. 2021</td><td>Um comando de manutenção desligou o backbone; o DNS caiu e as ferramentas com ele</td></tr>
+    <tr><td>GitHub, out. 2018</td><td>43 s sem ligação puseram duas bases de dados em desacordo: 24 h 11 min</td></tr>
+    <tr><td>Roblox, out. 2021</td><td>Um único cluster Consul: 73 h segundo a Roblox</td></tr>
+    <tr><td>Atlassian, abr. 2022</td><td>Script apagou 883 sites por IDs trocados; 14 dias para alguns clientes</td></tr>
+    <tr><td>Fastly, jun. 2021</td><td>Config válida de um cliente ativou um bug: 85 % da rede com erros</td></tr>
+    <tr><td>Slack, jan. 2021</td><td>Pico do primeiro dia útil, AWS Transit Gateway sobrecarregado</td></tr>
+    <tr><td>AWS us-east-1, out. 2025</td><td>Race condition no DNS do DynamoDB: ~14 h 32</td></tr>
+    <tr><td>Azure Front Door, out. 2025</td><td>Metadados incompatíveis: 8 h 24 (15:41 a 00:05 UTC)</td></tr>
+    <tr><td>Cloudflare, 5 dez. 2025</td><td>Um killswitch: 25 min, ~28 % do tráfego HTTP</td></tr>
+    <tr><td>Datadog, mar. 2023</td><td>Atualização do systemd apagou rotas: várias regiões sem serviço</td></tr>
+    <tr><td>Knight Capital, 2012</td><td>Código antigo reativado: 4 milhões de ordens, mais de 460 M$ perdidos (SEC)</td></tr>
+  </table></div>
+  <p class="fonte">Cada linha vem do texto original da respetiva empresa.</p>
+  <aside class="notes">Não é para dar na aula. Se sobrar um minuto: em cada um, como é que a deteção falhou? Quase sempre porque as ferramentas dependiam do que estava em baixo.</aside>
 </section>
 
-<section class="slide">
-  <h2>7. iOS, para quem tem Mac</h2>
-  <ol class="steps">
-    <li><strong>Abre o projeto no Xcode</strong> com <code>open ios/Runner.xcworkspace</code>. Nunca o <code>.xcodeproj</code>: o workspace é o que tem os pods.</li>
-    <li><strong>Runner → Signing &amp; Capabilities.</strong> Marca <em>Automatically manage signing</em> e escolhe a tua equipa. Sem conta paga aparece "Personal Team" com o teu Apple ID.</li>
-    <li><strong>Bundle identifier único:</strong> <code>pt.uac.pdm.tempoacores.grupoN</code>. O Xcode cria o App ID e o perfil sozinho.</li>
-    <li><strong>Liga o iPhone e corre</strong> <code>flutter run</code>. No telemóvel, Definições → Geral → VPN e gestão de dispositivos → confiar no programador.</li>
-    <li><strong>Limites da conta gratuita:</strong> o perfil expira em 7 dias, máximo 3 apps, sem push e sem TestFlight. <code>flutter build ipa</code> só com conta paga.</li>
+<section class="slide" data-part="Certificação">
+  <h2>Claude Certified Architect</h2>
+  <div class="stats">
+    <div class="stat"><b>60</b><span>perguntas</span><small>escolha múltipla, todas com um cenário</small></div>
+    <div class="stat"><b>120 min</b><span>sem consulta</span><small>com vigilância, online</small></div>
+    <div class="stat"><b>720</b><span>para passar</span><small>numa escala de 100 a 1000</small></div>
+  </div>
+  <div class="table-wrap"><table class="compacta">
+    <tr><td>Para quem</td><td>Quem constrói apps e agentes com o Claude: API, Claude Code, ferramentas, MCP</td></tr>
+    <tr><td>Como é</td><td>Quatro cenários ao calhas de seis (apoio ao cliente, agente de código, CI, pesquisa com vários agentes, extração de dados, produtividade)</td></tr>
+    <tr><td>Desde</td><td>Março de 2026, primeiro para empresas parceiras da Anthropic</td></tr>
+  </table></div>
+  <p class="fonte">Dados públicos de guias de preparação; o exame muda, confirmem na Anthropic antes de marcar.</p>
+  <aside class="notes">O que dizer: as empresas começam a pedir isto como pedem um certificado da AWS ou da Google Cloud. Não testa se sabem escrever um prompt bonito, testa decisões: onde fica uma regra, o que faz um subagente, quando se passa a uma pessoa. Os números vêm de guias de preparação publicados por terceiros (a Anthropic lançou a prova a parceiros em março de 2026, por 99 dólares). Se perguntarem: há cursos gratuitos na Anthropic Academy que cobrem os cinco domínios.</aside>
+</section>
+
+<section class="slide" data-part="Certificação">
+  <h2>Os cinco domínios</h2>
+  <div class="table-wrap"><table class="compacta">
+    <tr><th>Domínio</th><th>Peso</th><th>O que cai</th></tr>
+    <tr><td>Agentes e orquestração</td><td><span class="peso" style="width:2.7em"></span>27 %</td><td>O ciclo do agente, coordenador e subagentes, regras que não podem falhar, passar a uma pessoa</td></tr>
+    <tr><td>Claude Code</td><td><span class="peso" style="width:2em"></span>20 %</td><td>CLAUDE.md, hooks, modo de planeamento, correr no CI</td></tr>
+    <tr><td>Prompts e saída estruturada</td><td><span class="peso" style="width:2em"></span>20 %</td><td>Exemplos, JSON Schema, validar e voltar a pedir</td></tr>
+    <tr><td>Ferramentas e MCP</td><td><span class="peso" style="width:1.8em"></span>18 %</td><td>Descrições, erros que o modelo percebe, configuração partilhada</td></tr>
+    <tr><td>Contexto e fiabilidade</td><td><span class="peso" style="width:1.5em"></span>15 %</td><td>Conversas longas, cache, medir se dá para confiar</td></tr>
+  </table></div>
+  <p>Já usaram quase tudo isto no projeto: o Claude Code, o CLAUDE.md, o CI. Hoje vê-se o porquê.</p>
+  <aside class="notes">O que dizer: o domínio que pesa mais é o dos agentes, e é o que mais engana, porque as respostas erradas parecem sensatas. O simulado segue estes pesos: 5, 4, 4, 4 e 3 perguntas.</aside>
+</section>
+
+<section class="slide" data-part="Certificação">
+  <h2>Uma pergunta, para aquecer</h2>
+  <p class="cenario">A ferramenta <code>previsao</code> devolve os 40 campos da API do IPMA. O agente só usa três, e ao fim de dez ilhas o contexto está cheio. O que se faz?</p>
+  <ol class="opcoes">
+    <li>Usar um modelo com mais contexto.</li>
+    <li>Escrever no prompt que ignore os campos que não interessam.</li>
+    <li>A ferramenta filtra e devolve só os campos que o agente usa.</li>
+    <li>Resumir a conversa de cinco em cinco mensagens.</li>
   </ol>
-  <div class="callout task"><strong>Exercício 7</strong> Quem tem Mac e iPhone: app a correr no iPhone com automatic signing. Quem tem Mac sem iPhone: <code>flutter run</code> no simulador não precisa de assinatura, mas faz na mesma os passos 1 a 3 para veres o que o Xcode gera.</div>
-  <aside class="notes">Faz o upload de um build teu para o App Store Connect com a tua conta paga, ao vivo, se houver tempo: flutter build ipa e Transporter. Mostra o build a aparecer em Processing. Na aula 32 voltamos a esta consola.</aside>
+  <aside class="notes">Resposta: C. O que a ferramenta devolve entra todo no contexto, leia-o o modelo ou não, por isso escrever "ignora" não poupa nada. Mais contexto só adia o problema e custa mais. Resumir perde números exatos. Corta-se na origem: a ferramenta devolve temperatura, vento e chuva e mais nada. Pede que votem de mão no ar, A, B, C ou D, antes de dizeres. Repara no padrão: as quatro opções resolvem alguma coisa, mas só uma resolve na raiz. A prova é toda assim.</aside>
+</section>
+
+<section class="slide" data-part="Simulado">
+  <h2>Simulado: 20 perguntas, 30 minutos</h2>
+  <div class="lab-qr">
+    <img src="../assets/img/quiz-qr.svg" alt="Código QR para o simulado">
+    <div>
+      <p class="lab-url"><code>tiago-rocha.github.io/pdm-aulas/quiz</code></p>
+      <ul>
+        <li>Sozinhos, sem consulta e sem IA.</li>
+        <li>Depois de cada resposta vê-se a certa e o porquê.</li>
+        <li>No fim aparece a nota de 100 a 1000. Passa com 720.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">A ordem das perguntas e das opções muda de telemóvel para telemóvel, por isso olhar para o lado não ajuda. Se o ecrã bloquear, a página volta onde estavam. Há versão em inglês no fundo da página inicial. Quando acabarem, pede as notas de mão no ar: quem passou dos 720, quem passou dos 850, quem fez mil. Pergunta qual foi o domínio com a barra mais curta e usa isso para escolher por onde começar no slide seguinte.</aside>
+</section>
+
+<section class="slide" data-part="Simulado">
+  <h2>As armadilhas da prova</h2>
+  <div class="table-wrap"><table class="compacta">
+    <tr><th>Parece certo</th><th>O que a prova quer</th></tr>
+    <tr><td>"VERIFICA SEMPRE" no prompt</td><td>A regra que não pode falhar fica no código: a ferramenta recusa, ou um hook</td></tr>
+    <tr><td>O subagente sabe o que eu sei</td><td>Começa do zero: o pedido leva objetivo, restrições e formato</td></tr>
+    <tr><td>Uma ferramenta vaga, o modelo percebe</td><td>A descrição diz o que faz, quando usar e quando não usar</td></tr>
+    <tr><td>O cliente está irritado, passo a uma pessoa</td><td>Passa quando o cliente pede, ou quando o caso sai das regras</td></tr>
+    <tr><td>O Claude Code precisa de alguém ao teclado</td><td><code>claude -p</code> corre no CI e sai em JSON</td></tr>
+    <tr><td>A cache guarda o meu prompt</td><td>A cache compara o início: o que muda vai para o fim</td></tr>
+  </table></div>
+  <aside class="notes">O que dizer: em todas há uma resposta que funciona quase sempre e outra que funciona sempre. A prova quer a segunda. A primeira linha é a mais importante e liga ao projeto: o PDM_JSON é a mesma ideia, uma regra (as credenciais não vão para o git) garantida por como o build funciona e não por um aviso no README. Se sobrar tempo, pergunta qual destas já lhes aconteceu com o Claude Code no projeto.</aside>
+</section>
+
+<section class="slide" data-part="Sprint 3">
+  <h2>Sprint 3: a última parte antes da review</h2>
+  <div class="cols">
+    <div>
+      <h3>No <code>main</code> até amanhã à noite</h3>
+      <ul class="checklist">
+        <li>Avisos, relatos com foto, favoritos na API</li>
+        <li>Release assinada, três testers, feedback em issues</li>
+        <li>Cinco testes e CI verde</li>
+        <li>Credenciais só pelo <code>pdm.json</code> e pelo <code>PDM_JSON</code></li>
+        <li>Extras acabados, README e lista de pendentes</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Até às 18:00</h3>
+      <ul>
+        <li>Cada grupo escolhe o que falta e fecha um PR.</li>
+        <li>Quem acaba prepara a demo de 5 minutos.</li>
+      </ul>
+      <div class="callout warn"><strong>Review</strong>Quarta 02/12 às 16:30. Conta o que estiver no <code>main</code> na terça à noite.</div>
+    </div>
+  </div>
+  <aside class="notes">Passa pelos grupos com a lista da sprint na mão. Começa pelos que tinham o CI vermelho ou o Firebase por ligar no workshop da semana passada. Às 17:50, ronda de um minuto por grupo: o que entrou hoje e o que fica para amanhã.</aside>
 </section>
 
 <section class="slide" data-part="Fim">
-  <h2>Até à próxima aula</h2>
+  <h2>Para levar</h2>
   <div class="cols">
     <div>
-      <h3>Para fazer</h3>
-      <ul class="checklist">
-        <li>Build de release assinado do projeto, com <code>version: 1.0.0+1</code> no <code>pubspec.yaml</code>, keystore do grupo guardado no gestor de palavras-passe e <code>key.properties</code> fora do repositório.</li>
-        <li>Flavor dev e prod no projeto, com o URL da API por <code>--dart-define</code>.</li>
-        <li>Quarta é a review da sprint 3, às 16:30. Demo de 5 minutos preparada.</li>
+      <ul>
+        <li>Um alerta, um backup ou um fallback que nunca foi testado não existe.</li>
+        <li>Dados de fora são sempre input de utilizador.</li>
+        <li>O que não pode falhar vai para o código, não para o prompt.</li>
+        <li>Um subagente só sabe o que lhe dizes.</li>
+        <li>O modelo escolhe a ferramenta pela descrição.</li>
+        <li>Confiança medida, não confiança declarada.</li>
       </ul>
+      <p>Até quarta, na review.</p>
     </div>
     <div>
       <h3>Para ler</h3>
       <ul>
-        <li><a href="https://docs.flutter.dev/deployment/android" target="_blank" rel="noopener">Build and release an Android app</a> (docs.flutter.dev): assinatura, app bundle e versionamento, passo a passo.</li>
-        <li><a href="https://docs.flutter.dev/deployment/ios" target="_blank" rel="noopener">Build and release an iOS app</a> (docs.flutter.dev): bundle id, certificados, TestFlight e upload, para quem tem Mac.</li>
-        <li><a href="https://docs.flutter.dev/deployment/flavors" target="_blank" rel="noopener">Set up flavors for Android and iOS</a> (docs.flutter.dev): os flavors também do lado do Xcode.</li>
-        <li><a href="https://developer.android.com/studio/publish/app-signing" target="_blank" rel="noopener">Sign your app</a> (developer.android.com): Play App Signing, upload key e o que fazer quando a perdes.</li>
-        <li><a href="https://dev.to/ersuman/app-signing-explained-keystores-certificates-and-provisioning-profiles-4llh" target="_blank" rel="noopener">App signing explained: keystores, certificates and provisioning profiles</a> (dev.to): os mesmos conceitos em linguagem simples, Android e iOS lado a lado.</li>
+        <li><a href="https://anthropic.skilljar.com/" target="_blank" rel="noopener">Anthropic Academy</a>: cursos gratuitos de API, Claude Code e MCP</li>
+        <li><a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Building effective agents</a> (Anthropic)</li>
+        <li><a href="https://docs.claude.com/en/docs/claude-code/overview" target="_blank" rel="noopener">Claude Code</a>: CLAUDE.md, hooks e modo de planeamento</li>
+        <li><a href="https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview" target="_blank" rel="noopener">Tool use</a> e <a href="https://docs.claude.com/en/docs/build-with-claude/prompt-caching" target="_blank" rel="noopener">prompt caching</a></li>
+        <li><a href="../quiz/" target="_blank" rel="noopener">O simulado</a>, para repetir em casa</li>
       </ul>
     </div>
   </div>

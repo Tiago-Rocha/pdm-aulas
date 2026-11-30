@@ -3,10 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 30 · Size, startup and updates, and sprint 3 · PDM</title>
+<title>Lesson 30 · Testing and postmortems, and sprint 3 · PDM</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📱</text></svg>">
 <link rel="stylesheet" href="../../assets/style.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<style>
+/* Big numbers */
+.deck .slide .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: .6em 0 .7em; }
+.deck .slide .stat { border: 1px solid var(--border); border-radius: 14px; padding: .6em .9em; background: var(--surface); }
+.deck .slide .stat b { display: block; font-size: 2.3em; line-height: 1.05; color: var(--accent); letter-spacing: -.02em; }
+.deck .slide .stat span { display: block; font-weight: 600; margin-top: .2em; }
+.deck .slide .stat small { display: block; color: var(--muted); font-size: .75em; margin-top: .2em; }
+.deck .slide .stat.mau b { color: var(--danger); }
+.deck .slide .stat.bom b { color: var(--ok); }
+.deck .slide .fonte { color: var(--muted); font-size: .7em; margin: .4em 0 0; }
+/* Timeline */
+.deck .slide .linha { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .4em 1.1em; margin: .5em 0; }
+.deck .slide .linha .h { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent); }
+.deck .slide .linha .h.mau { color: var(--danger); }
+.deck .slide .linha .h.bom { color: var(--ok); }
+/* Shorter steps and boxes */
+.deck .slide ol.steps { margin: .4em 0; }
+.deck .slide ol.steps > li { padding: .28em 0 .28em 2.5em; }
+.deck .slide ol.steps > li::before { top: .3em; width: 1.7em; height: 1.7em; font-size: .75rem; }
+.deck .slide .callout { padding: .4em .9em; margin: .5em 0; }
+.deck .slide .callout > strong:first-child { display: inline; margin: 0 .4em 0 0; }
+.deck .slide figure.diagram { margin: .4rem 0 .6rem; }
+.deck .slide .teste-lado { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.4rem; align-items: center; }
+/* Code slides: screen width and big type */
+.deck:not(.doc) .slide.largo { --lw: min(calc(100vw - 5rem), 1700px); width: var(--lw); max-width: none; margin-left: calc((100% - var(--lw)) / 2); }
+.deck .slide.largo pre { margin: .5em 0; overflow: hidden; }
+.deck .slide.largo pre, .deck .slide.largo pre code, .deck .slide.largo pre code.hljs { font-size: min(1.28rem, 1.68vw); line-height: 1.4; }
+.deck .slide.largo pre code, .deck .slide.largo pre code.hljs { font-size: inherit; padding: 0; }
+.deck .slide.largo pre.baixo, .deck .slide.largo pre.baixo code { line-height: 1.26; }
+/* Big projector: text grows with the figure and the code */
+@media (min-width: 1600px) and (min-height: 950px) {
+  .deck:not(.doc) .slide.largo p, .deck:not(.doc) .slide.largo li, .deck:not(.doc) .slide.largo .callout, .deck:not(.doc) .slide.largo .linha { font-size: 1.5rem; }
+  .deck:not(.doc) .slide.largo .callout p, .deck:not(.doc) .slide.largo aside.notes { font-size: inherit; }
+  .deck:not(.doc) .slide.largo .fonte { font-size: 1rem; }
+  .deck:not(.doc) .slide.largo table.compacta { font-size: 1.28rem; }
+  .deck:not(.doc) .slide.largo ol.steps > li::before { font-size: 1.05rem; }
+  .deck:not(.doc) .slide.largo .stats { font-size: 1.45rem; }
+}
+/* Drawings */
+.deck .slide .teste-lado.piramide { grid-template-columns: minmax(0, .8fr) minmax(0, 1.3fr); }
+.deck .slide .piramide svg { max-height: 48vh; }
+.deck .slide figure.diagram .ln { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.deck .slide figure.diagram .ln.accent { stroke: var(--accent); }
+.deck .slide figure.diagram .ln.ok { stroke: var(--ok); stroke-width: 2.5; }
+.deck .slide figure.diagram .ln.danger { stroke: var(--danger); stroke-width: 2.5; }
+.deck .slide figure.diagram .ln.track { stroke-width: 6; }
+.deck .slide figure.diagram .ln.off { stroke: var(--border); stroke-dasharray: 2 12; }
+.deck .slide figure.diagram .st { fill: var(--accent); stroke: var(--accent); stroke-width: 2; }
+.deck .slide figure.diagram .st.ok { fill: var(--ok); stroke: var(--ok); }
+.deck .slide figure.diagram .st.danger { fill: var(--danger); stroke: var(--danger); }
+.deck .slide figure.diagram .st.muted { fill: var(--border); stroke: var(--border); }
+.deck .slide figure.diagram .t.n { font-weight: 700; font-size: 17px; fill: var(--accent-fg); }
+.deck .slide figure.diagram .t.s { font-size: 14px; }
+.deck .slide figure.diagram .t.h { font-weight: 700; font-size: 16px; }
+.deck .slide figure.diagram .t.g { font-weight: 800; font-size: 22px; }
+</style>
 </head>
 <body data-aula="30">
 <header class="site"><div class="wrap">
@@ -25,175 +81,581 @@
 
 <section class="slide title" data-part="Start">
   <p class="kicker">Lesson 30 · Week 12 · Wednesday, 25 November 2026 · 16:00 to 18:00</p>
-  <h1>Size, startup and updates, and sprint 3</h1>
-  <p class="lead">Theory (30 minutes): app size, startup time, OTA updates and code push, forced update and compatibility with old versions. Practice: sprint 3, measuring the size of each group's app. The sprint closes the following Wednesday.</p>
-  <div class="meta"><span>Sprint 3 closes Wednesday 02/12 at 16:30</span></div>
-  <aside class="notes">Before the lesson run <code>flutter build apk --analyze-size --target-platform android-arm64</code> on your production app and keep the output: it is the example on the practice slide and it takes two to three minutes you do not want to spend in class. Ask on the way in "how many MB does your installed app take?": nobody knows, and that is the point. In the first five minutes, a status check in one sentence per group, and confirm that yesterday's issue (rejection reason) has an owner.</aside>
+  <h1>Testing and postmortems, and sprint 3</h1>
+  <p class="lead">What catches a bug before people do, and what companies write when nothing caught it.</p>
+  <aside class="notes">Timing: testing 16:00 to 16:40, postmortems 16:40 to 17:10, workshop 17:10 to 17:50, final round 17:50 to 18:00. If the first part drags on, skip one of the three long cases: the table of four already carries the same idea.</aside>
 </section>
 
 <section class="slide" data-part="Objectives">
-  <h2>By the end of this lesson you can</h2>
-  <ul>
-    <li>Explain why the size of an app costs installs and what limits the stores impose.</li>
-    <li>Reduce the size with an app bundle, split per ABI, tree shaking and the right images and fonts, and measure with <code>--analyze-size</code>.</li>
-    <li>Describe what happens between the tap on the icon and the first frame, and defer the work that does not need to be on that path.</li>
-    <li>Say what code push can and cannot change, and what rules Apple imposes.</li>
-    <li>Design a forced update with a minimum version in remote config and a blocking screen that fails open.</li>
-  </ul>
-</section>
-
-<section class="slide" data-part="Theory">
-  <h2>Why size matters</h2>
-  <ul>
-    <li>A Google study with Play data (2017) measured it: for every extra 6 MB in the APK, 1% fewer completed installs. In markets with expensive data and full 32 GB phones, the first app to be deleted is the biggest one.</li>
-    <li><strong>Store limits:</strong> Play accepts AABs up to 200 MB of compressed download (plus Play Asset Delivery for games); the App Store accepts up to 4 GB, but above 200 MB iOS asks for confirmation before downloading over mobile data. Many people never confirm.</li>
-    <li><strong>Updates:</strong> Play sends deltas, but each release is a download for everyone. A 100 MB app with a weekly release uses up 400 MB a month for each user, and some people turn off automatic updates because of that.</li>
-    <li><strong>Flutter:</strong> an empty app in release weighs 4 to 5 MB per architecture, most of which is the engine. The rest grows with packages, the plugins' native code, images and fonts. Tempo Açores with a map, fonts and background images reaches 20 to 30 MB if nobody is looking.</li>
-    <li><strong>Two measures:</strong> download size (compressed, what the store shows) and installed size (uncompressed, what the user sees in the settings). The installed size is almost always double.</li>
-  </ul>
-  <p><strong>For the tests:</strong> size costs installs and updates; Play limits the AAB to 200 MB of download and iOS asks for confirmation on mobile data above 200 MB.</p>
-  <aside class="notes">Ask two students to open their phone's settings and read out the installed size of WhatsApp and Instagram; it usually comes out at 200 to 500 MB, and nobody knew. Then ask how many apps they have already deleted for lack of space. Do not spend more than three minutes on this slide.</aside>
-</section>
-
-<section class="slide">
-  <h2>AAB and split per ABI</h2>
-  <ul>
-    <li>The <strong>universal APK</strong> (<code>flutter build apk</code>) carries the engine and the compiled Dart code for the three Android architectures: <code>armeabi-v7a</code>, <code>arm64-v8a</code> and <code>x86_64</code>. All of it goes to the phone, which only uses one.</li>
-    <li><code>flutter build apk --split-per-abi</code> generates three APKs, one per architecture, each about a third of the size. It is the right format for Firebase App Distribution (lesson 27) and for installing with <code>adb</code>.</li>
-    <li><code>flutter build appbundle</code> generates an <strong>AAB</strong>: Play receives the bundle and generates, signs and delivers the right APK for each phone (architecture, screen density, language). Mandatory for new apps on Play since 2021. Typical download: half of the universal APK.</li>
-    <li>On <strong>iOS</strong>, App Store Connect does the equivalent with App Thinning: each iPhone receives only its own architecture and the <code>@2x</code> or <code>@3x</code> assets it uses. There is nothing to configure.</li>
-    <li><strong>Deferred components</strong> (Android only, via Play Feature Delivery): parts of the app in Dart and assets downloaded on demand. Worth it in large apps with rarely used modules (augmented reality, an editor); for Tempo Açores it is too much complexity.</li>
-  </ul>
-  <p><strong>For the tests:</strong> the AAB lets Play deliver only what each phone needs; the universal APK carries the three architectures; the split per ABI is the middle ground for distributing outside the store.</p>
-</section>
-
-<section class="slide">
-  <h2>Tree shaking, images and fonts</h2>
-  <ul>
-    <li><strong>Code tree shaking:</strong> the AOT compiler in release leaves out the Dart code that is never called. A large package from which you use one function weighs little; a package with native code (Kotlin, Swift) always weighs, because native code does not go through the Dart compiler.</li>
-    <li><strong>Icon tree shaking:</strong> in release Flutter rebuilds <code>MaterialIcons</code> with only the icons used as <code>const</code>. <code>Icons.wb_sunny</code> costs bytes; the whole font would cost 1.6 MB. If you build icons dynamically with <code>IconData(codePoint)</code> the build fails and asks for <code>--no-tree-shake-icons</code>, which turns the optimisation off.</li>
-    <li><strong>Images</strong> are the biggest contributor in most apps. A 4000 px PNG for a 300 px card is waste; WebP at quality 80 comes to a third; <code>2.0x</code> and <code>3.0x</code> variants only when the screen shows them; SVG for icons and logos; background photos served over the network with a cache. <code>flutter build</code> does not compress images for you.</li>
-    <li><strong>Fonts:</strong> each weight of a family is 100 to 300 KB. Include only the weights you use (Regular and Bold, not all nine). <code>google_fonts</code> downloads at runtime by default: good for size, bad offline and at startup; for production bundle the fonts in <code>pubspec.yaml</code>.</li>
-    <li><strong>Assets:</strong> everything under <code>flutter: assets:</code> goes into the bundle, referenced or not. Test JSON, design files, the whole <code>assets/</code> folder declared out of laziness.</li>
-  </ul>
-  <p><strong>For the tests:</strong> unused Dart code and the Material icons drop out by themselves in release through tree shaking; images, fonts and assets do not: those you cut yourself.</p>
-</section>
-
-<section class="slide">
-  <h2>Startup: up to the first frame</h2>
-  <ul>
-    <li><strong>Cold</strong>, in order: the OS creates the process → shows the native splash (<code>LaunchScreen.storyboard</code> on iOS, the launch theme on Android) → the embedder initialises the engine and the Dart VM (100 to 300 ms in release) → <code>main()</code> → <code>runApp</code> → first <code>build</code> → first frame → data. Warm, the process already exists and the OS only brings the app to the front.</li>
-    <li><strong>Reference values:</strong> Android Vitals flags a cold start above 5 s as excessive; iOS kills the app if startup takes more than about 20 s (watchdog). The target from lesson 26: under 2 s cold, measured on a mid-range phone, not on yours.</li>
-    <li>The <strong>native splash</strong> (<code>flutter_native_splash</code>, lesson 27) covers the gap between the tap and Flutter's first frame; without it there is a white screen. Do not prolong it with a second, 3 s animated splash inside Flutter: you double the perceived time.</li>
-    <li><strong>Deferred work:</strong> in <code>main()</code> before <code>runApp</code> only the indispensable (<code>WidgetsFlutterBinding.ensureInitialized()</code>, reading small preferences). Firebase, database, Remote Config and HTTP requests start after the first frame, in parallel, with the UI showing the cache or a skeleton. An <code>await http.get</code> before <code>runApp</code> is the classic mistake.</li>
-    <li><strong>Measuring:</strong> <code>flutter run --profile --trace-startup</code> writes <code>build/start_up_info.json</code> with <code>timeToFirstFrameMicros</code>; the Performance tab in DevTools shows the startup timeline; <code>adb shell am start -W</code> gives the total time on Android; on iOS, Instruments with the App Launch template. Never in debug.</li>
-  </ul>
-  <p><strong>For the tests:</strong> a cold start includes the engine and the Dart VM before <code>main</code>; the native splash covers that gap; the heavy work goes after the first frame.</p>
-  <aside class="notes">Show live the <code>start_up_info.json</code> of your app in profile on your phone and then the same with an <code>await Future.delayed(2 s)</code> before runApp: the number goes up 2 seconds and the splash hangs there. Ask: "what is in your main before runApp?" Whoever answers "the token and the preferences" is fine; whoever answers "loading the locations" has a TODO.</aside>
-</section>
-
-<section class="slide">
-  <h2>OTA and code push: Shorebird</h2>
-  <ul>
-    <li><strong>Through the store:</strong> build, upload, review (hours to days), rollout, and the user has to update; most take weeks. A critical bug released on a Tuesday can be live until the end of the following week.</li>
-    <li><strong>Code push:</strong> the app downloads new Dart code and applies it on the next launch, without going through the store. <strong>Shorebird</strong> is the implementation for Flutter, created by former members of the Flutter team: <code>shorebird release android</code> publishes the base build, <code>shorebird patch android</code> sends the fix for that release. Expo Updates does the same in React Native; Microsoft's CodePush shut down in 2025.</li>
-    <li><strong>What can change:</strong> Dart code, that is, logic, parsers, texts, layout. <strong>What cannot:</strong> native code (Kotlin, Swift, plugins with a native part), permissions, icon, Flutter version. For those, a new release through the store. A patch always belongs to one specific release.</li>
-    <li><strong>Apple's rules:</strong> guideline 2.5.2 forbids downloading code that changes the app's features; the developer agreement allows interpreted code as long as it does not change the primary purpose. Shorebird complies because on iOS the patch runs in a Dart interpreter; you comply if you use patches for fixes, not for features hidden from review. Google has an equivalent rule.</li>
-    <li><strong>Limits:</strong> the patch only reaches those who open the app with network; you can roll it back in the dashboard, but it has already run for those who received it; on iOS interpreted code is slower than AOT. It does not replace tests or the forced update.</li>
-  </ul>
-  <p><strong>For the tests:</strong> code push only changes Dart code, never native code or permissions; Apple allows it as long as it does not change the app's purpose.</p>
-  <div class="callout"><strong>Analogy</strong> Code push is swapping the contents of the newspaper without reprinting the front page. Only the Dart (the text on the pages) changes; the native "paper", the permissions and the icon stay the same, and that is why it does not go through a new review. Apple only accepts the swap if the newspaper's rules, its declared purpose, do not change.</div>
-</section>
-
-<section class="slide">
-  <h2>Forced update and minimum versions</h2>
-  <ul>
-    <li><strong>Why:</strong> v1 of the API is switched off on 09/12 (lesson 28) and anyone left on a version of the app that only speaks v1 starts seeing errors. Banks and Revolut force updates; WhatsApp expires old versions on a set date.</li>
-    <li><strong>Mechanism:</strong> a value in remote config (Firebase Remote Config, lesson 26, or a <code>/config</code> endpoint of your own) with <code>min_version</code>, <code>latest_version</code> and a message. At startup the app reads its own version with <code>package_info_plus</code> and compares using version semantics (<code>pub_semver</code>), never as strings: as strings, <code>"1.10.0"</code> is less than <code>"1.9.0"</code>.</li>
-    <li><strong>Two levels:</strong> below <code>latest_version</code>, a dismissible notice ("update when you can"); below <code>min_version</code>, a blocking screen that does not close, with a button to the store (<code>url_launcher</code> to <code>market://details?id=...</code> or the App Store link). On Android, <code>in_app_update</code> uses Play to update without leaving the app; on iOS there is no API, only the link.</li>
-    <li><strong>Fails open:</strong> if the config does not load (no network, server down), the app lets the user in. A user in airplane mode cannot be locked out by a bug of yours. And never set <code>min_version</code> above the version that is already approved in the store: you lock out every user with no alternative.</li>
-    <li><strong>Supporting those who do not update:</strong> the backend keeps the old API during the deprecation window, the app ignores unknown fields, and the <code>X-App-Version</code> header (lesson 12) tells the backend who is still behind. Forcing is the last resort, once or twice a year; overused, it leads the user to uninstall.</li>
-  </ul>
-  <p><strong>For the tests:</strong> a forced update is a minimum version in remote config with a blocking screen; it fails open without network and never points to a version that is not in the store yet.</p>
-  <aside class="notes">Tell a real case of an app that pointed the forced update to a version still in review and locked its users out for a day; if you do not have one of your own, one from a Portuguese bank will do. Ask: "does Tempo Açores need a forced update on 09/12?" Yes, if there is any tester with the v1 build installed; it is the example that this is not theoretical.</aside>
-</section>
-
-<section class="slide" data-part="Sprint">
-  <h2>Sprint 3: status check</h2>
-  <ul>
-    <li>Each group, one minute: what is in <code>main</code>, what is in a PR, what is blocked. Does yesterday's rejection reason already have an open PR?</li>
-    <li><strong>Sprint 3 closes next Wednesday, 02/12, at 16:30</strong>, with the review in lesson 32. Before that, Monday is build and signing: bring the project compiling in release.</li>
-    <li>Done, nothing new: installable by a tester outside the group, README with screenshots, green CI, API v2 with green tests.</li>
-    <li>Priority: closing open issues. Extras only go in if the minimums are already in <code>main</code>.</li>
-    <li>Today, besides going round the groups: a 15-minute exercise on the size of the app, on a single laptop per group.</li>
-  </ul>
-  <div class="callout tip"><strong>Last week of the sprint</strong> Freeze the scope today: whatever is not in an issue with an owner does not get done. Each day until Wednesday is for closing, testing on someone else's phone and writing the README.</div>
-  <aside class="notes">Ten minutes for the status check and then launch the exercise straight away; while the builds run you go round. The release build takes two to five minutes on the class's laptops: whoever is short on disk will fail with "no space left"; tell them to delete the build/ folder of the old projects from earlier lessons.</aside>
-</section>
-
-<section class="slide">
-  <h2>Exercise: <code>flutter build apk --analyze-size</code></h2>
-<pre class="term"><code class="language-bash">flutter build apk --analyze-size --target-platform android-arm64</code></pre>
-<pre data-title="Abridged output (teacher's reference build)"><code class="language-bash">✓ Built build/app/outputs/flutter-apk/app-release.apk (18.4MB)
-app-release.apk (total compressed)                              18 MB
-  lib/
-    arm64-v8a/
-      libapp.so                                                  3 MB
-      libflutter.so                                              4 MB
-  assets/
-    flutter_assets/
-      assets/images/azores_background.png                        5 MB
-      assets/images/islands/                                     2 MB
-      packages/google_fonts/Inter-*.ttf                          1 MB
-      fonts/MaterialIcons-Regular.otf                            6 KB
-  classes.dex                                                    2 MB
-  res/                                                           1 MB
-Dart AOT symbols accounted decompressed size                     9 MB
-  package:flutter                                                4 MB
-  package:flutter_map                                            1 MB
-  package:tempo_acores                                         487 KB
-A summary of your APK analysis can be found at: build/apk-code-size-analysis_01.json
-To analyze your app size in Dart DevTools, run the following command:
-dart devtools --appSizeBase=apk-code-size-analysis_01.json</code></pre>
-  <ul>
-    <li><code>--analyze-size</code> requires a single architecture, hence <code>--target-platform android-arm64</code>; it cannot be combined with <code>--split-per-abi</code>.</li>
-    <li><code>libflutter.so</code> is the engine, fixed; <code>libapp.so</code> is your compiled Dart with the packages; <code>classes.dex</code> is the plugins' Kotlin and Java; <code>flutter_assets/</code> is what you declared in <code>pubspec.yaml</code>. The "Dart AOT symbols" section says which packages weigh inside <code>libapp.so</code>.</li>
-    <li>In this example, a 5 MB background image is 27% of the app. As WebP at 1080 px it comes to 300 KB. <code>google_fonts</code> bundling nine weights of Inter is the second target.</li>
-  </ul>
-</section>
-
-<section class="slide">
-  <h2>Exercise: what to do with the number</h2>
+  <h2>By the end of today</h2>
   <ul class="checklist">
-    <li>Command run on the group's project, in release, for <code>android-arm64</code>, with no errors.</li>
-    <li>The biggest contributor that is not the engine identified: a file or a package, with its size and percentage of the total.</li>
-    <li>Decision made: compress, remove, replace with network plus cache, or accept with a written justification.</li>
-    <li>If it is an image or a font: fixed now, in a 10-minute PR, and measured again.</li>
-    <li>If it is a package: decided whether it is worth its weight, with the table from lesson 28.</li>
-    <li>README with an "App size" section: size before, biggest contributor, what you changed, size after.</li>
+    <li>You know which kind of test to write for each piece of your app.</li>
+    <li>You write a test with no internet and no credentials, using a fake.</li>
+    <li>You read a postmortem and say which safety net was missing.</li>
+    <li>Your group has five tests, a green CI and a Build that stops when a test fails.</li>
   </ul>
-  <div class="callout task"><strong>Exercise</strong> Fifteen minutes. Run <code>flutter build apk --analyze-size --target-platform android-arm64</code> on the group's project and find the biggest contributor that is not <code>libflutter.so</code>. Say in one sentence what you would do with it. If it is an image or a font, fix it right away and measure again: both numbers go into the README. If you want to see the treemap: <code>dart devtools --appSizeBase=build/apk-code-size-analysis_01.json</code> and the App Size tab.</div>
-  <aside class="notes">Typical results: a background or splash image as a 3000 px PNG, the whole assets/ folder declared with test files in it, and google_fonts with every weight. Whoever has a heavy package (for example a native maps SDK) uses it as the lesson 28 discussion: is it worth its weight? At 12 minutes ask each group for its numbers out loud and write them on the board; the group with the smallest number wins the right to go first in the review.</aside>
+  <aside class="notes">What to say: two of the sprint 3 requirements are "at least five tests" and "green CI on main". Today's practice is just that, so whoever reaches the end of the workshop has both closed.</aside>
+</section>
+
+<section class="slide largo" data-part="Testing">
+  <h2>Where does the bug get caught?</h2>
+  <figure class="diagram">
+  <svg viewBox="0 0 900 270" role="img" aria-label="A path with four places where a bug can be caught. On your computer, with a test: only you see it. In CI, before the merge: the group sees it. With the testers: it is already on phones. In the store: it is on every phone and comes with one star.">
+    <!-- laptop -->
+    <rect x="66" y="40" width="88" height="58" rx="7" class="box accent"/><path d="M50 110H170L160 98H60Z" class="box accent"/>
+    <path d="M97 68L107 78L125 58" class="ln ok"/>
+    <!-- CI -->
+    <circle cx="330" cy="74" r="38" class="box accent"/><path d="M313 74L326 87L349 60" class="ln ok"/>
+    <!-- testers -->
+    <circle cx="540" cy="52" r="15" class="box warn"/><path d="M512 112Q512 74 540 74Q568 74 568 112Z" class="box warn"/>
+    <circle cx="588" cy="60" r="13" class="box warn"/><path d="M566 112Q566 80 588 80Q612 80 612 112Z" class="box warn"/>
+    <!-- store -->
+    <rect x="748" y="28" width="64" height="88" rx="11" class="box danger"/>
+    <path d="M780 46L786 60L801 61L789 71L793 86L780 78L767 86L771 71L759 61L774 60Z" class="box danger"/>
+    <path d="M768 106H792" class="ln"/>
+    <path d="M110 150H780" class="ln track"/>
+    <circle cx="110" cy="150" r="16" class="st ok"/><circle cx="330" cy="150" r="16" class="st ok"/><circle cx="560" cy="150" r="16" class="st"/><circle cx="780" cy="150" r="16" class="st danger"/>
+    <text x="110" y="198" class="t h" text-anchor="middle">On your computer</text><text x="110" y="222" class="t s" text-anchor="middle">only you saw it, fix it now</text>
+    <text x="330" y="198" class="t h" text-anchor="middle">In CI</text><text x="330" y="222" class="t s" text-anchor="middle">the merge does not happen</text>
+    <text x="560" y="198" class="t h" text-anchor="middle">With the testers</text><text x="560" y="222" class="t s" text-anchor="middle">already on three phones</text>
+    <text x="780" y="198" class="t h" text-anchor="middle">In the store</text><text x="780" y="222" class="t s" text-anchor="middle">on every phone, with one star</text>
+  </svg>
+  </figure>
+  <p>A test is a question the computer asks again <strong>every time</strong>, even after you have forgotten about it.</p>
+  <aside class="notes">What to say: on a website you fix the server and everyone gets the fix. Not with an app: the bad version stays installed until the person updates, and some people never do. That is why, on mobile, catching it early is worth more than on the web. Anyone testing by hand tests what they just changed; what breaks is almost always something else, which worked last week.</aside>
+</section>
+
+<section class="slide largo">
+  <h2>Three kinds of test</h2>
+  <div class="teste-lado piramide">
+  <figure class="diagram">
+  <svg viewBox="0 0 480 380" role="img" aria-label="A pyramid with three floors. At the bottom, many unit tests, of one function or class. In the middle, some widget tests, of one screen. At the top, few tests of the whole app, on a phone.">
+    <path d="M240 20L320 140H160Z" class="box warn"/>
+    <path d="M152 152H328L400 260H80Z" class="box accent"/>
+    <path d="M72 272H408L472 368H8Z" class="box ok"/>
+    <text x="240" y="112" class="t h" text-anchor="middle">App</text><text x="240" y="132" class="t s" text-anchor="middle">few</text>
+    <text x="240" y="208" class="t g" text-anchor="middle">Widget</text><text x="240" y="234" class="t s" text-anchor="middle">some, one screen at a time</text>
+    <text x="240" y="322" class="t g" text-anchor="middle">Unit</text><text x="240" y="348" class="t s" text-anchor="middle">many, one function or class</text>
+  </svg>
+  </figure>
+  <div class="table-wrap"><table class="compacta">
+    <tr><th>Kind</th><th>Runs on</th><th>In Tempo Açores</th></tr>
+    <tr><td>Whole app</td><td>phone or emulator</td><td>minutes: builds, installs and taps</td></tr>
+    <tr><td>Widget</td><td>computer, no screen</td><td>3 tests in 1 second</td></tr>
+    <tr><td>Unit</td><td>computer, Dart only</td><td>9 tests in 0.1 seconds</td></tr>
+  </table></div>
+  </div>
+  <p><strong>In industry:</strong> unit and widget tests on every pull request; whole-app tests at night, with <code>integration_test</code>, Patrol, Maestro or Firebase Test Lab on real phones.</p>
+  <aside class="notes">What to say: the times were measured on the lesson app, not counting the seconds the command takes to start. The higher up the pyramid, the more the test looks like a person using the app, and the slower and more fragile it gets: an animation, a slow emulator, and it fails with no bug. That is why the base is wide. The widget test is Flutter's trump card: it really draws the screen in memory, without a phone, in under a second. For sprint 3 the two lower ones count. For the tests: the three kinds, where each one runs and why there are few at the top.</aside>
+</section>
+
+<section class="slide">
+  <h2>What is worth testing</h2>
+  <div class="table-wrap"><table class="compacta">
+    <tr><th>Piece of the app</th><th>The test asks</th><th>Kind</th></tr>
+    <tr><td>The <code>fromJson</code></td><td>Does it read the API's JSON? And if a field is missing?</td><td>Unit</td></tr>
+    <tr><td>Sums and texts</td><td>850 m, 16 km, the nearest island, "2 hours ago"</td><td>Unit</td></tr>
+    <tr><td>The notifier</td><td>Offline, does it keep the error? Is the favourite saved?</td><td>Unit, with a fake</td></tr>
+    <tr><td>A screen with data</td><td>Do the islands show up? The person's name?</td><td>Widget</td></tr>
+    <tr><td>A screen offline</td><td>Do the error and the "Tentar de novo" button show up?</td><td>Widget</td></tr>
+    <tr><td>A form</td><td>Empty field: does it refuse to send and say why?</td><td>Widget</td></tr>
+  </table></div>
+  <p><strong>Not worth it:</strong> colours and margins, Flutter itself (a <code>Text</code> shows text) and the packages' own code.</p>
+  <aside class="notes">What to say: the rule is to test your decision, not Flutter. "With no network, I show the error and a button" is your decision. Sums are the cheapest place to start: a function that takes a number and returns a text is tested in three lines. The bugs live at the edges: zero, empty, missing, very large.</aside>
+</section>
+
+<section class="slide largo">
+  <h2>Unit: one class, no screen</h2>
+<pre data-title="test/models/forecast_test.dart"><code class="language-dart">test('reads the weather, the rain and the wind', () {
+  final day = DayForecast.fromJson(dayJson());
+
+  expect(day.type, WeatherType.rain);
+  expect(day.rainChance, 80);
+  expect(day.windClass, 2);
+});</code></pre>
+  <p><code>dayJson()</code> returns a day <strong>exactly as the API sends it</strong>: 80% rain, wind 2. The test says what the app has to understand.</p>
+  <aside class="notes">What to say: dayJson is in test/fakes.dart, in the lesson app's repository. It is the API's JSON copied into the test, with values that do not change. If we tested against the real API, the result would change with the weather: rain today, none tomorrow. The first argument of expect is what happened, the second is what should have happened.</aside>
+</section>
+
+<section class="slide largo">
+  <h2>A fake in place of the internet</h2>
+<pre class="baixo" data-title="test/fakes.dart"><code class="language-dart">class FakeForecastRepository implements ForecastRepository {
+  bool failing = false;
+  int islandCalls = 0; // how many times the islands were asked for
+
+  @override
+  Future&lt;List&lt;Island&gt;&gt; fetchIslands() async {
+    islandCalls++;
+    if (failing) throw Exception('Sem ligação');
+    return islands;
+  }</code></pre>
+  <p>The same methods as the real repository, but it answers at once, with fixed data, and <strong>fails when you tell it to</strong>.</p>
+  <div class="callout danger"><strong>Never</strong>real credentials in a test. The file goes to GitHub like all the others.</div>
+  <aside class="notes">What to say: this is why the repository comes in through the notifier's constructor: in the app the real one goes in, in the test the fake one, and the notifier cannot tell. Like a stunt double in a film: from a distance it is the actor, and it does what the actor cannot do time after time. With the failing property I put the phone "offline" in one line. There are packages that generate fakes (mocktail, mockito); for this app a hand-written class is enough and easier to read. If anyone has already written a secret in a test: take it out of the file, and talk to the teacher to have it replaced in the API, because it stays in the git history. For the tests: what a fake is and why it makes the test fast and always the same.</aside>
+</section>
+
+<section class="slide largo">
+  <h2>Widget: the screen without a phone</h2>
+<pre data-title="test/screens/islands_screen_test.dart"><code class="language-dart">testWidgets('offline, shows the error and a button', (tester) async {
+  final repository = FakeForecastRepository()..failing = true;
+
+  await pumpScreen(tester, const IslandsScreen(), forecast: repository);
+
+  expect(find.textContaining('Sem ligação'), findsOneWidget);
+  expect(find.text('Tentar de novo'), findsOneWidget);
+});</code></pre>
+  <p><code>testWidgets</code> gives you a <code>tester</code>, which draws the screen and taps on it. <code>find</code> looks through what was drawn.</p>
+  <aside class="notes">What to say: pumpScreen is our own function, in fakes.dart: it puts the screen inside a MaterialApp, with the providers it needs and the fakes. Write yours once and use it in all of them. This test is the "no connection" state from sprint 2: whoever has it no longer needs aeroplane mode to show it.</aside>
+</section>
+
+<section class="slide">
+  <h2>The phrases of a widget test</h2>
+  <div class="table-wrap"><table class="compacta">
+    <tr><th>You write</th><th>It does</th></tr>
+    <tr><td><code>await tester.pumpWidget(...)</code></td><td>Draws the screen for the first time</td></tr>
+    <tr><td><code>await tester.pumpAndSettle()</code></td><td>Waits for everything to stop: data, navigation, animations</td></tr>
+    <tr><td><code>await tester.tap(find.text('Entrar'))</code></td><td>Taps the button</td></tr>
+    <tr><td><code>await tester.enterText(field, 'ana')</code></td><td>Types into a field</td></tr>
+    <tr><td><code>find.byIcon(Icons.star)</code></td><td>Looks for an icon</td></tr>
+    <tr><td><code>find.byKey(const Key('email-field'))</code></td><td>Looks for a widget with that key</td></tr>
+    <tr><td><code>findsOneWidget</code>, <code>findsNothing</code></td><td>There must be one; there must be none</td></tr>
+  </table></div>
+  <p>After every tap, <code>pumpAndSettle</code>: without it you are looking at the screen <strong>before</strong> it changes.</p>
+  <aside class="notes">What to say: in a test, time stands still until you tell it to move. That is why they are fast: a two-second wait does not take two seconds. pump moves one frame; pumpAndSettle moves until there is nothing left to draw. Searching by text is the closest to a person; the key helps when there are several alike or the text changes with the language.</aside>
+</section>
+
+<section class="slide largo">
+  <h2>A red test tells you what happened</h2>
+  <div class="table-wrap"><table class="compacta">
+    <tr><th>What you see</th><th>What it means</th><th>What to do</th></tr>
+    <tr><td><code>Expected: &lt;14&gt;</code><br><code>Actual: &lt;19.0&gt;</code></td><td>The code gave another value</td><td>Who is right, the test or the code?</td></tr>
+    <tr><td><code>Found 0 widgets with text "Entrar"</code></td><td>The screen is still loading, or the text changed</td><td><code>pumpAndSettle</code> first; check the exact text</td></tr>
+    <tr><td><code>pumpAndSettle timed out</code></td><td>A spinner never ends: the app is waiting for the internet</td><td>A fake in place of the API</td></tr>
+    <tr><td><code>type 'Null' is not a subtype of type 'int'</code></td><td>A field was missing in the JSON</td><td>Decide what the app shows without it</td></tr>
+  </table></div>
+  <p>The first question is always the same: <strong>what did the test see, and what did it expect to see?</strong></p>
+  <aside class="notes">What to say: the four messages are real, taken from the terminal. The two in the middle are the most common in the projects: the app starts, shows a circle while it talks to the API, and the test looks for the button at once. In tests the internet is cut on purpose (Flutter answers 400 to everything), so the app never leaves the circle. The answer is not to wait longer, it is to give the app a fake. Do not delete a red test to get green: if the behaviour changed on purpose, change the test.</aside>
+</section>
+
+<section class="slide largo">
+  <h2>A bug becomes a test</h2>
+<pre data-title="1. O teste, escrito antes da correção: vermelho"><code class="language-dart">test('a day without rainChance does not break the app', () {
+  final json = dayJson()..remove('rainChance');
+
+  final day = DayForecast.fromJson(json);
+
+  expect(day.rainChance, isNull);
+});</code></pre>
+<pre data-title="2. A correção em lib/models/forecast.dart: verde"><code class="language-dart">rainChance: (json['rainChance'] as num?)?.round(),</code></pre>
+  <p>Before the fix: <code>type 'Null' is not a subtype of type 'int'</code>. In the app, a red screen or a list that never shows up. In the class, the field becomes <code>int?</code>.</p>
+  <aside class="notes">What to say: the story: one day the API sends the forecast without the chance of rain. With "as int", the whole screen breaks because of one number. The test takes the field out of the JSON and asks for the day to still exist. The fix: as num? accepts it missing and accepts 80 or 80.0; the question mark after it only rounds if there is a number; the field becomes int? in the class (final int? rainChance, without required) and the screen shows a dash when it is null. From now on this bug cannot come back without someone noticing: it is called a regression test.</aside>
+</section>
+
+<section class="slide">
+  <h2>Tests that fool you</h2>
+  <div class="table-wrap"><table class="compacta">
+    <tr><th>The test</th><th>Why it fools you</th></tr>
+    <tr><td>Always passes</td><td>You never saw it red: it may not even reach the <code>expect</code></td></tr>
+    <tr><td>Uses the real API</td><td>Fails when the network fails, not when the code fails</td></tr>
+    <tr><td>Uses today's date</td><td>Passes in November and fails in March, when the clocks change</td></tr>
+    <tr><td>The counter one</td><td>"Counter increments smoke test" tests Flutter's sample app, not yours</td></tr>
+    <tr><td>Depends on another</td><td>Fails alone, passes with the others: each one starts from zero</td></tr>
+  </table></div>
+  <p>A test that sometimes passes and sometimes fails is called <strong>flaky</strong>. After a week nobody looks at it any more.</p>
+  <aside class="notes">What to say: the proof that a test works is quick: break a line of code on purpose, run, see it red, undo. One minute. Flaky is the word you will hear in teams; large companies have people just to hunt them down. The harm is not the test failing, it is the team getting used to red. Keep that sentence, it comes back in ten minutes. For the tests: what a flaky test is and why it is dangerous.</aside>
+</section>
+
+<section class="slide largo">
+  <h2>The Build has to wait for the tests</h2>
+  <figure class="diagram">
+  <svg viewBox="0 0 900 330" role="img" aria-label="Top, today: after the merge there are two separate lines, CI turns red and the Build delivers the APK to the testers anyway. Bottom, what we want: a single line, the tests are a gate before the APK, and with a red test the APK does not leave.">
+    <text x="20" y="28" class="t h">Today: two lines that do not talk</text>
+    <circle cx="60" cy="100" r="16" class="st"/><text x="60" y="140" class="t s" text-anchor="middle">merge</text>
+    <path d="M76 100C150 100 150 64 220 64H470" class="ln track"/>
+    <path d="M76 100C150 100 150 136 220 136H730" class="ln accent track"/>
+    <circle cx="490" cy="64" r="20" class="st danger"/><path d="M482 56L498 72M498 56L482 72" class="ln" style="stroke:#fff;stroke-width:3"/>
+    <text x="522" y="70" class="t h">red CI</text>
+    <path d="M420 122L434 110H474L460 122Z" class="box accent"/><rect x="420" y="122" width="40" height="36" class="box accent"/><text x="440" y="145" class="t s" text-anchor="middle">APK</text>
+    <rect x="740" y="104" width="38" height="64" rx="8" class="box danger"/><rect x="786" y="104" width="38" height="64" rx="8" class="box danger"/><rect x="832" y="104" width="38" height="64" rx="8" class="box danger"/>
+    <text x="805" y="92" class="t s" text-anchor="middle">the testers get it</text>
+    <path d="M20 190H880" class="ln off"/>
+    <text x="20" y="222" class="t h">What we want: the tests are a gate</text>
+    <circle cx="60" cy="274" r="16" class="st"/><text x="60" y="314" class="t s" text-anchor="middle">merge</text>
+    <path d="M76 274H400" class="ln accent track"/>
+    <rect x="404" y="240" width="14" height="60" rx="3" class="box danger"/><path d="M411 246L500 232" class="ln danger" style="stroke-width:9"/>
+    <text x="411" y="322" class="t h danger" text-anchor="middle">analyze and test</text>
+    <path d="M440 274H730" class="ln off" style="stroke-width:6"/>
+    <path d="M560 260L574 248H614L600 260Z" class="box muted"/><rect x="560" y="260" width="40" height="36" class="box muted"/>
+    <rect x="740" y="242" width="38" height="64" rx="8" class="box ok"/><rect x="786" y="242" width="38" height="64" rx="8" class="box ok"/><rect x="832" y="242" width="38" height="64" rx="8" class="box ok"/>
+    <text x="805" y="230" class="t s" text-anchor="middle">they keep the good version</text>
+  </svg>
+  </figure>
+  <aside class="notes">What to say: ci.yml and build.yml are two files, two workflows, and they run at the same time. The Build does not know CI turned red: it delivers the APK to the testers. The gate is two lines in build.yml, before the key: flutter analyze and flutter test. If one fails, the next steps do not run. You do it in the workshop. A large team uses needs between jobs, or protects main so the merge cannot even happen; the idea is the same.</aside>
+</section>
+
+<section class="slide" data-part="Postmortems">
+  <h2>Postmortem: the report of an accident</h2>
+  <div class="teste-lado">
+  <div class="table-wrap"><table class="compacta">
+    <tr><th>Question</th><th>What you write</th></tr>
+    <tr><td>What happened</td><td>Hour by hour, with facts</td></tr>
+    <tr><td>Why it happened</td><td>The cause, and what let it grow</td></tr>
+    <tr><td>Why we missed it</td><td>The alert that was not there, or that nobody read</td></tr>
+    <tr><td>How we got out</td><td>What stopped the problem</td></tr>
+    <tr><td>What changes</td><td>Actions with an owner and a date</td></tr>
+  </table></div>
+  <div>
+    <p><strong>Blameless.</strong> "Rui deleted the database" helps nobody. "A command can delete the database without asking" can be fixed.</p>
+    <p>It was born in aviation: every accident has a public report, and the next plane is safer.</p>
+  </div>
+  </div>
+  <p>Google, GitLab, Cloudflare and Microsoft publish theirs. It is free and some of the best reading in this profession.</p>
+  <aside class="notes">What to say: people who fear punishment hide things, and what is hidden happens again. Hence the rule: the person did what made sense with what they knew at that moment; the question is what in the system let it through. This does not mean nobody is responsible: each action at the end has a name and a date. For the tests: the five questions and what blameless means.</aside>
+</section>
+
+<section class="slide largo">
+  <h2>Ours: a red CI with no code changed</h2>
+  <div class="stats">
+    <div class="stat mau"><b>35</b><span>red runs in a row</span><small>in three of the four projects, since 16/11</small></div>
+    <div class="stat"><b>0</b><span>people who stopped to look</span><small>the Build came out green next to it</small></div>
+    <div class="stat bom"><b>1</b><span>line to fix it</span><small>in <code>ci.yml</code></small></div>
+  </div>
+  <div class="linha">
+    <span class="h bom">11/11 18:23</span><span>Last green run of one of the projects, with Flutter 3.47.9.</span>
+    <span class="h mau">11/11 19:05</span><span>Flutter 3.50.0 is out: <code>material.dart</code> becomes <em>deprecated</em>.</span>
+    <span class="h mau">16/11 17:10</span><span>Same project, red (25 warnings, on 18/11). With <code>analyze</code> failing, <code>test</code> does not even run.</span>
+    <span class="h">23/11</span><span>The automatic Build comes out green: it uses 3.47.5, written in the file.</span>
+    <span class="h bom">24/11</span><span>Found by chance, while preparing this lesson.</span>
+  </div>
+  <p class="fonte">Times in UTC. Sources: the projects' Actions tab and the official list of Flutter releases.</p>
+  <aside class="notes">What to say: 42 minutes between the last green run and the new version. Nobody did anything wrong: ci.yml came from the template the teacher gave out, and it says "channel: stable", that is, "the latest version, whatever it is". In one of the projects there are also tests failing for another reason, but since analyze stops first, nobody saw it. What interests me is the second box: red 35 times and everyone carried on, the teacher included. The 25 warnings of the 18/11 run are all the same one: material.dart is deprecated.</aside>
+</section>
+
+<section class="slide">
+  <h2>Ours, in five answers</h2>
+  <div class="table-wrap"><table class="compacta">
+    <tr><th>Question</th><th>Answer</th></tr>
+    <tr><td>What happened</td><td>The CI of three projects turned red, 35 times in nine days</td></tr>
+    <tr><td>Why it happened</td><td>The template's <code>ci.yml</code> asks for "the latest version", and the version changed</td></tr>
+    <tr><td>Why we missed it</td><td>Red had become normal, and the APK came out anyway</td></tr>
+    <tr><td>How we got out</td><td>Fix the version: <code>flutter-version: 3.47.5</code></td></tr>
+    <tr><td>What changes</td><td>Version written in CI and Build; the Build only delivers with green tests; red stops everything</td></tr>
+  </table></div>
+  <p>Notice: no line has a person's name in it.</p>
+  <aside class="notes">What to say: fixing the version does not mean standing still: when you want 3.50, change the number in a PR, see what breaks and fix it in that PR, on a day that suits you. One of the four projects already did: it moved its imports to material_ui and is green with the new version. Same rule for packages: this is why pubspec.lock goes into git.</aside>
+</section>
+
+<section class="slide largo">
+  <h2>Knight Capital, 2012: the forgotten server</h2>
+  <figure class="diagram">
+  <svg viewBox="0 20 900 140" role="img" aria-label="Eight servers. Seven got the new code. The eighth kept the old code, from 2003, and the new flag woke it up.">
+    <g class="srv"><rect x="20" y="30" width="80" height="90" rx="8" class="box ok"/><path d="M34 54H86M34 74H86M34 94H86" class="ln"/></g>
+    <g><rect x="120" y="30" width="80" height="90" rx="8" class="box ok"/><path d="M134 54H186M134 74H186M134 94H186" class="ln"/></g>
+    <g><rect x="220" y="30" width="80" height="90" rx="8" class="box ok"/><path d="M234 54H286M234 74H286M234 94H286" class="ln"/></g>
+    <g><rect x="320" y="30" width="80" height="90" rx="8" class="box ok"/><path d="M334 54H386M334 74H386M334 94H386" class="ln"/></g>
+    <g><rect x="420" y="30" width="80" height="90" rx="8" class="box ok"/><path d="M434 54H486M434 74H486M434 94H486" class="ln"/></g>
+    <g><rect x="520" y="30" width="80" height="90" rx="8" class="box ok"/><path d="M534 54H586M534 74H586M534 94H586" class="ln"/></g>
+    <g><rect x="620" y="30" width="80" height="90" rx="8" class="box ok"/><path d="M634 54H686M634 74H686M634 94H686" class="ln"/></g>
+    <g><rect x="790" y="30" width="80" height="90" rx="8" class="box danger"/><path d="M804 54H856M804 74H856M804 94H856" class="ln danger"/></g>
+    <text x="360" y="150" class="t h ok" text-anchor="middle">seven with the new code</text><text x="888" y="150" class="t h danger" text-anchor="end">one from 2003</text>
+  </svg>
+  </figure>
+  <div class="stats">
+    <div class="stat mau"><b>45 min</b><span>4 million trades</span><small>instead of 212 customer orders</small></div>
+    <div class="stat mau"><b>$460 M</b><span>lost</span><small>by a New York stock exchange firm</small></div>
+    <div class="stat"><b>97</b><span>automatic warning emails</span><small>before the market opened; nobody acted</small></div>
+  </div>
+  <p class="fonte">Source: SEC, file 34-70694, October 2013.</p>
+  <aside class="notes">What to say: 1 August 2012. The company traded shares for others. It released new code to eight servers, in stages and by hand; a technician did not copy it to the eighth, and nobody checked because there was no written rule for it. The new code reused an old flag. On the seven servers the flag turned on the new feature; on the eighth it turned on Power Peg, idle since 2003, which bought and sold without knowing when to stop. The 97 emails started around 8 in the morning, an hour and a half before opening, but they were not an alert, they were emails. The worst part: to fix it, they took the new code out of the seven good servers, and all eight then had the problem. Nobody knew which server had what.</aside>
+</section>
+
+<section class="slide">
+  <h2>Knight Capital: the same, in an app</h2>
+  <div class="table-wrap"><table class="compacta">
+    <tr><th>There</th><th>Here</th></tr>
+    <tr><td>Code from 2003 still inside</td><td>Delete the screen and the flag nobody uses: git keeps them</td></tr>
+    <tr><td>One flag with two meanings</td><td>New flag, new name. Never reuse</td></tr>
+    <tr><td>Copying by hand to eight servers</td><td>Monday's automatic build: one merge, one APK, the same for everyone</td></tr>
+    <tr><td>97 emails</td><td>35 red CIs. A warning nobody reads does not exist</td></tr>
+    <tr><td>Going back made it worse</td><td>The previous Release is on GitHub: you know what each APK holds</td></tr>
+  </table></div>
+  <aside class="notes">What to say: ask them which test would have caught this before showing the right column. Two good answers: a test that turns the flag on and counts how many orders go out (nobody retested Power Peg after changing it in 2005); and a check after installing, asking each server which version it has. In the app, that is why the version shows up on the "About" screen.</aside>
+</section>
+
+<section class="slide largo">
+  <h2>CrowdStrike, 2024: 21 fields, 20 values</h2>
+  <figure class="diagram">
+  <svg viewBox="0 22 900 66" role="img" aria-label="Twenty-one boxes in a row. Twenty hold a value. The twenty-first is empty and gets read anyway.">
+    <rect x="12" y="30" width="34" height="50" rx="6" class="box ok"/><text x="29" y="61" class="t b" text-anchor="middle">1</text><rect x="54" y="30" width="34" height="50" rx="6" class="box ok"/><text x="71" y="61" class="t b" text-anchor="middle">2</text><rect x="96" y="30" width="34" height="50" rx="6" class="box ok"/><text x="113" y="61" class="t b" text-anchor="middle">3</text><rect x="138" y="30" width="34" height="50" rx="6" class="box ok"/><text x="155" y="61" class="t b" text-anchor="middle">4</text><rect x="180" y="30" width="34" height="50" rx="6" class="box ok"/><text x="197" y="61" class="t b" text-anchor="middle">5</text><rect x="222" y="30" width="34" height="50" rx="6" class="box ok"/><text x="239" y="61" class="t b" text-anchor="middle">6</text><rect x="264" y="30" width="34" height="50" rx="6" class="box ok"/><text x="281" y="61" class="t b" text-anchor="middle">7</text><rect x="306" y="30" width="34" height="50" rx="6" class="box ok"/><text x="323" y="61" class="t b" text-anchor="middle">8</text><rect x="348" y="30" width="34" height="50" rx="6" class="box ok"/><text x="365" y="61" class="t b" text-anchor="middle">9</text><rect x="390" y="30" width="34" height="50" rx="6" class="box ok"/><text x="407" y="61" class="t b" text-anchor="middle">10</text><rect x="432" y="30" width="34" height="50" rx="6" class="box ok"/><text x="449" y="61" class="t b" text-anchor="middle">11</text><rect x="474" y="30" width="34" height="50" rx="6" class="box ok"/><text x="491" y="61" class="t b" text-anchor="middle">12</text><rect x="516" y="30" width="34" height="50" rx="6" class="box ok"/><text x="533" y="61" class="t b" text-anchor="middle">13</text><rect x="558" y="30" width="34" height="50" rx="6" class="box ok"/><text x="575" y="61" class="t b" text-anchor="middle">14</text><rect x="600" y="30" width="34" height="50" rx="6" class="box ok"/><text x="617" y="61" class="t b" text-anchor="middle">15</text><rect x="642" y="30" width="34" height="50" rx="6" class="box ok"/><text x="659" y="61" class="t b" text-anchor="middle">16</text><rect x="684" y="30" width="34" height="50" rx="6" class="box ok"/><text x="701" y="61" class="t b" text-anchor="middle">17</text><rect x="726" y="30" width="34" height="50" rx="6" class="box ok"/><text x="743" y="61" class="t b" text-anchor="middle">18</text><rect x="768" y="30" width="34" height="50" rx="6" class="box ok"/><text x="785" y="61" class="t b" text-anchor="middle">19</text><rect x="810" y="30" width="34" height="50" rx="6" class="box ok"/><text x="827" y="61" class="t b" text-anchor="middle">20</text><rect x="852" y="30" width="34" height="50" rx="6" class="box danger"/><text x="869" y="61" class="t b danger" text-anchor="middle">?</text>
+  </svg>
+  </figure>
+  <div class="stats">
+    <div class="stat mau"><b>8.5 M</b><span>Windows computers down</span><small>Microsoft's estimate; under 1% of them all</small></div>
+    <div class="stat"><b>78 min</b><span>until the file was pulled</span><small>04:09 to 05:27 UTC, 19 July</small></div>
+    <div class="stat mau"><b>By hand</b><span>the recovery</span><small>computer by computer: they would not boot</small></div>
+  </div>
+  <p>The new file used <strong>21</strong> fields. The program handed over <strong>20</strong>. The validator checked 21, and let it through. It went to everyone at once.</p>
+  <p class="fonte">Sources: CrowdStrike, Root Cause Analysis of Channel File 291 (Aug 2024) and preliminary report; Microsoft (20 Jul 2024).</p>
+  <aside class="notes">What to say: it is an antivirus for companies. What shipped that day was not code, it was a configuration file, so it did not go through the pace of a normal release. The program went to read the 21st value, past the end of the list, inside the Windows kernel: blue screen, restart, read the file, blue screen. Airports, hospitals and banks stopped. Pulling the file in 78 minutes fixed nothing for those who already had it, because the machine no longer booted to receive the fix. From the report: there were tests, but they used a wildcard in field 21, which accepted anything.</aside>
+</section>
+
+<section class="slide">
+  <h2>CrowdStrike: the same, in an app</h2>
+  <div class="table-wrap"><table class="compacta">
+    <tr><th>There</th><th>Here</th></tr>
+    <tr><td>Two sides with different numbers</td><td>The API changes a field and <code>fromJson</code> does not know: the missing-field test</td></tr>
+    <tr><td>Tests with easy data</td><td>The test's JSON is copied from the API, not made up</td></tr>
+    <tr><td>"It is only configuration"</td><td>Flags, remote config and translations break apps too: test them like code</td></tr>
+    <tr><td>To everyone at once</td><td>First three testers, then 10% on the Play Store, then everyone</td></tr>
+    <tr><td>Breaks before it gets the fix</td><td>If the app crashes at startup, the <em>forced update</em> never shows up</td></tr>
+  </table></div>
+  <aside class="notes">What to say: the last row matters most on mobile. If the bug happens in main(), before the app draws its first screen, there is no way to warn the person or make them update. Startup code deserves the most care and the most try/catch. And the 10%: the Play Store lets you release to part of the people and stop; so does the App Store, over seven days.</aside>
+</section>
+
+<section class="slide largo">
+  <h2>Cloudflare, 2019: 27 minutes for one line</h2>
+  <figure class="diagram">
+  <svg viewBox="0 0 900 200" role="img" aria-label="Timeline of 2 July 2019. 13:42, the new rule goes worldwide and CPU hits 100 percent. 14:00, they find out it is the firewall. 14:07, they switch it off worldwide. 14:09, back to normal. 14:52, the firewall returns, fixed.">
+    <path d="M70 80H690" class="ln danger track"/><path d="M690 80H840" class="ln ok track"/>
+    <circle cx="70" cy="80" r="16" class="st danger"/><circle cx="440" cy="80" r="16" class="st"/><circle cx="600" cy="80" r="16" class="st"/><circle cx="690" cy="80" r="16" class="st ok"/><circle cx="840" cy="80" r="16" class="st ok"/>
+    <text x="70" y="50" class="t g" text-anchor="middle">13:42</text><text x="440" y="50" class="t g" text-anchor="middle">14:00</text><text x="594" y="50" class="t g" text-anchor="middle">14:07</text><text x="694" y="50" class="t g" text-anchor="middle">14:09</text><text x="840" y="50" class="t g" text-anchor="middle">14:52</text>
+    <text x="30" y="126" class="t h">new rule, everywhere</text><text x="30" y="148" class="t s">CPU at 100%</text>
+    <text x="440" y="126" class="t h" text-anchor="middle">it is the firewall</text><text x="440" y="148" class="t s" text-anchor="middle">18 minutes looking</text>
+    <text x="594" y="126" class="t h" text-anchor="middle">switched off</text><text x="594" y="148" class="t s" text-anchor="middle">the global switch</text>
+    <text x="704" y="126" class="t h ok" text-anchor="middle">normal</text>
+    <text x="840" y="126" class="t h ok" text-anchor="middle">fixed</text>
+  </svg>
+  </figure>
+  <p>A rule with a regular expression (<em>regex</em>) that, with some texts, tries combinations without end. It was in "simulate only" mode, but it ran all the same.</p>
+  <p>The tests checked that the rule blocked properly. <strong>None checked how long it took.</strong></p>
+  <p class="fonte">Source: Cloudflare, "Details of the Cloudflare outage on July 2, 2019". Times in UTC.</p>
+  <aside class="notes">What to say: Cloudflare sits in front of a huge share of the world's sites; for 27 minutes, error pages everywhere. Two lessons here. First: a test only answers what we ask it. They asked "does it block?", nobody asked "and what does it cost?". Second: the team's tools went through Cloudflare itself, so they were down too; it took them a while to press the switch. The switch existed because they had thought of it before: it is called a kill switch. The original sentence: "What it didn't do was test for runaway CPU utilization by the WAF".</aside>
+</section>
+
+<section class="slide">
+  <h2>Cloudflare: the same, in an app</h2>
+  <div class="table-wrap"><table class="compacta">
+    <tr><th>There</th><th>Here</th></tr>
+    <tr><td>Testing the result, not the cost</td><td>A test with 500 trails: does the list still open?</td></tr>
+    <tr><td>A sum that hogs the CPU</td><td>The screen freezes: Android shows "the app isn't responding" (ANR)</td></tr>
+    <tr><td>Kill switch</td><td>A feature flag turns off the broken screen without going through the store</td></tr>
+    <tr><td>Tools down too</td><td>If the app's login is broken, the notice cannot depend on the login</td></tr>
+  </table></div>
+  <aside class="notes">What to say: ANR is Application Not Responding: five seconds without answering a tap and Android offers to close the app. The Play Store measures this and lowers the visibility of whoever goes over the limit. You have already used the flag: aba-avisos, in the observability lab. A kill switch is that flag, thought of before it is needed.</aside>
+</section>
+
+<section class="slide largo">
+  <h2>Four more, one line each</h2>
+  <div class="table-wrap"><table class="compacta">
+    <tr><th>Case</th><th>What happened</th><th>The surprise</th></tr>
+    <tr><td>GitLab, 2017</td><td>Database deleted on the wrong server: 18 hours down</td><td>Backups were failing and the alert emails were rejected</td></tr>
+    <tr><td>Facebook, 2021</td><td>A maintenance command switched off the whole network</td><td>The tool meant to stop the command had a bug; people had to go on site</td></tr>
+    <tr><td>Cloudflare, 2025</td><td>A file doubled in size and the program stopped</td><td>Limit 200, normal use 60, and an <code>unwrap()</code> on an error</td></tr>
+    <tr><td>Microsoft 365, 2026</td><td>A bug shipped in July woke up in November: 24 hours</td><td>Each server that fell pushed its load onto the others</td></tr>
+  </table></div>
+  <p class="fonte">Sources: each company's report, linked at the end. Microsoft's (15/11/2026) is preliminary.</p>
+  <aside class="notes">What to say: GitLab: the engineer thought they were on the replica and were on the primary; six hours of data were lost, touching about 5,000 projects, 5,000 comments and 700 new accounts; what saved them was a copy someone happened to make six hours earlier. A backup that was never restored is only a hope. Facebook: without DNS, the internal tools used to repair the network went down too. Cloudflare 2025: unwrap is Dart's exclamation mark: "I am sure this is not null", and it was. Microsoft: three months without trouble do not prove there is no bug; the load that woke it up was missing.</aside>
+</section>
+
+<section class="slide largo">
+  <h2>Which net was missing?</h2>
+  <figure class="diagram">
+  <svg viewBox="0 0 900 250" role="img" aria-label="Five safety nets: a test, a limit on time or size, releasing in stages, an alert that someone reads, and a rehearsal of going back.">
+    <circle cx="90" cy="80" r="46" class="box ok"/><path d="M68 80L84 97L114 62" class="ln ok" style="stroke-width:5"/>
+    <circle cx="270" cy="80" r="46" class="box accent"/><path d="M244 94A28 28 0 1 1 296 94" class="ln accent" style="stroke-width:5"/><path d="M270 82L286 62" class="ln accent" style="stroke-width:5"/>
+    <circle cx="450" cy="80" r="46" class="box accent"/><rect x="424" y="88" width="13" height="16" class="st"/><rect x="443" y="74" width="13" height="30" class="st"/><rect x="462" y="56" width="13" height="48" class="st"/>
+    <circle cx="630" cy="80" r="46" class="box warn"/><path d="M608 92Q614 86 614 74Q614 56 630 56Q646 56 646 74Q646 86 652 92Z" class="ln" style="stroke-width:4"/><path d="M624 100Q630 106 636 100" class="ln" style="stroke-width:4"/>
+    <circle cx="810" cy="80" r="46" class="box accent"/><path d="M788 70H822Q836 70 836 84Q836 98 822 98H800" class="ln accent" style="stroke-width:5"/><path d="M798 58L786 70L798 82" class="ln accent" style="stroke-width:5"/>
+    <text x="90" y="166" class="t h" text-anchor="middle">A test</text><text x="90" y="190" class="t s" text-anchor="middle">with real data</text>
+    <text x="270" y="166" class="t h" text-anchor="middle">A limit</text><text x="270" y="190" class="t s" text-anchor="middle">on time or size</text>
+    <text x="450" y="166" class="t h" text-anchor="middle">In stages</text><text x="450" y="190" class="t s" text-anchor="middle">a few, then all</text>
+    <text x="630" y="166" class="t h" text-anchor="middle">An alert</text><text x="630" y="190" class="t s" text-anchor="middle">that someone reads</text>
+    <text x="810" y="166" class="t h" text-anchor="middle">A rehearsal</text><text x="810" y="190" class="t s" text-anchor="middle">of going back</text>
+  </svg>
+  </figure>
+  <p>Each group gets <strong>two</strong> of the eight cases (ours counts). Three minutes: which net was missing, and where would you put it in your app? One sentence per case.</p>
+  <aside class="notes">Possible answers, not the only ones. Ours: an alert that someone reads (and a fixed version). Knight: a test of the old feature, a real alert instead of email, a rehearsal of going back. CrowdStrike: a test with real data and releasing in stages. Cloudflare 2019: a time limit and stages. GitLab: a rehearsal of restoring the backup and an alert that arrives. Facebook: a test of the tool that stopped the command, and the rehearsal: they had them, but never with the whole network down. Cloudflare 2025: the limit treated as a normal error, and stages. Microsoft 365: a test under real load; the stages existed and were not enough.</aside>
+</section>
+
+<section class="slide" data-part="Workshop">
+  <h2>Workshop: from red to green</h2>
+  <figure class="diagram">
+  <svg viewBox="0 0 900 300" role="img" aria-label="The workshop in five stations: 1, the Flutter version fixed in CI. 2, a clean analyze. 3, five tests. 4, the tests before the APK, in build.yml. 5, pull request and merge, with CI and Build green.">
+    <rect x="52" y="64" width="76" height="60" rx="9" class="box accent"/><path d="M68 64V48A22 22 0 0 1 112 48V64" class="ln accent" style="stroke-width:5"/><text x="90" y="101" class="t b" text-anchor="middle">3.47.5</text>
+    <circle cx="262" cy="70" r="32" class="box"/><path d="M285 94L308 120" class="ln" style="stroke-width:7"/><path d="M248 70L258 81L277 58" class="ln ok"/>
+    <rect x="408" y="30" width="84" height="18" rx="5" class="box ok"/><rect x="408" y="51" width="84" height="18" rx="5" class="box ok"/><rect x="408" y="72" width="84" height="18" rx="5" class="box ok"/><rect x="408" y="93" width="84" height="18" rx="5" class="box ok"/><rect x="408" y="114" width="84" height="18" rx="5" class="box ok"/>
+    <rect x="594" y="52" width="14" height="76" rx="3" class="box ok"/><path d="M601 60L652 34" class="ln ok" style="stroke-width:8"/><rect x="640" y="90" width="42" height="38" class="box accent"/><text x="661" y="114" class="t s" text-anchor="middle">APK</text>
+    <circle cx="788" cy="56" r="9" class="st"/><circle cx="788" cy="120" r="9" class="st"/><circle cx="834" cy="56" r="9" class="st ok"/><path d="M788 65V111M834 65Q834 96 797 112" class="ln accent" style="stroke-width:4"/>
+    <path d="M90 170H810" class="ln accent track"/>
+    <circle cx="90" cy="170" r="18" class="st"/><text x="90" y="176" class="t n" text-anchor="middle">1</text>
+    <circle cx="270" cy="170" r="18" class="st"/><text x="270" y="176" class="t n" text-anchor="middle">2</text>
+    <circle cx="450" cy="170" r="18" class="st"/><text x="450" y="176" class="t n" text-anchor="middle">3</text>
+    <circle cx="630" cy="170" r="18" class="st"/><text x="630" y="176" class="t n" text-anchor="middle">4</text>
+    <circle cx="810" cy="170" r="18" class="st"/><text x="810" y="176" class="t n" text-anchor="middle">5</text>
+    <text x="90" y="220" class="t h" text-anchor="middle">Fixed version</text><text x="90" y="242" class="t s" text-anchor="middle">in ci.yml</text>
+    <text x="270" y="220" class="t h" text-anchor="middle">Clean analyze</text><text x="270" y="242" class="t s" text-anchor="middle">on the computer</text>
+    <text x="450" y="220" class="t h" text-anchor="middle">Five tests</text><text x="450" y="242" class="t s" text-anchor="middle">of your app</text>
+    <text x="630" y="220" class="t h" text-anchor="middle">Tests before the APK</text><text x="630" y="242" class="t s" text-anchor="middle">in build.yml</text>
+    <text x="810" y="220" class="t h" text-anchor="middle">PR and merge</text><text x="810" y="242" class="t s" text-anchor="middle">two greens on main</text>
+    <path d="M20 264V274H880V264" class="ln ok"/><text x="450" y="296" class="t h ok" text-anchor="middle">Today's goal, for everyone</text>
+  </svg>
+  </figure>
+  <aside class="notes">What to say: split the group. One person does 1, 2 and 4, the others do 3, each with one or two tests in different files so there are no conflicts. One branch, for one PR. Groups already green start at 3. Groups without build.yml skip 4.</aside>
+</section>
+
+<section class="slide largo">
+  <h2>Step 1: the fixed version</h2>
+<pre data-title=".github/workflows/ci.yml"><code class="language-yaml">      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.5</code></pre>
+  <ol class="steps">
+    <li><code>git checkout main</code>, <code>git pull</code>, <code>git checkout -b tests</code>.</li>
+    <li>In <code>ci.yml</code>, the line <code>channel: stable</code> becomes <code>flutter-version: 3.47.5</code>.</li>
+    <li><code>git add .</code>, <code>git commit -m "Fix CI version"</code>, <code>git push -u origin tests</code>. Open the PR.</li>
+  </ol>
+  <div class="callout danger"><strong>Careful</strong>In YAML spaces count: the new line starts in the same column as the old one.</div>
+  <div class="callout tip"><strong>You should see</strong>In the PR, under Checks, the "flutter-action" step installing 3.47.5 instead of 3.50.</div>
+  <aside class="notes">What to say: it is the same version that is already in build.yml. If your computer has another version, no problem today: CI is in charge. Those who already moved their imports to material_ui can fix the same version: confirmed, it is green on both. Do not wait for CI to move on: open the PR and go to step 2.</aside>
+</section>
+
+<section class="slide largo">
+  <h2>Step 2: a clean analyze</h2>
+<pre data-title="VS Code terminal"><code class="language-bash">flutter analyze</code></pre>
+  <p>The most common warning in the projects, <code>use_build_context_synchronously</code>, is solved with one line after the <code>await</code>:</p>
+<pre data-title="The screen the warning points to"><code class="language-dart">await app.mudarNome(nome);
+if (!context.mounted) return; // the screen is gone: do not touch it</code></pre>
+  <div class="callout tip"><strong>You should see</strong><code>No issues found!</code></div>
+  <aside class="notes">What to say: the warning means: while you were waiting for the API, the person may have left the screen; if you use the context after that, the app crashes. In a State, it is if (!mounted) return. If your computer shows dozens of material.dart "deprecated" warnings, it has Flutter 3.50: ignore those, in CI they no longer appear. Fix only the others.</aside>
+</section>
+
+<section class="slide largo">
+  <h2>Step 3: the five tests</h2>
+  <div class="table-wrap"><table class="compacta">
+    <tr><th></th><th>The test</th><th>Where to start, in the lesson app</th></tr>
+    <tr><td>1</td><td><code>fromJson</code> reads a trail, a warning or an island</td><td><code>test/models/forecast_test.dart</code></td></tr>
+    <tr><td>2</td><td>The same, with a missing field</td><td>the slide "A bug becomes a test"</td></tr>
+    <tr><td>3</td><td>Offline, the state keeps the error</td><td><code>test/state/forecast_notifier_test.dart</code></td></tr>
+    <tr><td>4</td><td>The screen shows the list</td><td><code>test/screens/islands_screen_test.dart</code></td></tr>
+    <tr><td>5</td><td>Offline, the screen shows the error and the button</td><td><code>test/screens/islands_screen_test.dart</code></td></tr>
+  </table></div>
+  <p>One person per test, each in its own <code>_test.dart</code> file. Delete the counter's <code>widget_test.dart</code>. Model: <a href="https://github.com/Tiago-Rocha/pdm-aula-25/tree/main/test" target="_blank" rel="noopener">pdm-aula-25, test folder</a>. Fakes in <code>fakes.dart</code>.</p>
+  <aside class="notes">What to say: 1 and 2 are the quickest, start there. Those with five green tests already: write the one for a form (an empty field does not send) or for the report without a photo. Those whose repositories do not come in through the constructor: tests 1 and 2 work anyway; for the others, pass the repository as an argument, it is a two-line change.</aside>
+</section>
+
+<section class="slide largo">
+  <h2>Step 3.1: ask for the first one, and read it</h2>
+<pre data-title="Prompt to copy: change the file names"><code class="language-plaintext nohighlight">Read lib/models/trail.dart and write test/models/trail_test.dart with two
+tests in three parts (arrange, act, assert):
+1. fromJson reads a trail, with a JSON just like the API's;
+2. fromJson with a missing field does not crash the app.
+No network, no credentials and no new packages.
+Do not change anything in lib/. If a test turns red, explain why.</code></pre>
+  <ol class="steps">
+    <li>Read each <code>expect</code>: is this really what the app should do?</li>
+    <li>Run <code>flutter test</code>. If the second turns red, you found a real bug: fix it in <code>lib/</code>.</li>
+  </ol>
+  <div class="callout tip"><strong>You should see</strong><code>All tests passed!</code> at the end, with your colleagues' tests passing too.</div>
+  <aside class="notes">What to say: AI writes tests quickly and has a bad habit: if the code has a bug, it writes a test that confirms the bug. That is why we ask it not to touch lib/ and we read the expects one by one. You decide what the app should do. In the defence you may be asked about any test in the project.</aside>
+</section>
+
+<section class="slide">
+  <h2>Step 3.2: prove it works</h2>
+  <ol class="steps">
+    <li>In <code>lib/</code>, break a line the test watches. For example, change the name of a field in <code>fromJson</code>.</li>
+    <li><code>flutter test</code>: the test <strong>has to</strong> turn red. Read the <code>Expected</code> and the <code>Actual</code>.</li>
+    <li>Undo with Ctrl+Z, save and run again.</li>
+  </ol>
+  <div class="callout danger"><strong>Green with broken code?</strong>The test proves nothing. Change the <code>expect</code> until it catches it.</div>
+  <div class="callout tip"><strong>You should see</strong>Red, and then <code>All tests passed!</code> again.</div>
+  <aside class="notes">What to say: one minute per test, and it is the difference between a test and a decoration. On macOS it is Cmd+Z. Check in git status that lib/ is as it was.</aside>
+</section>
+
+<section class="slide largo">
+  <h2>Step 4: the tests before the APK</h2>
+<pre data-title=".github/workflows/build.yml, between flutter-action and &quot;A chave do grupo&quot;"><code class="language-yaml">      - name: Analyze and test
+        run: |
+          flutter analyze
+          flutter test</code></pre>
+  <ol class="steps">
+    <li>Open <code>build.yml</code> and find <code>- name: A chave do grupo</code>.</li>
+    <li>Paste the four lines <strong>above it</strong>, with an empty line before and another after.</li>
+  </ol>
+  <div class="callout tip"><strong>You should see</strong>After the merge, in the Actions tab, a step "Analyze and test" before "A chave do grupo".</div>
+  <aside class="notes">What to say: the steps of a job run in order and stop at the first one that fails. With this, a red test means: no APK, no Release, the testers keep the previous version. It costs under a minute per build. Those without build.yml: do Monday's workshop first.</aside>
+</section>
+
+<section class="slide">
+  <h2>Step 5: PR, review and merge</h2>
+  <ol class="steps">
+    <li><code>git add .</code>, <code>git commit -m "Five tests and a safe build"</code>, <code>git push</code>.</li>
+    <li>In the PR, wait for green. If it turns red, open <strong>Details</strong> and read the first red line.</li>
+    <li>A colleague reads the tests, approves and merges.</li>
+    <li>Open the <strong>Actions</strong> tab and watch both run on <code>main</code>.</li>
+  </ol>
+  <div class="callout danger"><strong>No merging on red</strong>That is how we got to 35.</div>
+  <div class="callout tip"><strong>You should see</strong>On <code>main</code>, <strong>CI</strong> and <strong>Build</strong> with a green tick, and a new Release.</div>
+  <aside class="notes">What to say: if CI fails and your computer passes, the three usual reasons: a file is missing from git (git status), the test needs the internet or pdm.json, or the file name has different capitals (Windows does not mind, GitHub's Linux does).</aside>
+</section>
+
+<section class="slide largo">
+  <h2>If you finish early: your postmortem</h2>
+<pre data-title="POSTMORTEM.md, at the root of the project"><code class="language-plaintext nohighlight"># The day when ...
+
+## What happened        (with times: git log and Actions)
+## Why it happened
+## Why we missed it
+## How we got out
+## What changes         (action, who, by when)</code></pre>
+  <p>Pick something that broke in your project: a key in the wrong place, a merge that wiped out work, a screen that never loaded again. Ten lines, no names.</p>
+  <aside class="notes">What to say: it is not graded separately, but it is a good answer to the defence question "what went wrong and what did you learn". The git log with times and the Actions tab have almost everything.</aside>
+</section>
+
+<section class="slide" data-part="Sprint 3">
+  <h2>Sprint 3: what is left until Tuesday</h2>
+  <div class="cols">
+    <div>
+      <h3>Closed today</h3>
+      <ul class="checklist">
+        <li>Five tests</li>
+        <li>Green CI on <code>main</code></li>
+        <li>A Build that stops on a red test</li>
+      </ul>
+    </div>
+    <div>
+      <h3>By Tuesday, 01/12</h3>
+      <ul class="checklist">
+        <li>Warnings, photo reports, favourites</li>
+        <li>Signed release, three testers, feedback in issues</li>
+        <li>Credentials only through <code>pdm.json</code> and <code>PDM_JSON</code></li>
+        <li>Extras, README, pending list</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout warn"><strong>Review</strong>Wednesday 02/12 at 16:30. What counts is what is on <code>main</code> on Tuesday night.</div>
+  <aside class="notes">Final round, two minutes per group, with the Actions tab on the projector: how many tests, green or red, and the bug a test found (if it found one). Those who did not reach green say what is missing and who does it by Friday.</aside>
 </section>
 
 <section class="slide" data-part="End">
-  <h2>See you on Monday</h2>
+  <h2>To take away</h2>
   <div class="cols">
     <div>
-      <h3>To do</h3>
-      <ul class="checklist">
-        <li>Sprint 3 closes next Wednesday, 02/12, at 16:30: everything in <code>main</code> by Tuesday night, a rehearsed 5-minute demo, installable by a tester outside the group, README with screenshots, green CI.</li>
-        <li>The size PR merged, with both numbers in the "App size" section of the README.</li>
-        <li>For Monday (build and signing): the project compiles with <code>flutter build appbundle</code> with no errors and one member of the group brings a laptop with Android Studio up to date.</li>
+      <ul>
+        <li>Test your decision, not Flutter.</li>
+        <li>Red first. Only then green.</li>
+        <li>A warning nobody reads does not exist.</li>
+        <li>Look for the cause, not the culprit.</li>
       </ul>
+      <p>On Monday: flavors, the test app and the real app on the same phone.</p>
     </div>
     <div>
       <h3>To read</h3>
       <ul>
-        <li><a href="https://docs.flutter.dev/perf/app-size" target="_blank" rel="noopener">Measuring your app's size</a> (docs.flutter.dev): what counts towards the size and how to read <code>--analyze-size</code> in DevTools.</li>
-        <li><a href="https://developer.android.com/topic/performance/vitals/launch-time" target="_blank" rel="noopener">App startup time</a> (developer.android.com): cold start, warm start and the Android Vitals thresholds.</li>
-        <li><a href="https://firebase.google.com/docs/remote-config" target="_blank" rel="noopener">Firebase Remote Config</a>: the mechanism behind the forced update and feature flags, with default values for when the network fails.</li>
-        <li><a href="https://docs.shorebird.dev/" target="_blank" rel="noopener">Shorebird docs</a>: what a patch can change and where it stands with store review.</li>
+        <li><a href="https://docs.flutter.dev/testing/overview" target="_blank" rel="noopener">Testing Flutter apps</a></li>
+        <li><a href="https://sre.google/sre-book/postmortem-culture/" target="_blank" rel="noopener">Postmortem culture</a> (Google)</li>
+        <li><a href="https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/" target="_blank" rel="noopener">GitLab, 2017</a> · <a href="https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/" target="_blank" rel="noopener">Facebook, 2021</a></li>
+        <li><a href="https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/" target="_blank" rel="noopener">Cloudflare, 2019</a> · <a href="https://blog.cloudflare.com/18-november-2025-outage/" target="_blank" rel="noopener">Cloudflare, 2025</a></li>
+        <li><a href="https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf" target="_blank" rel="noopener">Knight Capital</a> (SEC) · <a href="https://www.crowdstrike.com/en-us/blog/falcon-content-update-preliminary-post-incident-report/" target="_blank" rel="noopener">CrowdStrike, 2024</a></li>
+        <li><a href="https://next.ink/wp-content/uploads/2026/11/PostIncidentReport.pdf" target="_blank" rel="noopener">Microsoft 365, 2026</a> (preliminary)</li>
       </ul>
     </div>
   </div>
