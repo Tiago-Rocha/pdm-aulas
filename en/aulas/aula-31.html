@@ -27,6 +27,9 @@
 /* Postmortems */
 .deck .slide .linha { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .3em 1em; margin: .4em 0; font-size: .9em; }
 .deck .slide .linha .h { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent); }
+.deck .slide.caso ul { font-size: .9em; margin-bottom: .3em; }
+.deck .slide.caso ul li { margin: .15em 0; }
+.deck .slide .licao { border-left: 4px solid var(--ok, #1f8a4c); padding: .15em 0 .15em .8em; margin: .4em 0 .2em; }
 .deck .slide .linha .h.mau { color: var(--danger); }
 .deck .slide .stat.mau b { color: var(--danger); }
 </style>
@@ -58,9 +61,65 @@
   <ul>
     <li>When a big service goes down, the company later publishes what happened, hour by hour.</li>
     <li>It doesn't point fingers. It answers four questions: <strong>how it started, why we didn't notice, how we got out, what changes</strong>.</li>
-    <li>They are public and free. Today we look at four, one minute each.</li>
+    <li>They are public and free. Today we look at four, told as a story.</li>
   </ul>
   <aside class="notes">Open with: "who has seen an app say 'something went wrong'?". The idea to get across: big accidents almost always start with a small, ordinary mistake, and what makes them big is that nobody notices in time.</aside>
+</section>
+
+<section class="slide caso" data-part="Postmortems">
+  <h2>GitLab, 2017: the backups that didn't back up</h2>
+  <ul>
+    <li>Late at night, an engineer deleted a database. He thought it was the spare one: it was the real one.</li>
+    <li>No worries, there were backups. They went to get them and none of them worked.</li>
+    <li>The backup program had been failing for days. It sent a warning email, but the email never reached anyone.</li>
+    <li>A copy made by hand, by chance, 6 hours earlier saved them. Those 6 hours were lost: thousands of projects.</li>
+    <li>Like having a fire extinguisher at home and only finding out it's empty on the day of the fire.</li>
+  </ul>
+  <p class="licao"><strong>In our app:</strong> Test the restore, not just the backup. And an alert only counts if someone gets it.</p>
+  <p class="fonte">Read: <a href="https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/" target="_blank" rel="noopener">GitLab's report</a></p>
+  <aside class="notes">31/01/2017, around 23:30 UTC. ~300 GB deleted from the primary; pg_dump was failing because of mismatched versions (9.2 against PostgreSQL 9.6) and the alert email was rejected for lack of DMARC. Data from 17:20 to 23:30 UTC was lost: about 5,000 projects, 5,000 comments and 700 accounts. GitLab.com was down about 18 h and the recovery was live-streamed. Question: if you delete the app from your phone and install it again, what comes back and what is lost?</aside>
+</section>
+
+<section class="slide caso" data-part="Postmortems">
+  <h2>CrowdStrike, 2024: the missing field</h2>
+  <ul>
+    <li>CrowdStrike makes an antivirus that lives at the heart of Windows, on millions of company computers.</li>
+    <li>It sent them a small update: just a data file, not even new code.</li>
+    <li>The program expected 21 things in that file and only 20 came. When it went for the 21st, it crashed.</li>
+    <li>Because it lives at the heart of Windows, the whole computer crashed: blue screen, and again on every restart.</li>
+    <li>Airports, banks and hospitals stopped. It went to everyone at once, without trying it on a few first.</li>
+  </ul>
+  <p class="licao"><strong>In our app:</strong> Bad API data gives an error message, not a crash. And roll out gradually.</p>
+  <p class="fonte">Read: <a href="https://www.crowdstrike.com/wp-content/uploads/2024/08/Channel-File-291-Incident-Root-Cause-Analysis-08.06.2024.pdf" target="_blank" rel="noopener">CrowdStrike's report (PDF)</a></p>
+  <aside class="notes">19/07/2024. Sensor 7.11 (February 2024) defined a type with 21 fields, but the code only supplied 20; the validator checked 21 and let it through. Out-of-bounds array read. The file was "configuration, not code", so it didn't follow the pace of a normal release: the report admits it should have been staged. In the app: an "as double" or a "!" on network data is our field 21.</aside>
+</section>
+
+<section class="slide caso" data-part="Postmortems">
+  <h2>Cloudflare, 2025: the list that doubled</h2>
+  <ul>
+    <li>Cloudflare sits at the door of millions of sites: it's the doorman who decides who gets in.</li>
+    <li>The doorman uses a list that rebuilds itself every few minutes. It fits 200 lines; it usually has about 60.</li>
+    <li>A database change made every line show up twice. The list went over the limit.</li>
+    <li>The program didn't know what to do with a list that big and stopped. ChatGPT, X and many others failed for almost 6 hours.</li>
+    <li>At first they thought it was an attack. It wasn't: it was their own file.</li>
+  </ul>
+  <p class="licao"><strong>In our app:</strong> If something fails, use a safe value and move on.</p>
+  <p class="fonte">Read: <a href="https://blog.cloudflare.com/18-november-2025-outage/" target="_blank" rel="noopener">Cloudflare's report</a></p>
+  <aside class="notes">18/11/2025, 11:20 to 17:06 UTC. At 11:05 a permissions change in ClickHouse made the query return duplicated rows; the bot management feature file went over the 200 limit and the code unwrapped an error and panicked. The status page happened to be down at the same time, which reinforced the attack theory. Promised action: treat internally generated files "like user input". In the app: a PostHog flag that fails returns false and the app moves on.</aside>
+</section>
+
+<section class="slide caso" data-part="Postmortems">
+  <h2>Microsoft 365, 2026: one door for all</h2>
+  <ul>
+    <li>In July a change with a hidden bug went in. It stayed quiet for three months.</li>
+    <li>On 12 November, Teams started coming in through the same door as Outlook. The load kept rising.</li>
+    <li>With so many people at once, the bug woke up. In under 2 hours, over 80 % of servers stopped responding.</li>
+    <li>Every server that came back was crushed straight away by the queue of waiting requests, and fell again.</li>
+    <li>They had to bring them back a few at a time. Outlook and Teams were in trouble for about a whole day.</li>
+  </ul>
+  <p class="licao"><strong>In our app:</strong> If the server fails, retry calmly: 1&nbsp;s, 2&nbsp;s, 4&nbsp;s, and give up after a few tries.</p>
+  <p class="fonte">Read: <a href="https://next.ink/wp-content/uploads/2026/11/PostIncidentReport.pdf" target="_blank" rel="noopener">Microsoft's report (PDF, preliminary)</a></p>
+  <aside class="notes">12 and 13/11/2026, preliminary report of 15/11 (the final one may change the facts). Three things together: a latent lock contention bug in Windows, a load spike from a Teams failover about 15 h earlier, and ~14 % of capacity out of service. Nothing failed on its own. Analogy: opening the shop on sale day with everyone at the door. Our app is one of those clients: if it retries non-stop, it helps bring the server down.</aside>
 </section>
 
 <section class="slide" data-part="Postmortems">
@@ -124,7 +183,7 @@
     <div>
       <p class="lab-url"><code>tiago-rocha.github.io/pdm-aulas/en/quiz</code></p>
       <ul>
-        <li>On your own, closed book, no AI.</li>
+        <li>Laptops closed: phone only, closed book, no AI.</li>
         <li>After each answer you see the right one and why.</li>
         <li>At the end you get a score from 100 to 1000. Pass mark is 720.</li>
       </ul>

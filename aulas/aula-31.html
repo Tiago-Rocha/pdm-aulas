@@ -18,6 +18,9 @@
 /* Postmortems */
 .deck .slide .linha { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .3em 1em; margin: .4em 0; font-size: .9em; }
 .deck .slide .linha .h { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent); }
+.deck .slide.caso ul { font-size: .9em; margin-bottom: .3em; }
+.deck .slide.caso ul li { margin: .15em 0; }
+.deck .slide .licao { border-left: 4px solid var(--ok, #1f8a4c); padding: .15em 0 .15em .8em; margin: .4em 0 .2em; }
 .deck .slide .linha .h.mau { color: var(--danger); }
 .deck .slide .stat.mau b { color: var(--danger); }
 /* Opções da pergunta de exemplo */
@@ -58,9 +61,65 @@
   <ul>
     <li>Quando um serviço grande vai abaixo, a empresa publica depois o que aconteceu, hora a hora.</li>
     <li>Não aponta culpados. Responde a quatro perguntas: <strong>como começou, porque não demos por isso, como saímos, o que muda</strong>.</li>
-    <li>São públicos e gratuitos. Hoje vemos quatro, num minuto cada.</li>
+    <li>São públicos e gratuitos. Hoje vemos quatro, contados como uma história.</li>
   </ul>
   <aside class="notes">Abrir com: "quem já viu uma app a dizer 'algo correu mal'?". A ideia a passar: os acidentes grandes começam quase sempre num erro pequeno e banal, e o que os torna grandes é ninguém dar por eles a tempo.</aside>
+</section>
+
+<section class="slide caso" data-part="Postmortems">
+  <h2>GitLab, 2017: as cópias que não copiavam</h2>
+  <ul>
+    <li>Já de noite, um engenheiro apagou uma base de dados. Julgava estar na de reserva: era a verdadeira.</li>
+    <li>Tranquilo, havia cópias de segurança. Foram buscá-las e nenhuma servia.</li>
+    <li>O programa das cópias falhava há dias. Mandava um email de aviso, mas o email nunca chegava a ninguém.</li>
+    <li>Salvou-os uma cópia feita à mão, por acaso, 6 horas antes. Essas 6 horas perderam-se: milhares de projetos.</li>
+    <li>É ter um extintor em casa e só descobrir que está vazio no dia do incêndio.</li>
+  </ul>
+  <p class="licao"><strong>Na nossa app:</strong> Testar o restauro, não só o backup. E um alerta só conta se alguém o recebe.</p>
+  <p class="fonte">Ler: <a href="https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/" target="_blank" rel="noopener">Relatório do GitLab</a></p>
+  <aside class="notes">31/01/2017, cerca das 23:30 UTC. ~300 GB apagados do primário; o pg_dump falhava por versões trocadas (9.2 contra PostgreSQL 9.6) e o email de alerta era rejeitado por falta de DMARC. Perderam-se dados das 17:20 às 23:30 UTC: cerca de 5 000 projetos, 5 000 comentários e 700 contas. GitLab.com esteve cerca de 18 h em baixo e a recuperação foi transmitida em direto. Pergunta: se apagarem a app do telemóvel e a instalarem outra vez, o que volta e o que se perde?</aside>
+</section>
+
+<section class="slide caso" data-part="Postmortems">
+  <h2>CrowdStrike, 2024: o campo que faltava</h2>
+  <ul>
+    <li>A CrowdStrike faz um antivírus que vive no coração do Windows, em milhões de computadores de empresas.</li>
+    <li>Mandou-lhes uma atualização pequena: só um ficheiro de dados, nem sequer código novo.</li>
+    <li>O programa esperava 21 coisas nesse ficheiro e só vinham 20. Ao ir buscar a 21.ª, rebentou.</li>
+    <li>Como vive no coração do Windows, rebentou o computador todo: ecrã azul, e outra vez a cada reinício.</li>
+    <li>Aeroportos, bancos e hospitais parados. Foi para todos ao mesmo tempo, sem experimentar antes em poucos.</li>
+  </ul>
+  <p class="licao"><strong>Na nossa app:</strong> Dados da API errados dão uma mensagem de erro, não um crash. E lançar aos poucos.</p>
+  <p class="fonte">Ler: <a href="https://www.crowdstrike.com/wp-content/uploads/2024/08/Channel-File-291-Incident-Root-Cause-Analysis-08.06.2024.pdf" target="_blank" rel="noopener">Relatório da CrowdStrike (PDF)</a></p>
+  <aside class="notes">19/07/2024. O sensor 7.11 (fevereiro de 2024) definia um tipo com 21 campos, mas o código só entregava 20; o validador conferia 21 e deixou passar. Leitura fora dos limites do array. O ficheiro era "configuração, não código" e por isso não seguiu o ritmo de um lançamento normal: o relatório admite que devia ter sido por fases. Na app: um "as double" ou um "!" sobre dados da rede é o nosso campo 21.</aside>
+</section>
+
+<section class="slide caso" data-part="Postmortems">
+  <h2>Cloudflare, 2025: a lista que dobrou</h2>
+  <ul>
+    <li>A Cloudflare fica à porta de milhões de sites: é o porteiro que decide quem entra.</li>
+    <li>O porteiro usa uma lista que se gera sozinha a cada poucos minutos. Cabem 200 linhas; costuma ter umas 60.</li>
+    <li>Uma mudança na base de dados fez cada linha aparecer duas vezes. A lista passou o limite.</li>
+    <li>O programa não sabia o que fazer com uma lista grande demais e parou. ChatGPT, X e muitos outros com erro durante quase 6 horas.</li>
+    <li>Primeiro pensaram que era um ataque. Não era: era um ficheiro deles.</li>
+  </ul>
+  <p class="licao"><strong>Na nossa app:</strong> Se uma coisa falha, usar um valor seguro e seguir em frente.</p>
+  <p class="fonte">Ler: <a href="https://blog.cloudflare.com/18-november-2025-outage/" target="_blank" rel="noopener">Relatório da Cloudflare</a></p>
+  <aside class="notes">18/11/2025, das 11:20 às 17:06 UTC. Às 11:05 uma alteração de permissões no ClickHouse fez a query devolver linhas duplicadas; o ficheiro de features do bot management passou o limite de 200 e o código fez unwrap de um erro e entrou em pânico. A página de estado calhou estar em baixo ao mesmo tempo, o que reforçou a ideia de ataque. Ação prometida: tratar ficheiros gerados internamente "como input de utilizador". Na app: uma flag do PostHog que falha devolve false e a app segue.</aside>
+</section>
+
+<section class="slide caso" data-part="Postmortems">
+  <h2>Microsoft 365, 2026: todos pela mesma porta</h2>
+  <ul>
+    <li>Em julho entrou uma mudança com um erro escondido. Ficou três meses calado.</li>
+    <li>A 12 de novembro, o Teams passou a entrar pela mesma porta que o Outlook. A carga foi subindo.</li>
+    <li>Com tanta gente ao mesmo tempo, o erro acordou. Em menos de 2 horas, mais de 80 % dos servidores sem resposta.</li>
+    <li>Cada servidor que voltava era logo esmagado pela fila de pedidos à espera, e caía outra vez.</li>
+    <li>Tiveram de os ligar aos poucos. Outlook e Teams estiveram mal cerca de um dia inteiro.</li>
+  </ul>
+  <p class="licao"><strong>Na nossa app:</strong> Se o servidor falha, repetir com calma: 1&nbsp;s, 2&nbsp;s, 4&nbsp;s, e desistir ao fim de poucas vezes.</p>
+  <p class="fonte">Ler: <a href="https://next.ink/wp-content/uploads/2026/11/PostIncidentReport.pdf" target="_blank" rel="noopener">Relatório da Microsoft (PDF, preliminar)</a></p>
+  <aside class="notes">12 e 13/11/2026, relatório preliminar de 15/11 (o final pode mudar os factos). Três coisas juntas: um bug latente de contenção de locks no Windows, um pico de carga por failover do Teams cerca de 15 h antes, e ~14 % da capacidade fora de serviço. Nada falhou sozinho. Analogia: abrir a loja em dia de saldos com toda a gente à porta. A nossa app é um desses clientes: se repetir sem parar, ajuda a deitar o servidor abaixo.</aside>
 </section>
 
 <section class="slide" data-part="Postmortems">
@@ -124,7 +183,7 @@
     <div>
       <p class="lab-url"><code>tiago-rocha.github.io/pdm-aulas/quiz</code></p>
       <ul>
-        <li>Sozinhos, sem consulta e sem IA.</li>
+        <li>Portáteis fechados: só o telemóvel, sem consulta e sem IA.</li>
         <li>Depois de cada resposta vê-se a certa e o porquê.</li>
         <li>No fim aparece a nota de 100 a 1000. Passa com 720.</li>
       </ul>
