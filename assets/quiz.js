@@ -1,50 +1,76 @@
-/* Simulado da certificação Claude (Claude Certified Architect, Foundations) · PDM.
-   20 perguntas de cenário nos cinco domínios da prova, ordem e opções baralhadas,
-   explicação a seguir a cada resposta, nota na escala da prova (100 a 1000, passa com 720).
-   O progresso fica no localStorage para sobreviver ao ecrã bloqueado. A primeira opção de cada pergunta é a certa.
-   Os conjuntos extra (em inglês, de Anas Riad) vêm de quiz-sets.js; aí as certas são as primeiras opções (uma ou duas). */
+/* Simulados das certificações Claude · PDM.
+   Uma página de entrada (data-page="hub") com as quatro certificações, da mais fácil à mais difícil,
+   e uma página por certificação (data-cert="associate|developer|architect|architect-pro").
+   Cada certificação tem 4 conjuntos de 20 perguntas, do banco aberto de Amey Thakur (quiz-bank.js, MIT, em inglês).
+   A Architect tem também as nossas 20 perguntas (Q, em PT e EN); a Developer tem os seis conjuntos de Anas Riad (quiz-sets.js).
+   Ordem das perguntas baralhada, porquê a seguir a cada resposta, nota na escala da prova (100 a 1000, passa com 720).
+   O progresso fica no localStorage. Nas nossas e nas de Anas Riad a certa é a primeira opção e as opções são baralhadas;
+   nas do banco ficam pela ordem A a D do original, porque os porquês citam as letras. */
 (function () {
   "use strict";
   var app = document.getElementById("app");
   var LANG = document.documentElement.getAttribute("data-lang") === "en" ? "en" : "pt";
   var KEY = "pdm-quiz-claude-" + LANG;
+  var CERT = app.getAttribute("data-cert");
+  var BANK = window.PDM_QUIZ_BANK || {};
 
   var T = {
     pt: {
-      title: "Simulado da certificação Claude",
-      intro: "Perguntas de cenário como as da Claude Certified Architect. Sem consulta e sem IA: só tu e o que sabes.",
+      hubTitle: "Simulados das certificações Claude",
+      hubIntro: "Quatro provas, da mais fácil à mais difícil. Começa pela Associate. Sem consulta e sem IA: só tu e o que sabes.",
+      level: "Nível",
       f1: "perguntas", f2: "domínios", f3: "para passar", f4: "por pergunta",
-      go: "Começar", resume: "Continuar onde ficaste", restart: "Recomeçar",
+      go: "Começar", resume: "Continuar", restart: "Recomeçar", setsT: "Conjuntos de 20",
       other: "English version", of: "de", next: "Seguinte", last: "Ver resultado",
       right: "Certo", wrong: "Errado", pass: "Passavas na prova", fail: "Ainda não passavas",
       scaleNote: "Escala da prova: 100 a 1000. Passa com 720.",
       byDom: "Por domínio", review: "As que falhaste", none: "Não falhaste nenhuma. Mostra ao professor.",
       yours: "Escolheste: ", answer: "Certa: ", again: "Fazer outra vez", hits: "certas",
-      more: "Mais treino, em inglês",
-      moreTxt: "176 perguntas em seis conjuntos, de um simulado feito por Anas Riad para outra prova, a Claude Certified Developer Foundations. A matéria cruza-se com a nossa. Não é material oficial da Anthropic.",
-      src: "Original", set: "Conjunto", qs: "perguntas", home: "Início", pick2: "Escolhe duas", done: "feito", answers: "Certas: "
+      more: "Mais treino",
+      moreTxt: "176 perguntas em seis conjuntos, de um simulado da Developer Foundations feito por Anas Riad. Não é material oficial da Anthropic.",
+      src: "Original", set: "Conjunto", qs: "perguntas", home: "Início", pick2: "Escolhe duas", answers: "Certas: ",
+      pdm: "Simulado da aula", pdmSub: "em português",
+      all: "Todas as certificações", best: "melhor", doneOf: "feitas",
+      enNote: "As perguntas dos conjuntos estão em inglês, como na prova a sério.",
+      credit: "Vêm do banco aberto de Amey Thakur (licença MIT).",
+      creditHub: "Perguntas de treino do banco aberto de Amey Thakur (licença MIT) e de Anas Riad. Não é material oficial da Anthropic.",
+      certs: {
+        associate: ["Associate", "Foundations", "Usar o Claude no trabalho: pedir bem, verificar o que ele responde e saber quando não confiar."],
+        developer: ["Developer", "Foundations", "Fazer apps com o Claude: API, ferramentas, e quando vale a pena um agente."],
+        architect: ["Architect", "Foundations", "Desenhar sistemas de agentes: subagentes, Claude Code, MCP e contexto."],
+        "architect-pro": ["Architect", "Professional", "O nível acima: integração, avaliação, governação e falar com o cliente."]
+      }
     },
     en: {
-      title: "Claude certification practice test",
-      intro: "Scenario questions like the ones in the Claude Certified Architect exam. Closed book, no AI: just you and what you know.",
+      hubTitle: "Claude certification practice tests",
+      hubIntro: "Four exams, from easiest to hardest. Start with Associate. Closed book, no AI: just you and what you know.",
+      level: "Level",
       f1: "questions", f2: "domains", f3: "to pass", f4: "per question",
-      go: "Start", resume: "Continue where you left off", restart: "Start over",
+      go: "Start", resume: "Continue", restart: "Start over", setsT: "Sets of 20",
       other: "Versão em português", of: "of", next: "Next", last: "See result",
       right: "Correct", wrong: "Wrong", pass: "You would pass the exam", fail: "Not a pass yet",
       scaleNote: "Exam scale: 100 to 1000. Pass mark is 720.",
       byDom: "By domain", review: "The ones you missed", none: "You missed none. Show the teacher.",
       yours: "You chose: ", answer: "Correct: ", again: "Take it again", hits: "correct",
       more: "More practice",
-      moreTxt: "176 questions in six sets, from a practice test Anas Riad made for another exam, Claude Certified Developer Foundations. The topics overlap with ours. Not official Anthropic material.",
-      src: "Original", set: "Set", qs: "questions", home: "Home", pick2: "Pick two", done: "done", answers: "Correct: "
+      moreTxt: "176 questions in six sets, from a Developer Foundations practice test made by Anas Riad. Not official Anthropic material.",
+      src: "Original", set: "Set", qs: "questions", home: "Home", pick2: "Pick two", answers: "Correct: ",
+      pdm: "Class practice test", pdmSub: "written for this course",
+      all: "All certifications", best: "best", doneOf: "done",
+      enNote: "",
+      credit: "Set questions: open bank by Amey Thakur (MIT licence).",
+      creditHub: "Practice questions from the open bank by Amey Thakur (MIT licence) and from Anas Riad. Not official Anthropic material.",
+      certs: {
+        associate: ["Associate", "Foundations", "Using Claude at work: asking well, checking what it answers and knowing when not to trust it."],
+        developer: ["Developer", "Foundations", "Building apps with Claude: the API, tools, and when an agent is worth it."],
+        architect: ["Architect", "Foundations", "Designing agent systems: subagents, Claude Code, MCP and context."],
+        "architect-pro": ["Architect", "Professional", "The level above: integration, evaluation, governance and talking to the client."]
+      }
     }
   }[LANG];
-
-  var DOMS = {
-    pt: ["Arquitetura de agentes e orquestração", "Claude Code: configuração e fluxos", "Prompts e saída estruturada", "Ferramentas e MCP", "Contexto e fiabilidade"],
-    en: ["Agentic architecture and orchestration", "Claude Code configuration and workflows", "Prompt engineering and structured output", "Tool design and MCP integration", "Context management and reliability"]
-  }[LANG];
-  var PESOS = [27, 20, 20, 18, 15];
+  var ORDER = ["associate", "developer", "architect", "architect-pro"];
+  var BANK_SRC = "https://github.com/Amey-Thakur/CLAUDE-CERTIFICATIONS";
+  var SRC = "https://claude.ai/public/artifacts/83eee27a-0509-45c1-be08-cc3e8b4cbfc8";
 
   /* d: domínio (1 a 5), c: cenário, q: pergunta, o: opções (a primeira é a certa), w: porquê */
   var Q = {
@@ -182,6 +208,32 @@
     ]
   }[LANG];
 
+  /* Projeção: ecrã grande com rato. A letra base cresce até o ecrã ficar cheio. */
+  var PROJ = window.matchMedia("(min-width: 900px) and (hover: hover)");
+  var fitTo = null;
+  function proj() { return PROJ.matches; }
+  function fits(last) {
+    if (app.scrollWidth > app.clientWidth + 1) return false;
+    if (document.documentElement.scrollHeight > window.innerHeight) return false;
+    return !last || last.getBoundingClientRect().bottom + window.scrollY <= window.innerHeight - 12;
+  }
+  function fit() {
+    document.documentElement.classList.toggle("proj", proj());
+    if (!proj() || !fitTo) { app.style.removeProperty("--fs"); return; }
+    var lo = 14, hi = 140;
+    for (var n = 0; n < 12; n++) {
+      var mid = (lo + hi) / 2;
+      app.style.setProperty("--fs", mid + "px");
+      if (fits(fitTo())) lo = mid; else hi = mid;
+    }
+    /* A quebra de linha nem sempre é monótona: confirmar o tamanho final e descer até caber. */
+    var fs = Math.floor(lo);
+    app.style.setProperty("--fs", fs + "px");
+    while (fs > 14 && !fits(fitTo())) app.style.setProperty("--fs", --fs + "px");
+  }
+  window.addEventListener("resize", fit);
+  if (PROJ.addEventListener) PROJ.addEventListener("change", fit);
+
   var LET = ["A", "B", "C", "D"];
   var ROM = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
   function $(s, r) { return (r || document).querySelector(s); }
@@ -189,14 +241,31 @@
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
-  /* Baralhos: o 0 é o nosso simulado; os outros vêm de quiz-sets.js (em inglês, de Anas Riad). */
+  /* Baralhos de uma certificação: a Architect abre com as nossas 20 (key "" por compatibilidade),
+     depois os 4 conjuntos do banco; na Developer, os de Anas Riad ficam em "Mais treino" (keys -setN, como antes). */
+  function decksOf(c) {
+    var out = [];
+    if (c === "architect") out.push({ key: "", qs: Q, name: T.pdm, sub: T.pdmSub, cert: c, pdm: true });
+    if (BANK[c]) BANK[c].sets.forEach(function (s, n) { out.push({ key: "-" + c + "-" + (n + 1), qs: s, name: T.set + " " + ROM[n], cert: c, fixed: true }); });
+    return out;
+  }
+  function extrasOf(c) {
+    if (c !== "developer") return [];
+    return (window.PDM_QUIZ_SETS || []).map(function (st, n) {
+      return { key: "-set" + (n + 1), qs: st.qs, name: "Extra " + ROM[n], cert: c, extra: true, color: (n % 5) + 1 };
+    });
+  }
   Q.forEach(function (q) { q.a = [0]; });
-  var DECKS = [{ key: "", qs: Q, main: true }];
-  (window.PDM_QUIZ_SETS || []).forEach(function (st, n) {
-    DECKS.push({ key: "-set" + (n + 1), qs: st.qs, name: T.set + " " + ROM[n], color: (n % 5) + 1 });
-  });
-  var SRC = "https://claude.ai/public/artifacts/83eee27a-0509-45c1-be08-cc3e8b4cbfc8";
-  var D = DECKS[0], QS = Q;
+  var DECKS = CERT ? decksOf(CERT) : [], EXTRAS = CERT ? extrasOf(CERT) : [];
+  var D = DECKS[0], QS = D ? D.qs : [];
+
+  /* Domínio de uma pergunta: nome, peso na prova e cor. */
+  function domInfo(q, dk) {
+    dk = dk || D;
+    if (dk.extra) return { key: q.d, name: q.d, w: 0, c: dk.color };
+    var i = dk.pdm ? q.d - 1 : q.d, d = BANK[dk.cert].domains[i];
+    return { key: i, name: d[LANG], w: d.w, c: (i % 5) + 1 };
+  }
 
   /* Estado: ordem das perguntas, ordem das opções de cada uma, respostas dadas (índices originais das opções). */
   var S = null;
@@ -214,7 +283,7 @@
   }
   function use(dk) { D = dk; QS = dk.qs; }
   function fresh() {
-    S = { order: shuffle(QS.map(function (_, i) { return i; })), ops: QS.map(function () { return shuffle([0, 1, 2, 3]); }), ans: [], i: 0 };
+    S = { order: shuffle(QS.map(function (_, i) { return i; })), ops: QS.map(function () { return D.fixed ? [0, 1, 2, 3] : shuffle([0, 1, 2, 3]); }), ans: [], i: 0 };
     save();
   }
   function ok(q, a) { return !!a && a.length === q.a.length && a.every(function (x) { return q.a.indexOf(x) >= 0; }); }
@@ -222,54 +291,95 @@
   function scoreOf(h, n) { return Math.round(100 + 900 * h / n); }
   function start(dk) { use(dk); fresh(); ask(); }
   function resume(dk, s) { use(dk); S = s; S.ans.length >= QS.length ? result() : ask(); }
+  function open(dk) { var s = load(dk); s && s.ans.length ? resume(dk, s) : start(dk); }
+  function subOf(dk, s) {
+    if (s && s.ans.length >= dk.qs.length) return scoreOf(hitsOf(s, dk), dk.qs.length) + " / 1000";
+    if (s && s.ans.length) return s.ans.length + " / " + dk.qs.length;
+    return dk.sub || dk.qs.length + " " + T.qs;
+  }
+  function dots(n) { var h = '<div class="dots">'; for (var i = 0; i < n; i++) h += "<i></i>"; return h + "</div>"; }
+  function setBtn(dk, color) {
+    var s = load(dk);
+    var b = el('<button type="button" class="set" style="--c:var(--d' + color + ')"><b>' + dk.name + '</b><span class="num">' + subOf(dk, s) + "</span></button>");
+    b.addEventListener("click", function () { open(dk); });
+    return b;
+  }
+  function fitIntro(v) {
+    fitTo = function () {
+      var best = null;
+      v.querySelectorAll(".qr, .intro > :last-child").forEach(function (e) { if (!best || e.getBoundingClientRect().bottom > best.getBoundingClientRect().bottom) best = e; });
+      return best;
+    };
+    window.scrollTo(0, 0);
+    fit();
+  }
 
-  function intro() {
-    use(DECKS[0]);
-    var prev = load(D);
+  /* Página de entrada: as quatro certificações, da mais fácil à mais difícil. */
+  function hub() {
     app.removeAttribute("data-d");
     app.innerHTML = "";
-    var v = el('<section class="intro"><div class="dots"><i></i><i></i><i></i><i></i><i></i></div>' +
-      "<h1>" + T.title + "</h1><p>" + T.intro + "</p>" +
-      '<ul class="facts"><li><b class="num">' + Q.length + "</b>" + T.f1 + '</li><li><b class="num">5</b>' + T.f2 +
-      '</li><li><b class="num">720</b>' + T.f3 + '</li><li><b class="num">2 min</b>' + T.f4 + "</li></ul>" +
-      '<button class="go" type="button"></button>' +
-      (prev && prev.ans.length ? '<button class="ghost" type="button">' + T.restart + "</button>" : "") +
-      '<div class="qr"><img alt="QR" src="' + app.getAttribute("data-qr") + '"></div>' +
-      (DECKS.length > 1 ? '<div class="more"><h2>' + T.more + "</h2><p>" + T.moreTxt + ' <a href="' + SRC + '" target="_blank" rel="noopener">' + T.src + '</a></p><div class="sets"></div></div>' : "") +
+    var v = el('<section class="intro hub">' + dots(5) + "<h1>" + T.hubTitle + "</h1><p>" + T.hubIntro + "</p>" +
+      '<div class="certs"></div><div class="qr"><img alt="QR" src="' + app.getAttribute("data-qr") + '"></div>' +
+      '<p class="small">' + T.creditHub + ' <a href="' + BANK_SRC + '" target="_blank" rel="noopener">GitHub</a> · <a href="' + SRC + '" target="_blank" rel="noopener">Anas Riad</a></p>' +
       '<p class="small"><a href="' + app.getAttribute("data-other") + '">' + T.other + "</a></p></section>");
-    var go = $(".go", v), gh = $(".ghost", v), main = D;
-    if (prev && prev.ans.length) {
-      go.textContent = prev.ans.length >= Q.length ? T.last : T.resume;
-      go.addEventListener("click", function () { resume(main, prev); });
-      gh.addEventListener("click", function () { start(main); });
-    } else {
-      go.textContent = T.go;
-      go.addEventListener("click", function () { start(main); });
-    }
-    var sets = $(".sets", v);
-    DECKS.slice(1).forEach(function (dk) {
-      var s = load(dk), sub;
-      if (s && s.ans.length >= dk.qs.length) sub = scoreOf(hitsOf(s, dk), dk.qs.length) + " / 1000";
-      else if (s && s.ans.length) sub = s.ans.length + " / " + dk.qs.length;
-      else sub = dk.qs.length + " " + T.qs;
-      var b = el('<button type="button" class="set" style="--c:var(--d' + dk.color + ')"><b>' + dk.name + '</b><span class="num">' + sub + "</span></button>");
-      b.addEventListener("click", function () { s && s.ans.length ? resume(dk, s) : start(dk); });
-      sets.appendChild(b);
+    var box = $(".certs", v);
+    ORDER.forEach(function (c, n) {
+      var tx = T.certs[c], decks = decksOf(c), tot = 0, done = 0, best = 0;
+      decks.forEach(function (dk) {
+        var s = load(dk);
+        tot += dk.qs.length;
+        if (s) done += Math.min(s.ans.length, dk.qs.length);
+        if (s && s.ans.length >= dk.qs.length) best = Math.max(best, scoreOf(hitsOf(s, dk), dk.qs.length));
+      });
+      var prog = best ? T.best + " " + best + " / 1000" : done ? done + " " + T.of + " " + tot + " " + T.doneOf : tot + " " + T.qs;
+      var lv = ""; for (var i = 0; i < 4; i++) lv += i <= n ? "<i class=on></i>" : "<i></i>";
+      box.appendChild(el('<a class="cert" href="' + c + '/" style="--c:var(--d' + (n + 1) + ')">' +
+        '<span class="lv">' + lv + "</span><b>" + tx[0] + " <small>" + tx[1] + "</small></b><span class=desc>" + tx[2] + '</span><span class="prog num">' + prog + "</span></a>"));
     });
     app.appendChild(v);
+    fitIntro(v);
+  }
+
+  /* Página de uma certificação. */
+  function intro() {
+    var tx = T.certs[CERT], b = BANK[CERT];
+    var next = null, tot = 0;
+    DECKS.forEach(function (dk) { tot += dk.qs.length; var s = load(dk); if (!next && s && s.ans.length < dk.qs.length) next = dk; });
+    if (!next) DECKS.forEach(function (dk) { if (!next && !load(dk)) next = dk; });
+    if (!next) next = DECKS[0];
+    var prev = load(next);
+    app.removeAttribute("data-d");
+    app.innerHTML = "";
+    var v = el('<section class="intro">' + dots(5) +
+      "<h1>" + tx[0] + " <small>" + tx[1] + "</small></h1><p>" + tx[2] + "</p>" +
+      '<ul class="facts"><li><b class="num">' + tot + "</b>" + T.f1 + '</li><li><b class="num">' + b.domains.length + "</b>" + T.f2 +
+      '</li><li><b class="num">720</b>' + T.f3 + '</li><li><b class="num">2 min</b>' + T.f4 + "</li></ul>" +
+      '<button class="go" type="button">' + (prev && prev.ans.length ? T.resume : T.go) + " · " + next.name + "</button>" +
+      '<div class="qr"><img alt="QR" src="' + app.getAttribute("data-qr") + '"></div>' +
+      '<h3 class="setsT">' + T.setsT + '</h3><div class="sets main"></div>' +
+      (EXTRAS.length ? '<div class="more"><h2>' + T.more + "</h2><p>" + T.moreTxt + ' <a href="' + SRC + '" target="_blank" rel="noopener">' + T.src + '</a></p><div class="sets extra"></div></div>' : "") +
+      '<p class="small">' + (T.enNote ? T.enNote + " " : "") + T.credit + ' <a href="' + BANK_SRC + '" target="_blank" rel="noopener">GitHub</a></p>' +
+      '<p class="small"><a href="' + app.getAttribute("data-hub") + '">' + T.all + '</a> · <a href="' + app.getAttribute("data-other") + '">' + T.other + "</a></p></section>");
+    $(".go", v).addEventListener("click", function () { open(next); });
+    var ms = $(".sets.main", v);
+    DECKS.forEach(function (dk, n) { ms.appendChild(setBtn(dk, (n % 5) + 1)); });
+    var es = $(".sets.extra", v);
+    EXTRAS.forEach(function (dk) { es.appendChild(setBtn(dk, dk.color)); });
+    app.appendChild(v);
+    fitIntro(v);
   }
 
   function top(n) {
     var hits = hitsOf(S, D);
-    return '<div class="top"><button type="button" class="chip home">' + T.home + '</button><span class="chip">' + (D.main ? "" : D.name + " · ") + '<b class="num">' + n + "</b> " + T.of + " " + QS.length + '</span><span class="chip"><b class="num">' + hits + "</b> " + T.hits + "</span></div>" +
+    return '<div class="top"><button type="button" class="chip home">' + T.home + '</button><span class="chip">' + D.name + ' · <b class="num">' + n + "</b> " + T.of + " " + QS.length + '</span><span class="chip"><b class="num">' + hits + "</b> " + T.hits + "</span></div>" +
       '<div class="bar"><i style="width:' + Math.round(100 * S.ans.length / QS.length) + '%"></i></div>';
   }
   function wireTop() { var h = app.querySelector(".top .home"); if (h) h.addEventListener("click", intro); }
-  function domName(q) { return D.main ? DOMS[q.d - 1] : q.d; }
+  function domName(q) { return domInfo(q).name; }
 
   function ask() {
     var k = S.i, qi = S.order[k], q = QS[qi], done = S.ans.length > k, multi = q.a.length > 1, picked = [];
-    app.setAttribute("data-d", D.main ? q.d : D.color);
+    app.setAttribute("data-d", domInfo(q).c);
     app.innerHTML = top(k + 1);
     wireTop();
     var v = el('<section class="q"><div class="dom">' + esc(domName(q)) + "</div>" + (q.c ? '<div class="cen">' + esc(q.c) + "</div>" : "") +
@@ -290,9 +400,15 @@
       });
       ol.appendChild(b);
     });
+    if (proj() && !done) {
+      v.appendChild(el('<div class="why ph"><b>' + T.right + "</b>" + esc(q.w) + "</div>"));
+      v.appendChild(el('<button class="next ph" type="button" tabindex="-1">' + T.next + "</button>"));
+    }
     app.appendChild(v);
-    window.scrollTo(0, 0);
+    fitTo = function () { return null; };
     if (done) reveal(v, q, S.ans[k], k);
+    else fit();
+    window.scrollTo(0, 0);
   }
 
   function reveal(v, q, chosen, k) {
@@ -304,6 +420,7 @@
       else if (chosen.indexOf(o) >= 0) b.classList.add("wrong");
       else b.classList.add("dim");
     });
+    v.querySelectorAll(".ph").forEach(function (p) { p.remove(); });
     var good = ok(q, chosen);
     v.appendChild(el('<div class="why"><b class="' + (good ? "ok" : "bad") + '">' + (good ? T.right : T.wrong) + "</b>" + esc(q.w) + "</div>"));
     var last = k === QS.length - 1;
@@ -311,33 +428,34 @@
     nx.addEventListener("click", function () { if (last) { result(); } else { S.i = k + 1; save(); ask(); } });
     v.appendChild(nx);
     var t = app.querySelector(".top"); if (t) { var n = el("<div>" + top(k + 1) + "</div>"); app.replaceChild(n.firstChild, t); app.replaceChild(n.firstChild, app.querySelector(".bar")); wireTop(); }
-    nx.scrollIntoView({ behavior: "smooth", block: "end" });
+    fitTo = function () { return null; };
+    fit();
+    if (!proj()) nx.scrollIntoView({ behavior: "smooth", block: "end" });
   }
 
   function result() {
-    var hits = 0, per = {}, tot = {}, names = [], miss = [];
+    var hits = 0, per = {}, tot = {}, info = {}, keys = [], miss = [];
     S.order.forEach(function (qi, k) {
-      var q = QS[qi], dn = D.main ? q.d - 1 : q.d;
-      if (!(dn in tot)) { tot[dn] = 0; per[dn] = 0; names.push(dn); }
-      tot[dn]++;
-      if (ok(q, S.ans[k])) { hits++; per[dn]++; } else miss.push({ q: q, a: S.ans[k] || [] });
+      var q = QS[qi], d = domInfo(q);
+      if (!(d.key in tot)) { tot[d.key] = 0; per[d.key] = 0; info[d.key] = d; keys.push(d.key); }
+      tot[d.key]++;
+      if (ok(q, S.ans[k])) { hits++; per[d.key]++; } else miss.push({ q: q, a: S.ans[k] || [] });
     });
     var score = scoreOf(hits, QS.length), pass = score >= 720;
     app.removeAttribute("data-d");
     app.innerHTML = "";
     var v = el('<section class="res"><div class="score num">' + score + "<small>/ 1000</small></div>" +
       '<div class="verdict ' + (pass ? "ok" : "bad") + '">' + (pass ? T.pass : T.fail) + "</div>" +
-      "<p>" + (D.main ? "" : D.name + ". ") + hits + " " + T.of + " " + QS.length + " " + T.hits + ". " + T.scaleNote + "</p>" +
+      "<p>" + D.name + ". " + hits + " " + T.of + " " + QS.length + " " + T.hits + ". " + T.scaleNote + "</p>" +
       "<h3>" + T.byDom + '</h3><div class="doms"></div><h3>' + T.review + '</h3><div class="rev"></div>' +
       '<button class="ghost again" type="button">' + T.again + '</button><button class="ghost home" type="button">' + T.home + "</button></section>");
     var ds = $(".doms", v);
-    if (D.main) names = [0, 1, 2, 3, 4];
-    else names.sort(function (a, b) { return tot[b] - tot[a]; });
-    names.forEach(function (dn, i) {
-      var t = tot[dn] || 0, h = per[dn] || 0, p = t ? h / t : 0;
-      var label = D.main ? DOMS[dn] + " · " + PESOS[dn] + "%" : esc(dn);
-      var c = D.main ? dn + 1 : D.color;
-      ds.appendChild(el('<div class="d" style="--c:var(--d' + c + ')"><div class="t"><span>' + label + '</span><span class="num">' + h + "/" + t + '</span></div><div class="bar"><i style="width:' + Math.round(100 * p) + '%"></i></div></div>'));
+    if (D.extra) keys.sort(function (a, b) { return tot[b] - tot[a]; });
+    else keys.sort(function (a, b) { return a - b; });
+    keys.forEach(function (key) {
+      var d = info[key], t = tot[key], h = per[key], p = t ? h / t : 0;
+      var label = esc(d.name) + (d.w ? " · " + d.w + "%" : "");
+      ds.appendChild(el('<div class="d" style="--c:var(--d' + d.c + ')"><div class="t"><span>' + label + '</span><span class="num">' + h + "/" + t + '</span></div><div class="bar"><i style="width:' + Math.round(100 * p) + '%"></i></div></div>'));
     });
     var rv = $(".rev", v);
     if (!miss.length) rv.appendChild(el("<p>" + T.none + "</p>"));
@@ -349,9 +467,11 @@
     var dk = D;
     $(".again", v).addEventListener("click", function () { start(dk); });
     $(".home", v).addEventListener("click", intro);
+    fitTo = null;
     app.appendChild(v);
+    fit();
     window.scrollTo(0, 0);
   }
 
-  intro();
+  if (CERT && DECKS.length) intro(); else hub();
 })();
