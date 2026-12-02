@@ -37,7 +37,7 @@
     { n: 29, d: "2026-11-24", h: "08:30-10:30", t: "Lojas e monetização, e sprint 3", te: "Stores and monetisation, and sprint 3", repo: null, kind: "sprint" },
     { n: 30, d: "2026-11-25", h: "16:00-18:00", t: "Testes e postmortems, e sprint 3", te: "Testing and postmortems, and sprint 3", repo: null, kind: "sprint" },
     { n: 31, d: "2026-11-30", h: "16:00-18:00", t: "Postmortems e os 4 simulados Claude", te: "Postmortems and the 4 Claude practice tests", repo: null, kind: "" },
-    { n: 32, d: "2026-12-02", h: "16:30-18:30", t: "Consolas das lojas e review da sprint 3", te: "Store consoles and sprint 3 review", repo: null, kind: "sprint" },
+    { n: 32, d: "2026-12-02", h: "16:30-18:30", t: "Do Firebase à loja, review da sprint 3 e simulados Claude", te: "From Firebase to the store, sprint 3 review and Claude practice tests", repo: null, kind: "sprint" },
     { n: 33, d: "2026-12-04", h: "08:30-12:30", t: "Revisão para o teste 2 e workshop de finalização", te: "Revision for test 2 and finishing workshop", repo: null, kind: "workshop" },
     { n: 34, d: "2026-12-07", h: "16:00-18:00", t: "Teste escrito 2", te: "Written test 2", repo: null, kind: "test" },
     { n: 35, d: "2026-12-09", h: "16:30-18:30", t: "Como defender um projeto, freeze e ensaio", te: "How to defend a project, freeze and rehearsal", repo: null, kind: "" },

@@ -3,10 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aula 32 · Consolas das lojas e review da sprint 3 · PDM</title>
+<title>Aula 32 · Do Firebase à loja, review da sprint 3 e simulados Claude · PDM</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📱</text></svg>">
 <link rel="stylesheet" href="../assets/style.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<style>
+/* Bloco das lojas: figura grande à esquerda, texto ao lado; usa a largura do ecrã */
+.deck:not(.doc) .slide.loja { --lw: min(calc(100vw - 5rem), 1760px); width: var(--lw); max-width: none; margin-left: calc((100% - var(--lw)) / 2); }
+.deck .slide .loja-g { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 2rem; align-items: center; }
+.deck .slide .loja-g figure.diagram { margin: 0; }
+.deck .slide .loja-g figure.diagram svg { max-height: calc(100vh - 290px); }
+.deck .slide .loja-g ul.fig-texto { font-size: .92em; line-height: 1.34; margin: 0; padding-left: 1.1em; }
+.deck .slide .loja-g ul.fig-texto li { margin-bottom: .35em; }
+.deck .slide .loja-g p.testes { font-size: .82em; line-height: 1.35; margin: .6em 0 0; padding-top: .6em; border-top: 1px solid var(--border); }
+@media (max-width: 900px) { .deck .slide .loja-g { grid-template-columns: 1fr; } }
+figure.loja-fig .ln { fill: none; stroke: var(--border); stroke-width: 2; stroke-linecap: round; }
+figure.loja-fig .ln.track { stroke-width: 9; }
+figure.loja-fig .ln.track.ok { stroke: var(--ok); opacity: .45; }
+figure.loja-fig .ln.track.mau { stroke: var(--danger); opacity: .45; }
+figure.loja-fig .ln.volta { stroke: var(--muted); stroke-width: 4; stroke-dasharray: 2 12; }
+figure.loja-fig .porta { fill: var(--surface); stroke: var(--accent); stroke-width: 3; }
+figure.loja-fig .porta.ok { fill: var(--ok-soft); stroke: var(--ok); }
+figure.loja-fig .porta.mau { fill: var(--danger-soft); stroke: var(--danger); }
+figure.loja-fig .emo { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+figure.loja-fig .t.h { font-weight: 700; font-size: 20px; }
+figure.loja-fig .t.s2 { font-size: 17px; fill: var(--muted); }
+figure.loja-fig .t.big { font-weight: 700; font-size: 28px; }
+figure.loja-fig .t.feito { fill: var(--ok); font-weight: 700; font-size: 16px; }
+figure.loja-fig .t.nao { fill: var(--danger); font-weight: 700; font-size: 16px; }
+figure.loja-fig .rotulo { fill: var(--surface); stroke: var(--fg); stroke-width: 3; }
+figure.loja-fig .t.rot-t { font-size: 34px; font-weight: 800; }
+figure.loja-fig .barra { stroke: var(--fg); stroke-width: 6; }
+figure.loja-fig .fina { stroke: var(--border); stroke-width: 1.5; }
+figure.loja-fig .pegi { fill: #2e9e44; }
+figure.loja-fig .t.pegi-n { fill: #fff; font-size: 46px; font-weight: 800; }
+figure.loja-fig .t.pegi-l { fill: #fff; font-size: 13px; font-weight: 700; }
+figure.loja-fig .pt { fill: var(--border); }
+figure.loja-fig .pt.on { fill: var(--accent); }
+figure.loja-fig .pt.mau { fill: var(--danger); }
+figure.loja-fig .zona { stroke-width: 16; stroke-linecap: round; opacity: .45; }
+figure.loja-fig .zona.ok { stroke: var(--ok); }
+figure.loja-fig .zona.mau { stroke: var(--danger); }
+figure.loja-fig .limite { stroke: var(--fg); stroke-width: 3; stroke-dasharray: 5 4; }
+figure.loja-fig .nosso { fill: var(--accent); stroke: var(--surface); stroke-width: 3; }
+/* Simulados: o QR grande */
+@media (min-width: 900px) { html.proj .deck .slide .lab-qr { grid-template-columns: min(52vh, 520px) 1fr; } html.proj .deck .slide .lab-qr .lab-url { font-size: 1.25rem; } } .deck .slide .lab-qr .lab-url code span { white-space: nowrap; display: inline-block; }
+</style>
 </head>
 <body data-aula="32">
 <header class="site"><div class="wrap">
@@ -25,189 +67,692 @@
 
 <section class="slide title" data-part="Início">
   <p class="kicker">Aula 32 · Semana 13 · Quarta, 2 de dezembro de 2026 · 16:30 às 18:30</p>
-  <h1>Consolas das lojas e review da sprint 3</h1>
-  <p class="lead">Teoria (30 minutos): Play Console e App Store Connect: ficha da app, declarações de privacidade, tracks, rollout gradual e revisão. Prática: última review de sprint, retrospetiva final e lista de pendentes para o freeze de 09/12.</p>
+  <h1>Do Firebase à loja, review da sprint 3 e simulados Claude</h1>
+  <p class="lead">Quinze minutos de lojas: as portas até toda a gente, o rótulo dos dados, a revisão, o rollout gradual e a nota que a loja dá à app. Depois a review da sprint 3, que cada grupo recebeu numa issue, e uma segunda ronda dos simulados Claude.</p>
   <div class="meta"><span>Freeze: 09/12 às 18:30</span></div>
-  <aside class="notes">Abre a tua Play Console e o teu App Store Connect antes da aula, já com sessão iniciada, numa app tua real. A teoria de hoje é quase toda mostrada ao vivo: cada slide corresponde a um ecrã da consola. Confirma que todos os grupos trazem o telemóvel com o build de release instalado, não o de debug.</aside>
+  <aside class="notes">Tempos: lojas 16:30 a 16:45 (cinco slides, cerca de três minutos cada); freeze 16:45 a 17:00 (cada grupo cria a milestone e parte a issue da review); simulados 17:00 a 18:15; fecho 18:15 a 18:30. A matéria das lojas sai no teste 2; os simulados não.</aside>
 </section>
 
 <section class="slide" data-part="Objetivos">
   <h2>No fim desta aula consegues</h2>
   <ul>
-    <li>Descrever o que uma ficha de app precisa na Play Console e no App Store Connect, e o que as declarações de privacidade exigem.</li>
-    <li>Distinguir os tracks de teste e produção, e explicar para que serve um rollout gradual.</li>
-    <li>Responder a uma rejeição da revisão de forma metódica.</li>
-    <li>Ler ratings, reviews e vitals depois de publicar, e dizer o que fazem à visibilidade da app.</li>
-    <li>Apresentar a sprint 3 do teu grupo e sair com a lista de pendentes fechada para o freeze.</li>
+    <li>Dizer por que portas passa uma app até chegar a toda a gente, e o que cada uma pede.</li>
+    <li>Preencher o rótulo de dados de uma app, contando com o que os packages recolhem.</li>
+    <li>Preparar a revisão da loja e responder a uma rejeição.</li>
+    <li>Explicar o rollout gradual e o que os crashes fazem à visibilidade da app.</li>
+    <li>Transformar a review da sprint 3 numa milestone com uma issue e um dono por pendente.</li>
   </ul>
 </section>
 
-<section class="slide" data-part="Teoria">
-  <h2>Play Console: ficha e data safety (1 de 2)</h2>
-  <ul>
-    <li><strong>Ficha da loja:</strong> nome (30 caracteres), descrição curta (80), descrição longa (4000), ícone 512×512, imagem de destaque 1024×500, pelo menos dois screenshots de telemóvel, categoria, e-mail de contacto e URL da política de privacidade. A política é obrigatória para todas as apps.</li>
-    <li><strong>Data safety form:</strong> que dados recolhes, quais partilhas, com que fim, se vão cifrados, se o utilizador pode pedir para apagar. Aparece na ficha antes de instalar. Tens de declarar também o que os SDKs recolhem: o Crashlytics recolhe identificadores de dispositivo e logs de crash.</li>
-    <li><strong>Classificação de conteúdo:</strong> questionário IARC que gera a classificação por região (PEGI na Europa). Sem ele a app não publica.</li>
-    <li><strong>Conta de programador:</strong> 25 USD uma vez; a Google verifica a identidade e, para contas pessoais, pode exigir uma fase de teste fechado com testers antes da produção.</li>
-  </ul>
-  <p><strong>Para os testes:</strong> a data safety form declara o que a app <em>e os seus SDKs</em> recolhem; mentir nela é motivo de remoção.</p>
-</section>
-
-<section class="slide">
-  <h2>Play Console: tracks, rollout e pré-lançamento (2 de 2)</h2>
-  <figure class="diagram">
-  <svg viewBox="0 0 900 340" role="img" aria-label="Tracks da Play Console: internal testing com até 100 testers, closed testing, open testing e produção com rollout gradual de 1 a 100 por cento, que se pára se os vitals piorarem; em baixo, no iOS, TestFlight, revisão da App Store e phased release ao longo de 7 dias">
-    <text x="40" y="22" class="t s b">Google Play</text>
-    <rect x="40" y="34" width="182" height="84" rx="10" class="box"/>
-    <text x="56" y="58" class="t b">Internal testing</text>
-    <text x="56" y="80" class="t s">até 100 e-mails</text>
-    <text x="56" y="102" class="t s">sem revisão; minutos</text>
-    <path d="M222 76H250" class="arrow"/>
-    <rect x="252" y="34" width="182" height="84" rx="10" class="box"/>
-    <text x="268" y="58" class="t b">Closed testing</text>
-    <text x="268" y="80" class="t s">grupos Google; revisão</text>
-    <text x="268" y="102" class="t s">beta privada</text>
-    <path d="M434 76H462" class="arrow"/>
-    <rect x="464" y="34" width="182" height="84" rx="10" class="box"/>
-    <text x="480" y="58" class="t b">Open testing</text>
-    <text x="480" y="80" class="t s">beta pública</text>
-    <text x="480" y="102" class="t s">feedback em escala</text>
-    <path d="M646 76H674" class="arrow"/>
-    <rect x="676" y="34" width="184" height="84" rx="10" class="box accent"/>
-    <text x="692" y="58" class="t b">Production</text>
-    <text x="692" y="80" class="t s">todos os utilizadores</text>
-    <text x="692" y="102" class="t s">com rollout gradual</text>
-    <path d="M768 118V138" class="arrow"/>
-    <rect x="40" y="140" width="820" height="70" rx="10" class="box accent"/>
-    <text x="60" y="164" class="t b">Rollout gradual: 1 % → 5 % → 20 % → 50 % → 100 %</text>
-    <text x="60" y="185" class="t s">um crash aparece em 1 % dos utilizadores, não em todos; se os vitals piorarem, parar (halt)</text>
-    <text x="60" y="202" class="t s">não há rollback: a correção é um versionCode novo</text>
-    <text x="40" y="242" class="t s b">App Store (iOS)</text>
-    <rect x="40" y="254" width="250" height="70" rx="10" class="box"/>
-    <text x="60" y="278" class="t b">TestFlight</text>
-    <text x="60" y="299" class="t s">internos: sem revisão</text>
-    <text x="60" y="316" class="t s">externos: beta review</text>
-    <path d="M290 289H323" class="arrow"/>
-    <rect x="325" y="254" width="250" height="70" rx="10" class="box warn"/>
-    <text x="345" y="278" class="t b">App Store review</text>
-    <text x="345" y="299" class="t s">horas a dias; revisão humana</text>
-    <text x="345" y="316" class="t s">rejeição: responde e resubmete</text>
-    <path d="M575 289H608" class="arrow"/>
-    <rect x="610" y="254" width="250" height="70" rx="10" class="box ok"/>
-    <text x="630" y="278" class="t b">Phased release</text>
-    <text x="630" y="299" class="t s">1, 2, 5, 10, 20, 50, 100 %</text>
-    <text x="630" y="316" class="t s">em 7 dias; podes pausar</text>
+<section class="slide loja" data-part="Lojas">
+  <h2>Do Firebase à loja: quatro portas</h2>
+  <div class="loja-g">
+  <figure class="diagram loja-fig">
+  <svg viewBox="0 0 800 560" role="img" aria-label="Percurso com cinco portas cada vez maiores: Firebase com 3 testers, teste interno até 100 pessoas sem revisão, teste fechado com 12 pessoas durante 14 dias, teste aberto para qualquer pessoa e produção para toda a gente, aos poucos.">
+    <path d="M80 420 Q160 372 240 350 T400 280 T560 205 T712 122" class="ln track"/>
+    <circle cx="80" cy="420" r="32" class="porta"/>
+    <text x="80" y="420" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:33px">🔥</text>
+    <text x="80" y="478" text-anchor="middle" class="t h">Firebase</text>
+    <text x="80" y="500" text-anchor="middle" class="t s2">3 testers</text>
+    <text x="80" y="522" text-anchor="middle" class="t s2">vocês escolhem</text>
+    <circle cx="240" cy="350" r="40" class="porta"/>
+    <text x="240" y="350" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:42px">🏠</text>
+    <text x="240" y="416" text-anchor="middle" class="t h">Teste interno</text>
+    <text x="240" y="438" text-anchor="middle" class="t s2">até 100 pessoas</text>
+    <text x="240" y="460" text-anchor="middle" class="t s2">sem revisão</text>
+    <circle cx="400" cy="280" r="48" class="porta"/>
+    <text x="400" y="280" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:50px">👥</text>
+    <text x="400" y="354" text-anchor="middle" class="t h">Teste fechado</text>
+    <text x="400" y="376" text-anchor="middle" class="t s2">12 pessoas</text>
+    <text x="400" y="398" text-anchor="middle" class="t s2">14 dias seguidos</text>
+    <circle cx="560" cy="205" r="56" class="porta"/>
+    <text x="560" y="205" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:58px">🌍</text>
+    <text x="560" y="287" text-anchor="middle" class="t h">Teste aberto</text>
+    <text x="560" y="309" text-anchor="middle" class="t s2">qualquer pessoa</text>
+    <text x="560" y="331" text-anchor="middle" class="t s2">pela ficha da loja</text>
+    <circle cx="712" cy="122" r="66" class="porta"/>
+    <text x="712" y="122" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:69px">🛍️</text>
+    <text x="712" y="214" text-anchor="middle" class="t h">Produção</text>
+    <text x="712" y="236" text-anchor="middle" class="t s2">toda a gente</text>
+    <text x="712" y="258" text-anchor="middle" class="t s2">aos poucos</text>
+    <text x="80" y="374" text-anchor="middle" class="t feito">✓ já fizeram</text>
+    <text x="24" y="44" class="t big">Cada porta deixa entrar mais gente</text>
+    <text x="24" y="74" class="t s2">O mesmo build passa de uma porta para a seguinte, sem compilar outra vez.</text>
   </svg>
-  <figcaption>Do círculo pequeno ao grande: cada track apanha problemas antes do seguinte, e o rollout gradual limita o estrago em produção.</figcaption>
   </figure>
-  <div class="table-wrap"><table>
-  <thead><tr><th>Track</th><th>Quem instala</th><th>Para quê</th></tr></thead>
-  <tbody>
-  <tr><td>Internal testing</td><td>Até 100 e-mails, sem revisão, disponível em minutos</td><td>A equipa e a turma</td></tr>
-  <tr><td>Closed testing</td><td>Listas ou grupos Google, com revisão</td><td>Beta privada; obrigatório para contas novas</td></tr>
-  <tr><td>Open testing</td><td>Qualquer pessoa pela ficha</td><td>Beta pública, feedback em escala</td></tr>
-  <tr><td>Production</td><td>Todos</td><td>Com rollout gradual: 1 %, 5 %, 20 %, 50 %, 100 %</td></tr>
-  </tbody></table></div>
-  <ul>
-    <li>O <strong>rollout gradual</strong> serve para apanhar um crash com 1 % dos utilizadores em vez de 100 %. Podes parar (<em>halt</em>), mas não voltar atrás: a correção é um <code>versionCode</code> novo.</li>
-    <li>O <strong>pré-lançamento</strong> corre a app em dispositivos reais da Google, tira screenshots e reporta crashes e problemas de acessibilidade antes de tu publicares.</li>
-    <li>A revisão da Play demora de horas a alguns dias; permissões sensíveis (localização em background, SMS) demoram mais e pedem vídeo.</li>
+  <div class="loja-txt"><ul class="fig-texto">
+    <li>O APK no Firebase foi o ensaio em casa: vocês escolheram os 3 testers.</li>
+    <li>A Play não aceita APK: pede um <em>App Bundle</em> (<code>flutter build appbundle</code>) e monta à medida de cada telemóvel.</li>
+    <li>Conta pessoal nova: 12 pessoas no teste fechado, 14 dias seguidos, antes de poder pedir produção.</li>
+    <li>No iPhone é o TestFlight: até 100 da equipa sem revisão, até 10 000 de fora com uma revisão curta.</li>
   </ul>
-  <div class="callout"><strong>Analogia</strong> O rollout gradual é abrir a loja primeiro a 5 % dos clientes e olhar para as queixas antes de abrir a todos. Se os vitals piorarem, fecha-se a porta (halt) e corrige-se com um <code>versionCode</code> novo; os outros 95 % nunca chegaram a ver o problema.</div>
-  <aside class="notes">Mostra na tua consola: Release → Testing → Internal testing, com a lista de testers e o link de opt-in. Depois Production → Releases, com um rollout a 20 %. Se tiveres um pre-launch report antigo, mostra as screenshots automáticas: os alunos gostam de ver a app a ser usada por um robô.</aside>
+  <p class="testes"><strong>Para os testes:</strong> interno, fechado, aberto, produção, do grupo mais pequeno ao maior; na Play sobe-se um App Bundle.</p></div>
+  </div>
+  <aside class="notes">O que dizer: lançar uma app é como uma peça de teatro. Primeiro ensaia-se na sala de casa com a família (o Firebase com os vossos 3 testers, que já fizeram). Depois o ensaio com os amigos (teste interno: até 100 emails, sem revisão, fica disponível em minutos). Depois a ante-estreia com convidados (teste fechado: é aqui que a Google obriga as contas pessoais novas a ter 12 pessoas durante 14 dias seguidos). Depois as portas abertas a quem quiser experimentar (teste aberto). Por fim a estreia (produção). O build não se recompila entre portas: promove-se o mesmo, com o mesmo número. O App Bundle (.aab) leva as peças todas e a loja monta um APK só com o que cada telemóvel precisa (o ecrã, o processador, a língua), por isso a app descarregada é mais pequena. Contas de empresa não têm a regra dos 12 testers, mas precisam de um número D-U-N-S. O registo na Play custa 25 dólares uma vez; na Apple são 99 por ano.</aside>
 </section>
 
-<section class="slide">
-  <h2>App Store Connect: ficha, privacy labels e screenshots</h2>
-  <ul>
-    <li><strong>Ficha:</strong> nome (30), subtítulo (30), descrição (4000), palavras-chave (100 caracteres, separadas por vírgula), URL de suporte e de política de privacidade, categoria, questionário de idade.</li>
-    <li><strong>Screenshots por dispositivo:</strong> um conjunto para iPhone de 6,9 polegadas é obrigatório; iPad de 13 polegadas se a app corre em iPad. As imagens têm de ser da app real, não maquetes.</li>
-    <li><strong>Privacy nutrition labels:</strong> três caixas na ficha, "Data used to track you", "Data linked to you" e "Data not linked to you". Preenches por categoria de dados e finalidade, incluindo o que os SDKs fazem.</li>
-    <li><strong>Privacy manifest</strong> (<code>PrivacyInfo.xcprivacy</code>): desde 2024 os SDKs e a app declaram as APIs sensíveis que usam e porquê. Sem ele, o upload é rejeitado.</li>
-    <li>A ficha e o build são coisas separadas: podes ter a ficha pronta semanas antes do primeiro build.</li>
+<section class="slide loja">
+  <h2>O rótulo da app</h2>
+  <div class="loja-g">
+  <figure class="diagram loja-fig">
+  <svg viewBox="0 0 800 560" role="img" aria-label="Rótulo de segurança dos dados da Tempo Açores, como o de um iogurte: email para a conta, nome no perfil, localização aproximada não guardada, fotos nos relatos, uso e erros sem o nome; cifrado no caminho, apagar conta na app, nada partilhado com outras empresas; classificação PEGI 3.">
+    <rect x="24" y="16" width="592" height="528" rx="14" class="rotulo"/>
+    <text x="40" y="62" class="t rot-t">Segurança dos dados</text>
+    <text x="40" y="90" class="t s2">Tempo Açores · o que a app recolhe e porquê</text>
+    <line x1="40" y1="108" x2="600" y2="108" class="barra"/>
+    <text x="56" y="140" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:26px">✉️</text>
+    <text x="88" y="146" class="t h">Email</text>
+    <text x="340" y="146" class="t s2">para a conta</text>
+    <text x="600" y="146" text-anchor="end" class="t s2">ligado a ti</text>
+    <line x1="40" y1="164" x2="600" y2="164" class="fina"/>
+    <text x="56" y="190" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:26px">🙂</text>
+    <text x="88" y="196" class="t h">Nome</text>
+    <text x="340" y="196" class="t s2">no perfil</text>
+    <text x="600" y="196" text-anchor="end" class="t s2">ligado a ti</text>
+    <line x1="40" y1="214" x2="600" y2="214" class="fina"/>
+    <text x="56" y="240" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:26px">📍</text>
+    <text x="88" y="246" class="t h">Localização aproximada</text>
+    <text x="340" y="246" class="t s2">a ilha mais perto</text>
+    <text x="600" y="246" text-anchor="end" class="t s2">não guardada</text>
+    <line x1="40" y1="264" x2="600" y2="264" class="fina"/>
+    <text x="56" y="290" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:26px">📷</text>
+    <text x="88" y="296" class="t h">Fotos</text>
+    <text x="340" y="296" class="t s2">nos relatos</text>
+    <text x="600" y="296" text-anchor="end" class="t s2">ligado a ti</text>
+    <line x1="40" y1="314" x2="600" y2="314" class="fina"/>
+    <text x="56" y="340" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:26px">📊</text>
+    <text x="88" y="346" class="t h">Uso e erros</text>
+    <text x="340" y="346" class="t s2">para corrigir erros</text>
+    <text x="600" y="346" text-anchor="end" class="t s2">anónimo</text>
+    <line x1="40" y1="364" x2="600" y2="364" class="fina"/>
+    <line x1="40" y1="370" x2="600" y2="370" class="barra"/>
+    <text x="56" y="396" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:24px">🔒</text>
+    <text x="88" y="402" class="t h">Cifrado no caminho (HTTPS)</text>
+    <text x="600" y="402" text-anchor="end" class="t feito">sim</text>
+    <text x="56" y="438" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:24px">🗑️</text>
+    <text x="88" y="444" class="t h">Podes apagar a conta na app</text>
+    <text x="600" y="444" text-anchor="end" class="t feito">sim</text>
+    <text x="56" y="480" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:24px">🤝</text>
+    <text x="88" y="486" class="t h">Partilhado com outras empresas</text>
+    <text x="600" y="486" text-anchor="end" class="t nao">não</text>
+    <text x="712" y="170" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:110px">🥫</text>
+    <text x="712" y="270" text-anchor="middle" class="t h">Como na comida</text>
+    <text x="712" y="292" text-anchor="middle" class="t s2">lês o rótulo antes</text>
+    <rect x="672" y="350" width="80" height="80" rx="10" class="pegi"/>
+    <text x="712" y="398" text-anchor="middle" class="t pegi-n">3</text>
+    <text x="712" y="420" text-anchor="middle" class="t pegi-l">PEGI</text>
+    <text x="712" y="462" text-anchor="middle" class="t h">Idade mínima</text>
+    <text x="712" y="484" text-anchor="middle" class="t s2">sai de um questionário</text>
+  </svg>
+  </figure>
+  <div class="loja-txt"><ul class="fig-texto">
+    <li>Na loja, quem vai instalar lê isto primeiro. Na Google chama-se <em>Data safety</em>, na Apple <em>privacy labels</em>.</li>
+    <li>Conta o que a app recolhe e o que os packages recolhem por ela: Firebase, Sentry, PostHog.</li>
+    <li>Há registo? Então tem de haver "Apagar conta" dentro da app. Na Google, também por um link na web.</li>
+    <li>Política de privacidade num link público e o questionário da classificação etária (IARC): sem eles a app não sai.</li>
   </ul>
-  <p><strong>Para os testes:</strong> as privacy labels da Apple e a data safety da Google são a mesma pergunta em dois formulários: o que recolhes, para quê, e se está ligado à pessoa.</p>
+  <p class="testes"><strong>Para os testes:</strong> declara-se o que a app e os seus SDKs recolhem; um rótulo falso dá app retirada.</p></div>
+  </div>
+  <aside class="notes">O que dizer: é o rótulo do iogurte, mas para os dados. Ninguém lê os ingredientes todos, mas quem tem alergias lê, e a loja verifica se o rótulo bate com o que a app faz. O exemplo é a nossa app: o email e o nome vêm da conta da pdm-api, a localização é a do "onde estou" (aproximada, só para escolher a ilha), as fotos são as dos relatos, e os logs e eventos que mandamos para o OpenObserve contam como "uso e erros". O erro clássico é esquecer os packages: o Firebase, o Crashlytics ou o PostHog recolhem identificadores do dispositivo mesmo que o nosso código não lhes peça nada. Apagar conta: a Apple exige desde 2022 e a Google desde 2024, e é por isso que está nos requisitos do projeto. A classificação etária sai de um questionário (IARC): violência, linguagem, compras, partilha de localização com outras pessoas. A nossa app dava PEGI 3.</aside>
 </section>
 
-<section class="slide">
-  <h2>App Store Connect: review notes e o que a revisão verifica</h2>
-  <ul>
-    <li><strong>Review notes:</strong> conta de demonstração com credenciais, como chegar a cada funcionalidade, o que é preciso para testar (uma tag NFC, uma localização nos Açores). Se precisa de hardware, junta um vídeo. Metade das rejeições evita-se aqui.</li>
-    <li><strong>O que verificam:</strong> crashes, funcionalidade incompleta ou conteúdo de teste, login obrigatório sem razão, metadata que não corresponde à app, privacidade, pagamentos fora do sistema da loja, apps que são "só um site".</li>
-    <li><strong>Tempo:</strong> a maioria das revisões fecha em 24 a 48 horas. A primeira submissão de uma app nova demora mais.</li>
-    <li><strong>Expedited review:</strong> pedido por formulário para correções críticas ou eventos com data. Funciona quando a razão é real; abusar fecha a porta.</li>
-    <li>A revisão da Google é mais automática, a da Apple é mais humana. Nas duas há guidelines numeradas: a rejeição cita o número.</li>
+<section class="slide loja">
+  <h2>A revisão: alguém abre a tua app</h2>
+  <div class="loja-g">
+  <figure class="diagram loja-fig">
+  <svg viewBox="0 0 800 560" role="img" aria-label="Percurso da revisão: o build e as notas para o revisor seguem por dois caminhos, a Google com máquinas de horas a dias e a Apple com uma pessoa quase sempre num dia; na alfândega a app é aprovada e entra na loja ou é rejeitada com o número de uma regra, e volta ao início: lês a regra, respondes ou corriges, build novo com número novo.">
+    <path d="M120 280 C200 280 230 150 330 150 C430 150 460 280 540 280" class="ln track"/>
+    <path d="M120 280 C200 280 230 410 330 410 C430 410 460 280 540 280" class="ln track"/>
+    <path d="M540 280 C610 280 630 160 712 160" class="ln track ok"/>
+    <path d="M540 280 C610 280 630 380 712 380" class="ln track mau"/>
+    <circle cx="120" cy="280" r="54" class="porta"/><text x="120" y="280" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:56px">📦</text>
+    <text x="160" y="236" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:30px">🔑</text>
+    <text x="120" y="360" text-anchor="middle" class="t h">O teu build</text>
+    <text x="120" y="382" text-anchor="middle" class="t s2">e as notas</text>
+    <text x="120" y="404" text-anchor="middle" class="t s2">para o revisor</text>
+    <circle cx="330" cy="150" r="44" class="porta"/><text x="330" y="150" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:46px">🤖</text>
+    <text x="330" y="46" text-anchor="middle" class="t h">Google: máquinas</text>
+    <text x="330" y="68" text-anchor="middle" class="t s2">de horas a dias</text>
+    <circle cx="330" cy="410" r="44" class="porta"/><text x="330" y="410" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:46px">🧑‍💼</text>
+    <text x="330" y="478" text-anchor="middle" class="t h">Apple: uma pessoa</text>
+    <text x="330" y="500" text-anchor="middle" class="t s2">quase sempre num dia</text>
+    <circle cx="540" cy="280" r="40" class="porta"/><text x="540" y="280" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:42px">🛂</text>
+    <circle cx="712" cy="160" r="50" class="porta ok"/><text x="712" y="160" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:50px">🛍️</text>
+    <text x="712" y="66" text-anchor="middle" class="t h">Aprovada</text>
+    <text x="712" y="88" text-anchor="middle" class="t s2">entra na loja</text>
+    <circle cx="712" cy="380" r="50" class="porta mau"/><text x="712" y="380" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:50px">📮</text>
+    <text x="712" y="466" text-anchor="middle" class="t h">Rejeitada</text>
+    <text x="712" y="488" text-anchor="middle" class="t s2">cita uma regra: 2.1</text>
+    <text x="712" y="510" text-anchor="middle" class="t s2">corriges e envias</text>
+    <text x="712" y="532" text-anchor="middle" class="t s2">um build novo</text>
+  </svg>
+  </figure>
+  <div class="loja-txt"><ul class="fig-texto">
+    <li>Na Apple, uma pessoa instala a app e carrega nos botões. Na Google, quem olha primeiro são máquinas.</li>
+    <li>A app pede login? Põe nas notas para o revisor uma conta de demonstração. Sem ela, rejeição certa.</li>
+    <li>A rejeição traz o número de uma regra. Lê a regra inteira e responde curto, com captura ou vídeo, ou corrige.</li>
+    <li>Build novo leva número novo: <code>1.0.0+5</code> passa a <code>+6</code>. Reenviar o mesmo à espera de outro revisor não resulta.</li>
   </ul>
-  <div class="callout"><strong>Analogia</strong> As duas lojas são alfândegas, mas com inspeções diferentes. A da Apple é humana: alguém abre a app, carrega nos botões e lê as review notes, por isso demora um ou dois dias e cita a regra que falhou. A da Google é sobretudo por máquina: mais rápida, mas apanha o que se mede automaticamente (data safety, target API level, permissões) e não perdoa formulários mal preenchidos.</div>
+  <p class="testes"><strong>Para os testes:</strong> notas para o revisor com conta de demonstração; a rejeição cita uma regra; a correção é um build com número maior.</p></div>
+  </div>
+  <aside class="notes">O que dizer: a revisão é a alfândega. Na da Apple há um funcionário que abre a mala: instala a app, faz login, carrega nos botões e lê as notas que deixaste. Por isso demora um dia e cita o número da regra que falhou (a 2.1 é "a app não funciona" ou "não consegui entrar"). Na da Google passa primeiro pelo raio X: as máquinas verificam permissões, o rótulo de dados, a versão do Android alvo e se a app rebenta; só alguns casos chegam a uma pessoa. A pior coisa a fazer é discutir ou reenviar o mesmo build: o objetivo é publicar, não ter razão. Exemplo típico: "Guideline 2.1, we were unable to sign in". A resposta é uma conta de demonstração que funciona e um vídeo de 30 segundos, e a app sai no dia seguinte. Uma app como a nossa, com login na pdm-api, precisava de uma conta revisor@... criada de propósito.</aside>
 </section>
 
-<section class="slide">
-  <h2>Responder a uma rejeição</h2>
-  <ol class="steps">
-    <li><strong>Lê a guideline citada</strong>, inteira, no site da Apple ou da Google. A mensagem da rejeição resume; a guideline explica.</li>
-    <li><strong>Responde no Resolution Center</strong> (Apple) ou no formulário de recurso (Google) se achas que o revisor não percebeu. Curto, factual, com screenshots ou vídeo. Muitas rejeições resolvem-se com uma explicação.</li>
-    <li><strong>Corrige e volta a submeter</strong> se o problema é real. Um build novo, com número de build novo, e notas a dizer o que mudou.</li>
-    <li><strong>Recorre</strong> ao App Review Board ou ao apoio da Play só quando a resposta e a correção não chegaram. É lento.</li>
-    <li><strong>Não</strong> faças upload do mesmo build à espera de outro revisor, e não discutas: o objetivo é publicar, não ter razão.</li>
+<section class="slide loja">
+  <h2>Rollout gradual: abrir a porta aos poucos</h2>
+  <div class="loja-g">
+  <figure class="diagram loja-fig">
+  <svg viewBox="0 0 800 560" role="img" aria-label="Rollout gradual em pontos de 100 pessoas: 1 em cada 100 e tudo bem, 5 em cada 100 e tudo bem, 20 em cada 100 e os crashes sobem; travar, e mais ninguém a recebe; corrigir com um build novo 1.0.1+6; toda a gente quando os números aguentam.">
+    <path d="M130 150 H670 C760 150 760 400 670 400 H130" class="ln track"/>
+    <g class="grelha"><circle cx="76" cy="96" r="4.4" class="pt on"/>
+      <circle cx="88" cy="96" r="4.4" class="pt"/>
+      <circle cx="100" cy="96" r="4.4" class="pt"/>
+      <circle cx="112" cy="96" r="4.4" class="pt"/>
+      <circle cx="124" cy="96" r="4.4" class="pt"/>
+      <circle cx="136" cy="96" r="4.4" class="pt"/>
+      <circle cx="148" cy="96" r="4.4" class="pt"/>
+      <circle cx="160" cy="96" r="4.4" class="pt"/>
+      <circle cx="172" cy="96" r="4.4" class="pt"/>
+      <circle cx="184" cy="96" r="4.4" class="pt"/>
+      <circle cx="76" cy="108" r="4.4" class="pt"/>
+      <circle cx="88" cy="108" r="4.4" class="pt"/>
+      <circle cx="100" cy="108" r="4.4" class="pt"/>
+      <circle cx="112" cy="108" r="4.4" class="pt"/>
+      <circle cx="124" cy="108" r="4.4" class="pt"/>
+      <circle cx="136" cy="108" r="4.4" class="pt"/>
+      <circle cx="148" cy="108" r="4.4" class="pt"/>
+      <circle cx="160" cy="108" r="4.4" class="pt"/>
+      <circle cx="172" cy="108" r="4.4" class="pt"/>
+      <circle cx="184" cy="108" r="4.4" class="pt"/>
+      <circle cx="76" cy="120" r="4.4" class="pt"/>
+      <circle cx="88" cy="120" r="4.4" class="pt"/>
+      <circle cx="100" cy="120" r="4.4" class="pt"/>
+      <circle cx="112" cy="120" r="4.4" class="pt"/>
+      <circle cx="124" cy="120" r="4.4" class="pt"/>
+      <circle cx="136" cy="120" r="4.4" class="pt"/>
+      <circle cx="148" cy="120" r="4.4" class="pt"/>
+      <circle cx="160" cy="120" r="4.4" class="pt"/>
+      <circle cx="172" cy="120" r="4.4" class="pt"/>
+      <circle cx="184" cy="120" r="4.4" class="pt"/>
+      <circle cx="76" cy="132" r="4.4" class="pt"/>
+      <circle cx="88" cy="132" r="4.4" class="pt"/>
+      <circle cx="100" cy="132" r="4.4" class="pt"/>
+      <circle cx="112" cy="132" r="4.4" class="pt"/>
+      <circle cx="124" cy="132" r="4.4" class="pt"/>
+      <circle cx="136" cy="132" r="4.4" class="pt"/>
+      <circle cx="148" cy="132" r="4.4" class="pt"/>
+      <circle cx="160" cy="132" r="4.4" class="pt"/>
+      <circle cx="172" cy="132" r="4.4" class="pt"/>
+      <circle cx="184" cy="132" r="4.4" class="pt"/>
+      <circle cx="76" cy="144" r="4.4" class="pt"/>
+      <circle cx="88" cy="144" r="4.4" class="pt"/>
+      <circle cx="100" cy="144" r="4.4" class="pt"/>
+      <circle cx="112" cy="144" r="4.4" class="pt"/>
+      <circle cx="124" cy="144" r="4.4" class="pt"/>
+      <circle cx="136" cy="144" r="4.4" class="pt"/>
+      <circle cx="148" cy="144" r="4.4" class="pt"/>
+      <circle cx="160" cy="144" r="4.4" class="pt"/>
+      <circle cx="172" cy="144" r="4.4" class="pt"/>
+      <circle cx="184" cy="144" r="4.4" class="pt"/>
+      <circle cx="76" cy="156" r="4.4" class="pt"/>
+      <circle cx="88" cy="156" r="4.4" class="pt"/>
+      <circle cx="100" cy="156" r="4.4" class="pt"/>
+      <circle cx="112" cy="156" r="4.4" class="pt"/>
+      <circle cx="124" cy="156" r="4.4" class="pt"/>
+      <circle cx="136" cy="156" r="4.4" class="pt"/>
+      <circle cx="148" cy="156" r="4.4" class="pt"/>
+      <circle cx="160" cy="156" r="4.4" class="pt"/>
+      <circle cx="172" cy="156" r="4.4" class="pt"/>
+      <circle cx="184" cy="156" r="4.4" class="pt"/>
+      <circle cx="76" cy="168" r="4.4" class="pt"/>
+      <circle cx="88" cy="168" r="4.4" class="pt"/>
+      <circle cx="100" cy="168" r="4.4" class="pt"/>
+      <circle cx="112" cy="168" r="4.4" class="pt"/>
+      <circle cx="124" cy="168" r="4.4" class="pt"/>
+      <circle cx="136" cy="168" r="4.4" class="pt"/>
+      <circle cx="148" cy="168" r="4.4" class="pt"/>
+      <circle cx="160" cy="168" r="4.4" class="pt"/>
+      <circle cx="172" cy="168" r="4.4" class="pt"/>
+      <circle cx="184" cy="168" r="4.4" class="pt"/>
+      <circle cx="76" cy="180" r="4.4" class="pt"/>
+      <circle cx="88" cy="180" r="4.4" class="pt"/>
+      <circle cx="100" cy="180" r="4.4" class="pt"/>
+      <circle cx="112" cy="180" r="4.4" class="pt"/>
+      <circle cx="124" cy="180" r="4.4" class="pt"/>
+      <circle cx="136" cy="180" r="4.4" class="pt"/>
+      <circle cx="148" cy="180" r="4.4" class="pt"/>
+      <circle cx="160" cy="180" r="4.4" class="pt"/>
+      <circle cx="172" cy="180" r="4.4" class="pt"/>
+      <circle cx="184" cy="180" r="4.4" class="pt"/>
+      <circle cx="76" cy="192" r="4.4" class="pt"/>
+      <circle cx="88" cy="192" r="4.4" class="pt"/>
+      <circle cx="100" cy="192" r="4.4" class="pt"/>
+      <circle cx="112" cy="192" r="4.4" class="pt"/>
+      <circle cx="124" cy="192" r="4.4" class="pt"/>
+      <circle cx="136" cy="192" r="4.4" class="pt"/>
+      <circle cx="148" cy="192" r="4.4" class="pt"/>
+      <circle cx="160" cy="192" r="4.4" class="pt"/>
+      <circle cx="172" cy="192" r="4.4" class="pt"/>
+      <circle cx="184" cy="192" r="4.4" class="pt"/>
+      <circle cx="76" cy="204" r="4.4" class="pt"/>
+      <circle cx="88" cy="204" r="4.4" class="pt"/>
+      <circle cx="100" cy="204" r="4.4" class="pt"/>
+      <circle cx="112" cy="204" r="4.4" class="pt"/>
+      <circle cx="124" cy="204" r="4.4" class="pt"/>
+      <circle cx="136" cy="204" r="4.4" class="pt"/>
+      <circle cx="148" cy="204" r="4.4" class="pt"/>
+      <circle cx="160" cy="204" r="4.4" class="pt"/>
+      <circle cx="172" cy="204" r="4.4" class="pt"/>
+      <circle cx="184" cy="204" r="4.4" class="pt"/></g>
+    <g class="grelha"><circle cx="346" cy="96" r="4.4" class="pt on"/>
+      <circle cx="358" cy="96" r="4.4" class="pt on"/>
+      <circle cx="370" cy="96" r="4.4" class="pt on"/>
+      <circle cx="382" cy="96" r="4.4" class="pt on"/>
+      <circle cx="394" cy="96" r="4.4" class="pt on"/>
+      <circle cx="406" cy="96" r="4.4" class="pt"/>
+      <circle cx="418" cy="96" r="4.4" class="pt"/>
+      <circle cx="430" cy="96" r="4.4" class="pt"/>
+      <circle cx="442" cy="96" r="4.4" class="pt"/>
+      <circle cx="454" cy="96" r="4.4" class="pt"/>
+      <circle cx="346" cy="108" r="4.4" class="pt"/>
+      <circle cx="358" cy="108" r="4.4" class="pt"/>
+      <circle cx="370" cy="108" r="4.4" class="pt"/>
+      <circle cx="382" cy="108" r="4.4" class="pt"/>
+      <circle cx="394" cy="108" r="4.4" class="pt"/>
+      <circle cx="406" cy="108" r="4.4" class="pt"/>
+      <circle cx="418" cy="108" r="4.4" class="pt"/>
+      <circle cx="430" cy="108" r="4.4" class="pt"/>
+      <circle cx="442" cy="108" r="4.4" class="pt"/>
+      <circle cx="454" cy="108" r="4.4" class="pt"/>
+      <circle cx="346" cy="120" r="4.4" class="pt"/>
+      <circle cx="358" cy="120" r="4.4" class="pt"/>
+      <circle cx="370" cy="120" r="4.4" class="pt"/>
+      <circle cx="382" cy="120" r="4.4" class="pt"/>
+      <circle cx="394" cy="120" r="4.4" class="pt"/>
+      <circle cx="406" cy="120" r="4.4" class="pt"/>
+      <circle cx="418" cy="120" r="4.4" class="pt"/>
+      <circle cx="430" cy="120" r="4.4" class="pt"/>
+      <circle cx="442" cy="120" r="4.4" class="pt"/>
+      <circle cx="454" cy="120" r="4.4" class="pt"/>
+      <circle cx="346" cy="132" r="4.4" class="pt"/>
+      <circle cx="358" cy="132" r="4.4" class="pt"/>
+      <circle cx="370" cy="132" r="4.4" class="pt"/>
+      <circle cx="382" cy="132" r="4.4" class="pt"/>
+      <circle cx="394" cy="132" r="4.4" class="pt"/>
+      <circle cx="406" cy="132" r="4.4" class="pt"/>
+      <circle cx="418" cy="132" r="4.4" class="pt"/>
+      <circle cx="430" cy="132" r="4.4" class="pt"/>
+      <circle cx="442" cy="132" r="4.4" class="pt"/>
+      <circle cx="454" cy="132" r="4.4" class="pt"/>
+      <circle cx="346" cy="144" r="4.4" class="pt"/>
+      <circle cx="358" cy="144" r="4.4" class="pt"/>
+      <circle cx="370" cy="144" r="4.4" class="pt"/>
+      <circle cx="382" cy="144" r="4.4" class="pt"/>
+      <circle cx="394" cy="144" r="4.4" class="pt"/>
+      <circle cx="406" cy="144" r="4.4" class="pt"/>
+      <circle cx="418" cy="144" r="4.4" class="pt"/>
+      <circle cx="430" cy="144" r="4.4" class="pt"/>
+      <circle cx="442" cy="144" r="4.4" class="pt"/>
+      <circle cx="454" cy="144" r="4.4" class="pt"/>
+      <circle cx="346" cy="156" r="4.4" class="pt"/>
+      <circle cx="358" cy="156" r="4.4" class="pt"/>
+      <circle cx="370" cy="156" r="4.4" class="pt"/>
+      <circle cx="382" cy="156" r="4.4" class="pt"/>
+      <circle cx="394" cy="156" r="4.4" class="pt"/>
+      <circle cx="406" cy="156" r="4.4" class="pt"/>
+      <circle cx="418" cy="156" r="4.4" class="pt"/>
+      <circle cx="430" cy="156" r="4.4" class="pt"/>
+      <circle cx="442" cy="156" r="4.4" class="pt"/>
+      <circle cx="454" cy="156" r="4.4" class="pt"/>
+      <circle cx="346" cy="168" r="4.4" class="pt"/>
+      <circle cx="358" cy="168" r="4.4" class="pt"/>
+      <circle cx="370" cy="168" r="4.4" class="pt"/>
+      <circle cx="382" cy="168" r="4.4" class="pt"/>
+      <circle cx="394" cy="168" r="4.4" class="pt"/>
+      <circle cx="406" cy="168" r="4.4" class="pt"/>
+      <circle cx="418" cy="168" r="4.4" class="pt"/>
+      <circle cx="430" cy="168" r="4.4" class="pt"/>
+      <circle cx="442" cy="168" r="4.4" class="pt"/>
+      <circle cx="454" cy="168" r="4.4" class="pt"/>
+      <circle cx="346" cy="180" r="4.4" class="pt"/>
+      <circle cx="358" cy="180" r="4.4" class="pt"/>
+      <circle cx="370" cy="180" r="4.4" class="pt"/>
+      <circle cx="382" cy="180" r="4.4" class="pt"/>
+      <circle cx="394" cy="180" r="4.4" class="pt"/>
+      <circle cx="406" cy="180" r="4.4" class="pt"/>
+      <circle cx="418" cy="180" r="4.4" class="pt"/>
+      <circle cx="430" cy="180" r="4.4" class="pt"/>
+      <circle cx="442" cy="180" r="4.4" class="pt"/>
+      <circle cx="454" cy="180" r="4.4" class="pt"/>
+      <circle cx="346" cy="192" r="4.4" class="pt"/>
+      <circle cx="358" cy="192" r="4.4" class="pt"/>
+      <circle cx="370" cy="192" r="4.4" class="pt"/>
+      <circle cx="382" cy="192" r="4.4" class="pt"/>
+      <circle cx="394" cy="192" r="4.4" class="pt"/>
+      <circle cx="406" cy="192" r="4.4" class="pt"/>
+      <circle cx="418" cy="192" r="4.4" class="pt"/>
+      <circle cx="430" cy="192" r="4.4" class="pt"/>
+      <circle cx="442" cy="192" r="4.4" class="pt"/>
+      <circle cx="454" cy="192" r="4.4" class="pt"/>
+      <circle cx="346" cy="204" r="4.4" class="pt"/>
+      <circle cx="358" cy="204" r="4.4" class="pt"/>
+      <circle cx="370" cy="204" r="4.4" class="pt"/>
+      <circle cx="382" cy="204" r="4.4" class="pt"/>
+      <circle cx="394" cy="204" r="4.4" class="pt"/>
+      <circle cx="406" cy="204" r="4.4" class="pt"/>
+      <circle cx="418" cy="204" r="4.4" class="pt"/>
+      <circle cx="430" cy="204" r="4.4" class="pt"/>
+      <circle cx="442" cy="204" r="4.4" class="pt"/>
+      <circle cx="454" cy="204" r="4.4" class="pt"/></g>
+    <g class="grelha"><circle cx="616" cy="96" r="4.4" class="pt on"/>
+      <circle cx="628" cy="96" r="4.4" class="pt on"/>
+      <circle cx="640" cy="96" r="4.4" class="pt on"/>
+      <circle cx="652" cy="96" r="4.4" class="pt mau"/>
+      <circle cx="664" cy="96" r="4.4" class="pt on"/>
+      <circle cx="676" cy="96" r="4.4" class="pt on"/>
+      <circle cx="688" cy="96" r="4.4" class="pt on"/>
+      <circle cx="700" cy="96" r="4.4" class="pt on"/>
+      <circle cx="712" cy="96" r="4.4" class="pt on"/>
+      <circle cx="724" cy="96" r="4.4" class="pt on"/>
+      <circle cx="616" cy="108" r="4.4" class="pt on"/>
+      <circle cx="628" cy="108" r="4.4" class="pt mau"/>
+      <circle cx="640" cy="108" r="4.4" class="pt on"/>
+      <circle cx="652" cy="108" r="4.4" class="pt on"/>
+      <circle cx="664" cy="108" r="4.4" class="pt on"/>
+      <circle cx="676" cy="108" r="4.4" class="pt on"/>
+      <circle cx="688" cy="108" r="4.4" class="pt on"/>
+      <circle cx="700" cy="108" r="4.4" class="pt mau"/>
+      <circle cx="712" cy="108" r="4.4" class="pt on"/>
+      <circle cx="724" cy="108" r="4.4" class="pt on"/>
+      <circle cx="616" cy="120" r="4.4" class="pt"/>
+      <circle cx="628" cy="120" r="4.4" class="pt"/>
+      <circle cx="640" cy="120" r="4.4" class="pt"/>
+      <circle cx="652" cy="120" r="4.4" class="pt"/>
+      <circle cx="664" cy="120" r="4.4" class="pt"/>
+      <circle cx="676" cy="120" r="4.4" class="pt"/>
+      <circle cx="688" cy="120" r="4.4" class="pt"/>
+      <circle cx="700" cy="120" r="4.4" class="pt"/>
+      <circle cx="712" cy="120" r="4.4" class="pt"/>
+      <circle cx="724" cy="120" r="4.4" class="pt"/>
+      <circle cx="616" cy="132" r="4.4" class="pt"/>
+      <circle cx="628" cy="132" r="4.4" class="pt"/>
+      <circle cx="640" cy="132" r="4.4" class="pt"/>
+      <circle cx="652" cy="132" r="4.4" class="pt"/>
+      <circle cx="664" cy="132" r="4.4" class="pt"/>
+      <circle cx="676" cy="132" r="4.4" class="pt"/>
+      <circle cx="688" cy="132" r="4.4" class="pt"/>
+      <circle cx="700" cy="132" r="4.4" class="pt"/>
+      <circle cx="712" cy="132" r="4.4" class="pt"/>
+      <circle cx="724" cy="132" r="4.4" class="pt"/>
+      <circle cx="616" cy="144" r="4.4" class="pt"/>
+      <circle cx="628" cy="144" r="4.4" class="pt"/>
+      <circle cx="640" cy="144" r="4.4" class="pt"/>
+      <circle cx="652" cy="144" r="4.4" class="pt"/>
+      <circle cx="664" cy="144" r="4.4" class="pt"/>
+      <circle cx="676" cy="144" r="4.4" class="pt"/>
+      <circle cx="688" cy="144" r="4.4" class="pt"/>
+      <circle cx="700" cy="144" r="4.4" class="pt"/>
+      <circle cx="712" cy="144" r="4.4" class="pt"/>
+      <circle cx="724" cy="144" r="4.4" class="pt"/>
+      <circle cx="616" cy="156" r="4.4" class="pt"/>
+      <circle cx="628" cy="156" r="4.4" class="pt"/>
+      <circle cx="640" cy="156" r="4.4" class="pt"/>
+      <circle cx="652" cy="156" r="4.4" class="pt"/>
+      <circle cx="664" cy="156" r="4.4" class="pt"/>
+      <circle cx="676" cy="156" r="4.4" class="pt"/>
+      <circle cx="688" cy="156" r="4.4" class="pt"/>
+      <circle cx="700" cy="156" r="4.4" class="pt"/>
+      <circle cx="712" cy="156" r="4.4" class="pt"/>
+      <circle cx="724" cy="156" r="4.4" class="pt"/>
+      <circle cx="616" cy="168" r="4.4" class="pt"/>
+      <circle cx="628" cy="168" r="4.4" class="pt"/>
+      <circle cx="640" cy="168" r="4.4" class="pt"/>
+      <circle cx="652" cy="168" r="4.4" class="pt"/>
+      <circle cx="664" cy="168" r="4.4" class="pt"/>
+      <circle cx="676" cy="168" r="4.4" class="pt"/>
+      <circle cx="688" cy="168" r="4.4" class="pt"/>
+      <circle cx="700" cy="168" r="4.4" class="pt"/>
+      <circle cx="712" cy="168" r="4.4" class="pt"/>
+      <circle cx="724" cy="168" r="4.4" class="pt"/>
+      <circle cx="616" cy="180" r="4.4" class="pt"/>
+      <circle cx="628" cy="180" r="4.4" class="pt"/>
+      <circle cx="640" cy="180" r="4.4" class="pt"/>
+      <circle cx="652" cy="180" r="4.4" class="pt"/>
+      <circle cx="664" cy="180" r="4.4" class="pt"/>
+      <circle cx="676" cy="180" r="4.4" class="pt"/>
+      <circle cx="688" cy="180" r="4.4" class="pt"/>
+      <circle cx="700" cy="180" r="4.4" class="pt"/>
+      <circle cx="712" cy="180" r="4.4" class="pt"/>
+      <circle cx="724" cy="180" r="4.4" class="pt"/>
+      <circle cx="616" cy="192" r="4.4" class="pt"/>
+      <circle cx="628" cy="192" r="4.4" class="pt"/>
+      <circle cx="640" cy="192" r="4.4" class="pt"/>
+      <circle cx="652" cy="192" r="4.4" class="pt"/>
+      <circle cx="664" cy="192" r="4.4" class="pt"/>
+      <circle cx="676" cy="192" r="4.4" class="pt"/>
+      <circle cx="688" cy="192" r="4.4" class="pt"/>
+      <circle cx="700" cy="192" r="4.4" class="pt"/>
+      <circle cx="712" cy="192" r="4.4" class="pt"/>
+      <circle cx="724" cy="192" r="4.4" class="pt"/>
+      <circle cx="616" cy="204" r="4.4" class="pt"/>
+      <circle cx="628" cy="204" r="4.4" class="pt"/>
+      <circle cx="640" cy="204" r="4.4" class="pt"/>
+      <circle cx="652" cy="204" r="4.4" class="pt"/>
+      <circle cx="664" cy="204" r="4.4" class="pt"/>
+      <circle cx="676" cy="204" r="4.4" class="pt"/>
+      <circle cx="688" cy="204" r="4.4" class="pt"/>
+      <circle cx="700" cy="204" r="4.4" class="pt"/>
+      <circle cx="712" cy="204" r="4.4" class="pt"/>
+      <circle cx="724" cy="204" r="4.4" class="pt"/></g>
+    <text x="735" y="85" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:34px">💥</text>
+    <text x="130" y="238" text-anchor="middle" class="t h">1 em cada 100</text>
+    <text x="130" y="260" text-anchor="middle" class="t s2">tudo bem</text>
+    <text x="400" y="238" text-anchor="middle" class="t h">5 em cada 100</text>
+    <text x="400" y="260" text-anchor="middle" class="t s2">tudo bem</text>
+    <text x="670" y="238" text-anchor="middle" class="t h">20 em cada 100</text>
+    <text x="670" y="260" text-anchor="middle" class="t s2">os crashes sobem</text>
+    <circle cx="670" cy="400" r="46" class="porta mau"/><text x="670" y="400" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:48px">✋</text>
+    <text x="670" y="474" text-anchor="middle" class="t h">Travar</text>
+    <text x="670" y="496" text-anchor="middle" class="t s2">mais ninguém a recebe</text>
+    <circle cx="400" cy="400" r="46" class="porta"/><text x="400" y="400" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:48px">🩹</text>
+    <text x="400" y="474" text-anchor="middle" class="t h">Corrigir</text>
+    <text x="400" y="496" text-anchor="middle" class="t s2">build novo: 1.0.1+6</text>
+    <g class="grelha"><circle cx="76" cy="346" r="4.4" class="pt on"/>
+      <circle cx="88" cy="346" r="4.4" class="pt on"/>
+      <circle cx="100" cy="346" r="4.4" class="pt on"/>
+      <circle cx="112" cy="346" r="4.4" class="pt on"/>
+      <circle cx="124" cy="346" r="4.4" class="pt on"/>
+      <circle cx="136" cy="346" r="4.4" class="pt on"/>
+      <circle cx="148" cy="346" r="4.4" class="pt on"/>
+      <circle cx="160" cy="346" r="4.4" class="pt on"/>
+      <circle cx="172" cy="346" r="4.4" class="pt on"/>
+      <circle cx="184" cy="346" r="4.4" class="pt on"/>
+      <circle cx="76" cy="358" r="4.4" class="pt on"/>
+      <circle cx="88" cy="358" r="4.4" class="pt on"/>
+      <circle cx="100" cy="358" r="4.4" class="pt on"/>
+      <circle cx="112" cy="358" r="4.4" class="pt on"/>
+      <circle cx="124" cy="358" r="4.4" class="pt on"/>
+      <circle cx="136" cy="358" r="4.4" class="pt on"/>
+      <circle cx="148" cy="358" r="4.4" class="pt on"/>
+      <circle cx="160" cy="358" r="4.4" class="pt on"/>
+      <circle cx="172" cy="358" r="4.4" class="pt on"/>
+      <circle cx="184" cy="358" r="4.4" class="pt on"/>
+      <circle cx="76" cy="370" r="4.4" class="pt on"/>
+      <circle cx="88" cy="370" r="4.4" class="pt on"/>
+      <circle cx="100" cy="370" r="4.4" class="pt on"/>
+      <circle cx="112" cy="370" r="4.4" class="pt on"/>
+      <circle cx="124" cy="370" r="4.4" class="pt on"/>
+      <circle cx="136" cy="370" r="4.4" class="pt on"/>
+      <circle cx="148" cy="370" r="4.4" class="pt on"/>
+      <circle cx="160" cy="370" r="4.4" class="pt on"/>
+      <circle cx="172" cy="370" r="4.4" class="pt on"/>
+      <circle cx="184" cy="370" r="4.4" class="pt on"/>
+      <circle cx="76" cy="382" r="4.4" class="pt on"/>
+      <circle cx="88" cy="382" r="4.4" class="pt on"/>
+      <circle cx="100" cy="382" r="4.4" class="pt on"/>
+      <circle cx="112" cy="382" r="4.4" class="pt on"/>
+      <circle cx="124" cy="382" r="4.4" class="pt on"/>
+      <circle cx="136" cy="382" r="4.4" class="pt on"/>
+      <circle cx="148" cy="382" r="4.4" class="pt on"/>
+      <circle cx="160" cy="382" r="4.4" class="pt on"/>
+      <circle cx="172" cy="382" r="4.4" class="pt on"/>
+      <circle cx="184" cy="382" r="4.4" class="pt on"/>
+      <circle cx="76" cy="394" r="4.4" class="pt on"/>
+      <circle cx="88" cy="394" r="4.4" class="pt on"/>
+      <circle cx="100" cy="394" r="4.4" class="pt on"/>
+      <circle cx="112" cy="394" r="4.4" class="pt on"/>
+      <circle cx="124" cy="394" r="4.4" class="pt on"/>
+      <circle cx="136" cy="394" r="4.4" class="pt on"/>
+      <circle cx="148" cy="394" r="4.4" class="pt on"/>
+      <circle cx="160" cy="394" r="4.4" class="pt on"/>
+      <circle cx="172" cy="394" r="4.4" class="pt on"/>
+      <circle cx="184" cy="394" r="4.4" class="pt on"/>
+      <circle cx="76" cy="406" r="4.4" class="pt on"/>
+      <circle cx="88" cy="406" r="4.4" class="pt on"/>
+      <circle cx="100" cy="406" r="4.4" class="pt on"/>
+      <circle cx="112" cy="406" r="4.4" class="pt on"/>
+      <circle cx="124" cy="406" r="4.4" class="pt on"/>
+      <circle cx="136" cy="406" r="4.4" class="pt on"/>
+      <circle cx="148" cy="406" r="4.4" class="pt on"/>
+      <circle cx="160" cy="406" r="4.4" class="pt on"/>
+      <circle cx="172" cy="406" r="4.4" class="pt on"/>
+      <circle cx="184" cy="406" r="4.4" class="pt on"/>
+      <circle cx="76" cy="418" r="4.4" class="pt on"/>
+      <circle cx="88" cy="418" r="4.4" class="pt on"/>
+      <circle cx="100" cy="418" r="4.4" class="pt on"/>
+      <circle cx="112" cy="418" r="4.4" class="pt on"/>
+      <circle cx="124" cy="418" r="4.4" class="pt on"/>
+      <circle cx="136" cy="418" r="4.4" class="pt on"/>
+      <circle cx="148" cy="418" r="4.4" class="pt on"/>
+      <circle cx="160" cy="418" r="4.4" class="pt on"/>
+      <circle cx="172" cy="418" r="4.4" class="pt on"/>
+      <circle cx="184" cy="418" r="4.4" class="pt on"/>
+      <circle cx="76" cy="430" r="4.4" class="pt on"/>
+      <circle cx="88" cy="430" r="4.4" class="pt on"/>
+      <circle cx="100" cy="430" r="4.4" class="pt on"/>
+      <circle cx="112" cy="430" r="4.4" class="pt on"/>
+      <circle cx="124" cy="430" r="4.4" class="pt on"/>
+      <circle cx="136" cy="430" r="4.4" class="pt on"/>
+      <circle cx="148" cy="430" r="4.4" class="pt on"/>
+      <circle cx="160" cy="430" r="4.4" class="pt on"/>
+      <circle cx="172" cy="430" r="4.4" class="pt on"/>
+      <circle cx="184" cy="430" r="4.4" class="pt on"/>
+      <circle cx="76" cy="442" r="4.4" class="pt on"/>
+      <circle cx="88" cy="442" r="4.4" class="pt on"/>
+      <circle cx="100" cy="442" r="4.4" class="pt on"/>
+      <circle cx="112" cy="442" r="4.4" class="pt on"/>
+      <circle cx="124" cy="442" r="4.4" class="pt on"/>
+      <circle cx="136" cy="442" r="4.4" class="pt on"/>
+      <circle cx="148" cy="442" r="4.4" class="pt on"/>
+      <circle cx="160" cy="442" r="4.4" class="pt on"/>
+      <circle cx="172" cy="442" r="4.4" class="pt on"/>
+      <circle cx="184" cy="442" r="4.4" class="pt on"/>
+      <circle cx="76" cy="454" r="4.4" class="pt on"/>
+      <circle cx="88" cy="454" r="4.4" class="pt on"/>
+      <circle cx="100" cy="454" r="4.4" class="pt on"/>
+      <circle cx="112" cy="454" r="4.4" class="pt on"/>
+      <circle cx="124" cy="454" r="4.4" class="pt on"/>
+      <circle cx="136" cy="454" r="4.4" class="pt on"/>
+      <circle cx="148" cy="454" r="4.4" class="pt on"/>
+      <circle cx="160" cy="454" r="4.4" class="pt on"/>
+      <circle cx="172" cy="454" r="4.4" class="pt on"/>
+      <circle cx="184" cy="454" r="4.4" class="pt on"/></g>
+    <text x="130" y="488" text-anchor="middle" class="t h">Toda a gente</text>
+    <text x="130" y="510" text-anchor="middle" class="t s2">quando os números aguentam</text>
+  </svg>
+  </figure>
+  <div class="loja-txt"><ul class="fig-texto">
+    <li>A versão nova chega primeiro a 1 em cada 100 pessoas. Se os números aguentam, sobe.</li>
+    <li>Se os crashes sobem, carrega-se em travar: os outros nunca a chegam a ver.</li>
+    <li>Não há desfazer: quem já a tem fica com ela até sair a correção, com número maior.</li>
+    <li>No iPhone chama-se <em>phased release</em>: 7 dias, de 1 % a 100 %.</li>
+  </ul>
+  <p class="testes"><strong>Para os testes:</strong> o rollout gradual limita quantas pessoas apanham um erro; trava-se, não se desfaz.</p></div>
+  </div>
+  <aside class="notes">O que dizer: é provar a sopa antes de servir a sala toda. Se está salgada, só um cliente se queixou e a panela ainda não saiu da cozinha. Na Play Console escolhe-se a percentagem à mão (1, 5, 20, 50, 100) e olha-se para os crashes entre cada subida, de preferência um ou dois dias. Lembram-se da CrowdStrike? Foi tudo para toda a gente de uma vez. Com 1 % teria sido um problema pequeno. Pergunta à turma: "a versão 1.0.1 rebenta a 20 %, o que fazem?" Resposta: travar, corrigir, subir o número do build e recomeçar o rollout com a 1.0.2. Na Apple o phased release faz-se sozinho em 7 dias (1, 2, 5, 10, 20, 50, 100 %) e pode ser pausado até 30 dias; quem procura a app na loja recebe-a logo.</aside>
+</section>
+
+<section class="slide loja">
+  <h2>Depois de publicar: a loja dá nota à tua app</h2>
+  <div class="loja-g">
+  <figure class="diagram loja-fig">
+  <svg viewBox="0 0 800 560" role="img" aria-label="Dois medidores: crashes, com o limite em 1,09 por cento, e ANR, a app congelada, com o limite em 0,47 por cento; a tua app fica antes do limite. Passar o limite deixa a app menos visível nas pesquisas e põe um aviso na ficha; as estrelas recentes pesam mais e convém responder às reviews.">
+    <text x="24" y="40" class="t big">Em cada 100 pessoas que usam a app num dia</text>
+    <text x="74" y="84" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:34px">💥</text>
+    <text x="104" y="86" class="t h">Crashes</text>
+    <text x="104" y="110" class="t s2">a app fecha sozinha</text>
+    <line x1="60" y1="144" x2="431" y2="144" class="zona ok"/>
+    <line x1="431" y1="144" x2="740" y2="144" class="zona mau"/>
+    <line x1="431" y1="126" x2="431" y2="164" class="limite"/>
+    <text x="431" y="188" text-anchor="middle" class="t h">limite 1,09 %</text>
+    <circle cx="196" cy="144" r="11" class="nosso"/>
+    <text x="196" y="188" text-anchor="middle" class="t s2">a tua app</text>
+    <text x="740" y="188" text-anchor="end" class="t s2">2 %</text>
+    <text x="74" y="244" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:34px">🧊</text>
+    <text x="104" y="246" class="t h">ANR</text>
+    <text x="104" y="270" class="t s2">a app congela e não responde</text>
+    <line x1="60" y1="304" x2="380" y2="304" class="zona ok"/>
+    <line x1="380" y1="304" x2="740" y2="304" class="zona mau"/>
+    <line x1="380" y1="286" x2="380" y2="324" class="limite"/>
+    <text x="380" y="348" text-anchor="middle" class="t h">limite 0,47 %</text>
+    <circle cx="196" cy="304" r="11" class="nosso"/>
+    <text x="196" y="348" text-anchor="middle" class="t s2">a tua app</text>
+    <text x="740" y="348" text-anchor="end" class="t s2">1 %</text>
+    <text x="24" y="430" class="t s2">Passar o limite tem castigo, e as estrelas também contam:</text>
+    <text x="110" y="476" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:40px">🙈</text>
+    <text x="110" y="526" text-anchor="middle" class="t h">Menos visível</text>
+    <text x="110" y="548" text-anchor="middle" class="t s2">nas pesquisas</text>
+    <text x="300" y="476" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:40px">⚠️</text>
+    <text x="300" y="526" text-anchor="middle" class="t h">Aviso na ficha</text>
+    <text x="300" y="548" text-anchor="middle" class="t s2">antes de instalar</text>
+    <text x="490" y="476" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:40px">⭐</text>
+    <text x="490" y="526" text-anchor="middle" class="t h">Estrelas recentes</text>
+    <text x="490" y="548" text-anchor="middle" class="t s2">pesam mais</text>
+    <text x="680" y="476" text-anchor="middle" dominant-baseline="central" class="emo" style="font-size:40px">💬</text>
+    <text x="680" y="526" text-anchor="middle" class="t h">Responder</text>
+    <text x="680" y="548" text-anchor="middle" class="t s2">às reviews</text>
+  </svg>
+  </figure>
+  <div class="loja-txt"><ul class="fig-texto">
+    <li>A Play mede, no telemóvel de cada pessoa, quantas vezes a app rebenta ou congela.</li>
+    <li>Passar o limite tem castigo: a app aparece menos nas pesquisas e ganha um aviso na ficha.</li>
+    <li>Pede a avaliação dentro da app (<code>in_app_review</code>) depois de algo correr bem, nunca ao abrir.</li>
+    <li>É para isto que já têm logs e erros no OpenObserve: vês o problema antes da loja.</li>
+  </ul>
+  <p class="testes"><strong>Para os testes:</strong> crashes e ANR acima do limite tiram visibilidade na loja; publicar é o início da manutenção.</p></div>
+  </div>
+  <aside class="notes">O que dizer: é a inspeção ao restaurante. Se a cozinha está suja, o guia deixa de te recomendar e põe um aviso à porta. A Google chama a isto Android vitals: crash é a app fechar sozinha, ANR (Application Not Responding) é a app ficar congelada uns 5 segundos, normalmente por trabalho pesado na thread principal. Os limites são para o total de utilizadores por dia: 1,09 % de crashes e 0,47 % de ANR percebidos. Há também um limite de 8 % num modelo de telemóvel só, e aí a app fica escondida a quem tem esse modelo. Na Apple não há castigo automático igual, mas as métricas aparecem no Xcode Organizer e no App Analytics. As estrelas: o pedido de avaliação mostra-se poucas vezes (no iPhone, no máximo 3 por ano), por isso escolhe-se o momento, por exemplo depois de publicar um relato. Responder às reviews com educação e com o que mudou faz subir a nota.</aside>
+</section>
+
+<section class="slide" data-part="Freeze">
+  <h2>Da issue da review até ao freeze de 09/12</h2>
+  <p>A review da sprint 3 já chegou: é uma issue no repositório de cada grupo, com os 11 mínimos marcados 🟢 🟡 🔴.</p>
+  <ol>
+    <li>Criar a <em>milestone</em> "Freeze v1.0.0", com data de 09/12.</li>
+    <li>Partir a issue da review: uma issue por cada ponto 🟡 ou 🔴, com critério de aceitação, um dono e a milestone.</li>
+    <li>Cada issue num branch e num PR revisto por um colega, com <code>closes #N</code> na descrição.</li>
+    <li>Quarta 09/12 às 18:30: tag <code>v1.0.0</code>. O que não estiver na tag não conta para a nota.</li>
   </ol>
-  <div class="callout tip"><strong>Exemplo real</strong> "Guideline 2.1: we were unable to log in." A resposta certa não é discutir: é uma conta de demonstração que funciona e um vídeo de 30 segundos. Publicado no dia seguinte.</div>
-  <aside class="notes">Conta uma rejeição tua verdadeira, com a mensagem original e a resposta que deste. A que costuma render mais é uma de metadata (screenshot com um botão que já não existia) ou uma 4.2 de funcionalidade mínima. Sublinha que o revisor é uma pessoa com uma lista, não um inimigo.</aside>
+  <div class="callout task"><strong>Tarefa</strong> Antes de sair hoje: a milestone criada e uma issue com dono por cada ponto 🟡 ou 🔴.</div>
+  <aside class="notes">Passa pelos grupos e vê se cada ponto 🟡 ou 🔴 virou uma issue com dono. A issue da review só fecha quando todas as caixas estiverem marcadas. Os mínimos são todos para fazer: não há corte.</aside>
 </section>
 
-<section class="slide">
-  <h2>Depois de publicar: ratings, reviews e vitals</h2>
-  <ul>
-    <li><strong>Ratings e reviews:</strong> responde em público, com educação, a todas as que dizem algo concreto. Pede avaliação dentro da app no momento certo (<code>in_app_review</code>), nunca ao arrancar. A Play pesa mais as avaliações recentes.</li>
-    <li><strong>Android vitals:</strong> a Play mede a taxa de crashes e de ANR percebidos pelo utilizador. Acima dos limiares (cerca de 1,1 % de crashes e 0,5 % de ANR) a app <em>perde visibilidade</em> na loja e ganha um aviso na ficha. Isto é uma sanção real, não uma sugestão.</li>
-    <li><strong>App Store:</strong> métricas de crashes, retenção e conversão da ficha em App Analytics; os crashes com símbolos aparecem no Xcode Organizer.</li>
-    <li><strong>Adoção por versão:</strong> quantos utilizadores ainda estão na versão anterior. Decide quando podes desligar uma API antiga (aula 28) ou forçar atualização (aula 30).</li>
-    <li>Rollout gradual + vitals é o ciclo: sobe a percentagem quando os números aguentam, pára quando não.</li>
-  </ul>
-  <p><strong>Para os testes:</strong> as lojas penalizam a visibilidade de apps que ultrapassam os limiares de crash e ANR; publicar é o início da manutenção, não o fim.</p>
-</section>
-
-<section class="slide" data-part="Review">
-  <h2>Review da sprint 3: o formato</h2>
-  <div class="table-wrap"><table>
-  <thead><tr><th>Minuto</th><th>O que o grupo faz</th></tr></thead>
-  <tbody>
-  <tr><td>0 a 1</td><td>Objetivo da sprint em duas frases e o que ficou feito vs planeado (a partir do board de issues, não de memória).</td></tr>
-  <tr><td>1 a 4</td><td>Demo no telemóvel projetado, build de <em>release</em>: fluxo completo de utilizador, incluindo modo avião e um estado de erro.</td></tr>
-  <tr><td>4 a 5</td><td>Um problema técnico que resolveram esta sprint e como. Uma pessoa diferente da que fez a demo.</td></tr>
-  <tr><td>+2</td><td>Feedback do docente e dos colegas: uma coisa boa, uma coisa a corrigir antes do freeze.</td></tr>
-  </tbody></table></div>
-  <ul>
-    <li>Ordem: a do sorteio de hoje ao chegar. Quem não está pronto quando é chamado passa para o fim.</li>
-    <li>É a última review antes das defesas. O que ouvires aqui é o que vais ouvir no dia 14 se não corrigires.</li>
-  </ul>
-  <aside class="notes">Cronómetro visível para todos. Corta aos 5 minutos sem exceções, é treino para a defesa. Anota por grupo os dois pontos de feedback numa folha partilhada com a turma; é a base da lista de pendentes do slide seguinte. Verifica que a demo é o build de release: se aparecer o banner de debug, pergunta porquê.</aside>
-</section>
-
-<section class="slide">
-  <h2>Retro final: se começassem de novo</h2>
-  <ol class="steps">
-    <li><strong>Cinco minutos em silêncio.</strong> Cada pessoa escreve num post-it (ou numa issue) uma coisa que faria diferente desde o kickoff e uma coisa que repetiria tal e qual.</li>
-    <li><strong>Cinco minutos no grupo.</strong> Leem-se, agrupam-se, escolhe-se uma de cada.</li>
-    <li><strong>Um minuto por grupo para a turma.</strong> A de "faria diferente" e a de "repetiria".</li>
-  </ol>
-  <ul>
-    <li>As que aparecem sempre: "começar os testes mais cedo", "PRs mais pequenos", "não deixar o offline para o fim", "combinar quem faz o quê antes de abrir o editor".</li>
-    <li>A retro não é para culpar ninguém. É para que a próxima equipa em que estiverem, na empresa, não repita o mesmo.</li>
-  </ul>
-  <div class="callout task"><strong>Tarefa</strong> Cada grupo cola as duas frases escolhidas no README, numa secção "Retrospetiva". Faz parte da entrega e diz muito sobre a equipa a quem ler o repositório.</div>
-</section>
-
-<section class="slide">
-  <h2>Lista de pendentes para o freeze de 09/12</h2>
-  <ul>
-    <li>Cria uma <em>milestone</em> "Freeze v1.0.0" no GitHub e mete lá só as issues que cabem em cinco dias úteis. O resto vai para uma milestone "Depois" e fica escrito no README como trabalho futuro.</li>
-    <li>Prioridade: <strong>requisitos mínimos</strong> a funcionar, depois <strong>estados de erro e offline</strong>, depois <strong>CI verde</strong>, depois <strong>README e distribuição</strong>, só depois extras. Corta funcionalidades, não qualidade.</li>
-    <li>Cada issue com um responsável e um PR associado. Uma issue sem dono na sexta é uma issue que não vai ser feita.</li>
-    <li>Sexta (aula 33) é o workshop de finalização: tragam a lista feita, não é para a fazer lá.</li>
-    <li>Quarta 09/12 às 18:30: tag <code>v1.0.0</code>. A partir daí só o README pode mudar.</li>
-  </ul>
-  <div class="callout task"><strong>Tarefa</strong> Antes de sair da sala, cada grupo mostra ao docente a milestone "Freeze v1.0.0" com as issues, os responsáveis e os dois pontos de feedback da review lá dentro.</div>
-  <aside class="notes">Passa por cada grupo nos últimos 20 minutos e vê a milestone com eles. O erro habitual é uma lista otimista: 15 issues para 5 dias com o teste 2 pelo meio. Ajuda a cortar. Um grupo que chega ao freeze com os mínimos a funcionar e um README honesto tem mais nota do que um com o mapa a meio e favoritos a falhar.</aside>
+<section class="slide" data-part="Simulados">
+  <h2>Simulados Claude: segunda ronda</h2>
+  <div class="lab-qr">
+    <img src="../assets/img/quiz-qr.svg" alt="Código QR para os simulados">
+    <div>
+      <p class="lab-url"><code><span>tiago-rocha.github.io/</span><span>pdm-aulas/claude-quiz</span></code></p>
+      <ul>
+        <li>Um simulado juntos, no ecrã: Associate ou Developer.</li>
+        <li>Cada pergunta: mãos no ar, vai a mais votada.</li>
+        <li>Sem portátil, sem telemóvel, sem IA.</li>
+        <li>No fim, nota de 100 a 1000. Passa com 720.</li>
+        <li>Em casa, o QR leva aos quatro.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">Como correr: a turma escolhe o simulado. Em cada pergunta, lê-a em voz alta, dá meio minuto e pede mãos no ar para A, B, C e D; carrega na mais votada (nas de várias respostas, as que tiverem metade das mãos). Antes de mostrar a certa, pede a quem votou na minoria que defenda a sua. Se o simulado já tiver progresso neste browser, carrega em "Recomeçar". As opções foram reescritas: a certa já não é a mais comprida. No fim, a nota da turma e o domínio com a barra mais curta.</aside>
 </section>
 
 <section class="slide" data-part="Fim">
@@ -216,9 +761,9 @@
     <div>
       <h3>Para fazer</h3>
       <ul class="checklist">
-        <li>Fechar os pendentes da milestone "Freeze v1.0.0" até sexta, com PRs revistos por um colega.</li>
-        <li>Secção "Retrospetiva" no README com as duas frases do grupo.</li>
-        <li>Sexta às 08:30: revisão para o teste 2 e workshop de finalização. Traz o portátil, o telemóvel e o keystore acessível.</li>
+        <li>Fechar os pendentes da milestone "Freeze v1.0.0", com PRs revistos por um colega.</li>
+        <li>Sexta às 08:30: revisão para o teste 2 e trabalho no projeto. Traz o portátil e o telemóvel.</li>
+        <li>Segunda 07/12: teste 2, sobre a matéria desde a localização até hoje.</li>
       </ul>
     </div>
     <div>
