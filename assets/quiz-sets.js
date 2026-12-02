@@ -1,6 +1,6 @@
 /* Practice Sets I a VI do "Claude Certified Developer Foundations Practice", de Anas Riad,
    artefacto público em https://claude.ai/public/artifacts/83eee27a-0509-45c1-be08-cc3e8b4cbfc8
-   Copiado como está, em inglês. Não é material oficial da Anthropic.
+   Em inglês. Opções reescritas para terem tamanhos parecidos (no original a certa era muitas vezes a mais longa). Não é material oficial da Anthropic.
    d: domínio, q: pergunta, o: opções, a: índices das certas (sempre as primeiras), w: porquê. */
 window.PDM_QUIZ_SETS = [
 {
@@ -10,10 +10,10 @@ window.PDM_QUIZ_SETS = [
 "d": "LLM Fundamentals",
 "q": "Two runs of the same prompt at temperature 0 return slightly different wording. Which explanation is correct?",
 "o": [
-"Sampling can still introduce variation; temperature 0 favours the likeliest tokens but does not hard-guarantee identical output",
-"This is impossible at temperature 0, so one of the two calls must have silently used a different model version or returned a cached response from an earlier request",
-"Streaming was left on for one of the calls",
-"The two calls used different context windows"
+"Sampling can still vary output; temperature 0 favours likely tokens but does not ensure identical output",
+"Wording cannot differ at temperature 0, so one call used another model version or a cached reply silently",
+"Streaming was left switched on for one of the two calls and altered the generated wording slightly in places",
+"The two calls were given different context window sizes and that changed the wording slightly"
 ],
 "a": [
 0
@@ -24,10 +24,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Prompt Engineering",
 "q": "Which TWO statements about prompting modes are accurate? (Pick 2)",
 "o": [
-"Single-shot includes exactly one worked example",
+"Single-shot gives the model exactly one worked example to imitate",
 "Multi-shot examples guide the output on that call, at extra token cost",
-"Zero-shot always outperforms few-shot once the task is well-specified",
-"Multi-shot permanently fine-tunes the model on the examples"
+"Zero-shot outperforms few-shot once the task is well-specified",
+"Multi-shot examples fine-tune the model and later calls need none"
 ],
 "a": [
 0,
@@ -40,9 +40,9 @@ window.PDM_QUIZ_SETS = [
 "q": "A multi-turn session grows until a request exceeds the window mid-generation. What happens?",
 "o": [
 "The output is truncated and the response carries a context-window-exceeded stop reason",
-"The request is silently accepted and the model drops whichever earlier turns it judges least relevant to make room for the rest",
-"The window auto-expands for that call",
-"The call returns a 200 with empty content"
+"The request is accepted and the model quietly drops earlier turns it judges least relevant",
+"The window expands automatically for that call and generation completes as normal",
+"The call returns a 200 response with empty content and no stop reason attached to explain it"
 ],
 "a": [
 0
@@ -53,10 +53,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Model Selection",
 "q": "You have many trivial calls and occasional hard ones, and want to pay for deep reasoning only when it helps. Which fits?",
 "o": [
-"Adaptive thinking, with effort scaled to the task",
-"Extended thinking pinned to maximum effort on every call, so quality is never at risk on the genuinely hard ones",
-"Fast mode on every call",
-"A larger model tier for all calls"
+"Adaptive thinking, with effort scaled to the difficulty of each task",
+"Extended thinking pinned to maximum effort on each call, to protect the hard ones",
+"Fast mode switched on for the whole workload to trade depth for speed",
+"A larger model tier for the whole workload to buy more capability"
 ],
 "a": [
 0
@@ -67,10 +67,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Cost & Tokens",
 "q": "A large, stable system prompt is sent on every call in a high-volume app. What does prompt caching do, and what is its limit?",
 "o": [
-"It reuses the stable prefix at reduced cost, but the cache expires and must be refreshed, and only the unchanged prefix benefits",
-"It makes all later calls free regardless of what changes in the prompt",
-"It reduces output-token cost specifically",
-"It only works in batch mode"
+"It reuses the stable prefix at reduced cost but the cache expires and only the unchanged prefix benefits",
+"It makes later calls free once the first call has filled the cache, whatever changes in the prompt at all times",
+"It lowers the cost of output tokens by compressing the replies to repeated prompts in the app",
+"It works with the Message Batches API only, where prompts are grouped and processed offline"
 ],
 "a": [
 0
@@ -82,8 +82,8 @@ window.PDM_QUIZ_SETS = [
 "q": "Match each prompt failure to the missing technique. Which TWO pairings are correct? (Pick 2)",
 "o": [
 "Output in the wrong shape: add an output constraint",
-"Drift across turns: tighten and complete the system prompt",
-"Hallucinated structure: raise the temperature",
+"Drift across turns: tighten the system prompt",
+"Hallucinated structure: raise the sampling temperature",
 "Wrong shape: add more few-shot examples of reasoning"
 ],
 "a": [
@@ -97,9 +97,9 @@ window.PDM_QUIZ_SETS = [
 "q": "Prompt-only formatting keeps failing on untested inputs that break your parser. Best next step?",
 "o": [
 "Constrain output in the API: JSON schema for the response and strict tool use for arguments",
-"Expand the prompt with an exhaustive set of formatting rules and several reminders, then retry any input whose output fails to parse until it eventually conforms to the schema",
-"Lower temperature to 0 and trust the output",
-"Switch to a bigger model"
+"Expand the prompt with a long list of formatting rules and examples, then retry the parse failures until they pass",
+"Lower the temperature to 0 and trust the output to match the expected format from then on in the parser",
+"Switch to a bigger model tier and trust it to follow the formatting rules more closely on new inputs"
 ],
 "a": [
 0
@@ -110,10 +110,10 @@ window.PDM_QUIZ_SETS = [
 "d": "API Mechanics",
 "q": "When should a streamed turn be written into conversation history?",
 "o": [
-"Only after message_stop",
-"Once the first content_block_start event arrives, so the stored history stays current with the model in real time",
-"After the first token",
-"Whenever the socket closes for any reason"
+"Only after message_stop has arrived for that turn",
+"After the first content_block_start event arrives from the API",
+"After the first text delta arrives in the stream",
+"Whenever the socket closes for any reason in the connection"
 ],
 "a": [
 0
@@ -124,10 +124,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Tools & MCPs",
 "q": "Two tools are both described as retrieving information and Claude often calls the wrong one. Best single fix?",
 "o": [
-"Add to each description a clear statement of when NOT to use it",
-"Give each tool a richer, strongly-typed input schema with distinctive parameter names so the model has more signal to tell them apart",
-"Delete one of the tools",
-"Increase the model tier"
+"Add to each description a clear statement of when NOT to use it for the agent",
+"Give each tool a richer, strongly typed schema with distinctive parameter names",
+"Delete one of the two tools and keep the other as the default choice",
+"Move to a higher model tier for the agent and keep the descriptions"
 ],
 "a": [
 0
@@ -138,10 +138,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Agents & Workflows",
 "q": "You're wiring an agent whose tool can irreversibly modify a customer system. Where does the human checkpoint belong?",
 "o": [
-"In the design, gating the irreversible action before the loop is built",
-"After the first production write, added once you have watched the agent behave on real traffic and can place the gate precisely",
-"Only in the retry handler",
-"It can be skipped if tests passed"
+"In the design, gating the irreversible action before the loop exists in code",
+"After the first production write, once real traffic shows where to place it exactly",
+"In the retry handler, around the failed tool calls and the retries in the loop",
+"Nowhere in particular; a passing test suite in the pipeline is enough for sign-off"
 ],
 "a": [
 0
@@ -153,9 +153,9 @@ window.PDM_QUIZ_SETS = [
 "q": "Production sessions turn out short and numerous, unlike the long dev sessions, and in-context memory now fails early. Which model most likely fits?",
 "o": [
 "External storage that persists state across the many short sessions",
-"Keep in-context memory but raise max_tokens each session so history has more room to accumulate before it fails",
-"Stateless for every session",
-"Summarised in-context memory"
+"In-context memory with a higher max_tokens, giving the history more room",
+"A stateless model, with nothing carried over between sessions in production",
+"Summarised in-context memory carried from one session to the next in the prompt"
 ],
 "a": [
 0
@@ -166,10 +166,10 @@ window.PDM_QUIZ_SETS = [
 "d": "API Mechanics",
 "q": "Before writing multimodal ingestion, you estimate image cost. Which statement is accurate?",
 "o": [
-"Visual tokens scale with image dimensions and the per-image ceiling varies by model tier, so a high-resolution original can cost many times a thumbnail",
-"All images cost a flat token amount regardless of size or model",
-"Images are billed only on output tokens",
-"Describing images in text is always cheaper than sending them"
+"Cost scales with image size up to a tier ceiling; originals cost far more than thumbnails",
+"Each image costs a flat token amount set by its file format; downscaling before upload saves very little",
+"Images are billed on output tokens, based on how much text the model writes to describe them in reply",
+"Describing each image in text first is cheaper than sending it; text tokens cost less than visual ones do"
 ],
 "a": [
 0
@@ -181,9 +181,9 @@ window.PDM_QUIZ_SETS = [
 "q": "You connect three MCP servers to reuse maintained tools. What must you manage?",
 "o": [
 "Each server's tool definitions load into context whether or not they are used, adding cost",
-"Once connected, the servers take over tool routing and your hand-written custom tools can no longer be registered in the same application",
-"All three must use stdio",
-"The context window permanently grows"
+"Once connected, the servers take over tool routing and your own custom tools can no longer be added",
+"The three servers must share one transport, and that transport has to be stdio on the machine",
+"The context window grows permanently with each new connection and does not shrink"
 ],
 "a": [
 0
@@ -194,10 +194,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Model Selection",
 "q": "Across a multi-turn exchange using extended thinking, what must happen to thinking blocks?",
 "o": [
-"They must be returned unchanged",
-"They should be summarised and re-sent so history stays compact while preserving the reasoning for later turns",
-"They should be deleted before the next call",
-"They belong in the system prompt"
+"They must be returned unchanged on the next turn of the conversation",
+"They should be summarised before the next turn to keep the history compact",
+"They should be deleted from history before the next call is made to the API",
+"They should be moved into the system prompt for later turns"
 ],
 "a": [
 0
@@ -209,8 +209,8 @@ window.PDM_QUIZ_SETS = [
 "q": "Configuring Claude Code for a trusted refactor that must auto-approve edits, block destructive shell commands, and never read .env.production. Which TWO settings pieces are correct? (Pick 2)",
 "o": [
 "allow [\"Bash(npm run:*)\"], deny [\"Bash(rm:*)\", \"Bash(git push:*)\"]",
-"deny [\"Read(.env.production)\"]",
-"defaultMode \"bypassPermissions\"",
+"deny [\"Read(.env.production)\"] in the project settings file",
+"defaultMode \"bypassPermissions\" so routine edits skip approval prompts",
 "allow [\"Bash(*)\", \"Edit(*)\"] with no destructive-command gate"
 ],
 "a": [
@@ -223,10 +223,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Security & Safety",
 "q": "Your settings auto-approve edits. Mid-refactor the agent proposes editing a deployment-config file that several production services read. Where should a human gate sit for this one action?",
 "o": [
-"A human reviews and approves this specific change before the write executes, because a wrong value is hard to undo and reaches systems beyond the file",
-"Nowhere; the settings already auto-approve edits",
-"Add bypassPermissions so the agent never pauses",
-"Review it after the write, in the next pull request"
+"A human approves this specific change before the write runs, ahead of a hard-to-undo value reaching production",
+"No extra gate for this edit; the settings already auto-approve edits, and a second check adds nothing",
+"Switch to bypassPermissions and let the agent run through the whole refactor without pausing",
+"A teammate reviews it after the write, in the next pull request, where the full diff is easier to judge"
 ],
 "a": [
 0
@@ -237,10 +237,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Security & Safety",
 "q": "A PreToolUse hook must block a disallowed read. Which TWO are true? (Pick 2)",
 "o": [
-"It must use PreToolUse, because that fires before the tool executes",
-"Exiting with code 2 blocks the call, and text written to stderr becomes the message Claude sees",
-"PostToolUse could also block, by inspecting the result and undoing the read",
-"Exiting 0 with the reason on stdout is what signals the block"
+"It must use PreToolUse; that event fires before the tool executes",
+"Exiting with code 2 blocks the call and sends stderr text to Claude",
+"PostToolUse can also block, by inspecting the result and undoing the read",
+"Exiting 0 with the reason printed on stdout signals the block"
 ],
 "a": [
 0,
@@ -252,10 +252,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Tools & MCPs",
 "q": "A developer wants a review-checklist Skill to load when they ask for a review in the Claude Code terminal. What must be configured?",
 "o": [
-"Place SKILL.md in .claude/skills with a description that matches review requests",
-"Define the agent as an API resource that lists the skill and set the managed-agents beta header on the calls, writing the skill so its steps do not depend on any local files",
-"Send the code-execution and skills beta headers on every request",
-"Set settingSources explicitly for the Agent SDK"
+"Place SKILL.md in .claude/skills with a description that matches review requests from the developer",
+"Define the agent as an API resource that lists the skill and sets the managed-agents beta header",
+"Send the code-execution and skills beta headers with each request to the Messages API",
+"Set settingSources explicitly in the Agent SDK options for the project filesystem"
 ],
 "a": [
 0
@@ -266,10 +266,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Tools & MCPs",
 "q": "A scheduled headless job uses the Agent SDK and expects the Skill to load from the repo. What must be configured?",
 "o": [
-"Enable filesystem sources by setting settingSources explicitly so the agent loads skills from the project, rather than relying on a default, and confirm the current default against the Agent SDK reference",
-"Place SKILL.md in .claude/skills and rely on the terminal default",
-"Set the managed-agents beta header",
-"Send the code-execution and skills beta headers"
+"Set settingSources explicitly to load project skills, rather than relying on a default",
+"Place SKILL.md in .claude/skills and rely on the terminal default, as an interactive session does",
+"Set the managed-agents beta header to run against a hosted agent that already lists the skill",
+"Send the code-execution and skills beta headers with each request to use the hosted sandbox"
 ],
 "a": [
 0
@@ -280,10 +280,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Configuration Management",
 "q": "A SKILL.md runs on the author's machine but breaks when a teammate clones the repo, because step 1 calls /Users/alexmorgan/projects/deploy-utils/validate.sh. Correct fix?",
 "o": [
-"Reference the script from the project root via CLAUDE_PROJECT_DIR so it resolves wherever the repo is cloned",
-"Replace it with another absolute path that points to a shared network drive everyone can reach",
-"Use a home-directory shortcut like ~/projects/deploy-utils/validate.sh",
-"Remove the step so the skill no longer calls an external script"
+"Reference the script relative to CLAUDE_PROJECT_DIR to resolve wherever the repo is cloned by teammates",
+"Replace it with another absolute path that points to a shared network drive for the team",
+"Use a home shortcut like ~/projects/deploy-utils/validate.sh that each teammate's shell expands",
+"Remove the step and describe the validation in prose, with no external script called"
 ],
 "a": [
 0
@@ -294,10 +294,10 @@ window.PDM_QUIZ_SETS = [
 "d": "MCP Server Development",
 "q": "A security-scanning MCP server must be deployed to every developer's Claude Code installation across the org. Which transport and scope fit?",
 "o": [
-"HTTP + Enterprise (managed settings)",
-"stdio + Local, installed once on each machine and shared informally so each developer keeps control of their own copy",
-"HTTP + Project (.mcp.json)",
-"stdio or HTTP + Local"
+"HTTP + Enterprise (managed settings) deployed to the org",
+"stdio + Local, installed on each machine and shared informally",
+"HTTP + Project (.mcp.json), committed to one repository",
+"stdio or HTTP + Local, configured by each developer by hand"
 ],
 "a": [
 0
@@ -309,9 +309,9 @@ window.PDM_QUIZ_SETS = [
 "q": "Which TWO success criteria are specific enough to build an eval against? (Pick 2)",
 "o": [
 "A two-sentence summary that lists every action item and its owner",
-"A refund decision of exactly 'approve' or 'deny' with a one-line reason",
-"A helpful, high-quality summary of the thread",
-"A response that satisfies the user"
+"A refund decision that is 'approve' or 'deny' plus a one-line reason",
+"A helpful, high-quality summary of the thread that reads naturally to the team",
+"A response that satisfies the user and leaves them with a positive impression"
 ],
 "a": [
 0,
@@ -323,10 +323,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Eval & Debugging",
 "q": "In the failure-handling section of a design doc, what is the core task?",
 "o": [
-"Enumerate the errors production will throw, mark each retriable or terminal, and define the user-facing outcome when recovery fails",
-"Wrap every external call in an automatic retry loop that keeps trying until it succeeds, since most production failures are transient and clear on their own within a few attempts",
-"Raise the request timeout",
-"Switch to a larger model for resilience"
+"List the errors production will throw, mark each retriable or terminal, and say what users get when recovery fails",
+"Wrap each external call in an automatic retry loop that keeps trying until it succeeds, as most failures clear in a few attempts",
+"Raise the request timeout on each external call, and add a longer wait between retry attempts, mainly for the slower ones in the client",
+"Switch to a larger model tier for extra resilience and retry the call there when it fails in production under load at peak"
 ],
 "a": [
 0
@@ -337,10 +337,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Model Selection",
 "q": "When should hard cost and latency budgets be set?",
 "o": [
-"Before the architecture is decided",
-"After the system is built and profiled under real traffic, when you finally have accurate numbers to base the ceilings on",
-"Only once costs exceed forecast",
-"At the first incident review"
+"Before the architecture is decided, as hard constraints on the design",
+"After the system is built and profiled under real traffic, using accurate numbers",
+"Once the monthly costs exceed the forecast, to control the spend",
+"At the first incident review after launch, using the lessons from it"
 ],
 "a": [
 0
@@ -352,9 +352,9 @@ window.PDM_QUIZ_SETS = [
 "q": "Naming the trust boundary on paper turns least privilege into something you can…?",
 "o": [
 "Enforce with a hook, rather than a setting you remember to add later",
-"Guarantee automatically, because documenting the boundary is itself what applies the restriction at runtime across every tool the agent can reach",
-"Skip, if the model is well-behaved",
-"Defer entirely to the security team"
+"Apply automatically, as the documented boundary restricts each tool at runtime",
+"Skip entirely, if the model behaves well enough in your testing",
+"Defer to the security team, to be decided at a later stage of the project"
 ],
 "a": [
 0
@@ -366,9 +366,9 @@ window.PDM_QUIZ_SETS = [
 "q": "You must grade thousands of open-ended summaries where exact-match won't work. Sound approach?",
 "o": [
 "An LLM-as-judge scoring against explicit criteria, validated against a human-labelled sample",
-"Trust each summary's own stated confidence and grade on that, since the model has the most context on whether it succeeded",
-"Exact-string match to a reference",
-"Eyeball a handful and extrapolate"
+"Trust each summary's own stated confidence and grade on that score from the model itself in the run",
+"Exact-string match against a reference summary written for each item in the set by hand in advance",
+"Eyeball a handful of summaries by hand and extrapolate to the rest afterwards later in the batch"
 ],
 "a": [
 0
@@ -379,10 +379,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Eval & Debugging",
 "q": "An agent returns a wrong answer. What most directly isolates whether the tool, the model, or the orchestration failed?",
 "o": [
-"A trace of the run",
-"Re-reading the final answer closely to infer from its wording where the reasoning must have gone wrong",
-"Rerunning it a few times",
-"Swapping in a bigger model"
+"A trace of the run showing each tool call and model step in order with its inputs",
+"Re-reading the final answer closely to infer where the reasoning went wrong",
+"Rerunning the same request a few times to see what changes between runs",
+"Swapping in a bigger model tier and comparing the answers side by side"
 ],
 "a": [
 0
@@ -393,10 +393,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Security & Safety",
 "q": "An MCP connection trace shows 401 on both the first attempt and the retry, with the credential read as a plaintext value from a file at a known path. Correct fix?",
 "o": [
-"Rotate the rejected key so the connection can authenticate, and move the credential out of the file into a runtime environment variable so it is never stored in plaintext again",
-"Rotate the key and write the new value back into the same credentials file, since a fresh key is what the service will accept",
-"Switch this service from API-key auth to OAuth",
-"Add a retry with backoff so a third attempt can succeed"
+"Rotate the rejected key, and move the credential out of the file into a runtime environment variable",
+"Rotate the key and write the new value back into the same credentials file for the service",
+"Switch this service from API-key auth to OAuth, avoiding a long-lived secret and the 401 error",
+"Add retries with exponential backoff and wait for any transient rate limit to clear on the service"
 ],
 "a": [
 0
@@ -408,9 +408,9 @@ window.PDM_QUIZ_SETS = [
 "q": "A regulated client requires that data never leave their existing cloud. How should this drive platform choice?",
 "o": [
 "Run on the provider (Bedrock or Vertex) that keeps data inside the client's cloud and compliance boundary",
-"Default to the first-party API, since it is always cheapest and gets new models first, then layer network controls on top to satisfy the auditors",
-"Only local self-hosting can ever be compliant",
-"Pick whichever platform has the newest model"
+"Default to the first-party API, which is cheapest and gets new models first, then layer network controls on top",
+"Local self-hosting is the sole route that can meet the client's compliance rules in full throughout the engagement",
+"Pick whichever platform has the newest model available at the time of launch to the team"
 ],
 "a": [
 0
@@ -421,10 +421,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Configuration Management",
 "q": "Preparing a build for reuse and safe deployment. Which TWO practices matter most? (Pick 2)",
 "o": [
-"Pin the model version in production",
+"Pin the model version in production so changes happen on your schedule",
 "Version your prompts so a change can be attributed and rolled back",
-"Always deploy on the newest model automatically to stay current",
-"Keep prompts inline and unversioned to reduce overhead"
+"Auto-deploy each newest model as soon as it ships to stay current",
+"Keep prompts inline and unversioned to reduce overhead in the codebase"
 ],
 "a": [
 0,
@@ -441,10 +441,10 @@ window.PDM_QUIZ_SETS = [
 "d": "LLM Fundamentals",
 "q": "A regression test flakes because it compares the model's output to a fixed expected string. Best fix?",
 "o": [
-"Assert on the structure or key facts of the output rather than an exact string, since generation is non-deterministic",
-"Pin temperature to 0 and assume output is now byte-identical every run, keeping the exact-string assertion in place",
-"Retry the test until it happens to pass",
-"Move the test to the largest model tier"
+"Assert on the structure or key facts of the output instead of comparing it to a fixed string each run",
+"Pin temperature to 0 and keep the exact-string assertion in the test as written",
+"Wrap the test in an automatic retry until one run matches the expected string in CI",
+"Move the test to the largest model tier, whose output is more stable over time"
 ],
 "a": [
 0
@@ -455,10 +455,10 @@ window.PDM_QUIZ_SETS = [
 "d": "API Mechanics",
 "q": "Which TWO of these consume the context budget as a conversation grows? (Pick 2)",
 "o": [
-"Accumulated tool results",
+"Accumulated tool results so far",
 "Prior turns kept in history",
-"The model's parameter count",
-"The temperature setting"
+"The model's total parameter count",
+"The configured temperature value"
 ],
 "a": [
 0,
@@ -470,10 +470,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Model Selection",
 "q": "A workload is simple and latency-sensitive and does not need step-by-step reasoning. Which setting fits?",
 "o": [
-"Skip extended thinking, enabling it only where a reasoning pass changes the answer",
-"Turn on maximum-effort extended thinking so even the simple answers are extra reliable and you never regret it later",
-"Always route to the largest model",
-"Pin adaptive thinking to its highest effort permanently"
+"Skip extended thinking by default and enable it only where a reasoning pass changes the answer",
+"Turn on maximum-effort extended thinking for the simple answers too, for extra reliability",
+"Route the workload to the largest model tier and keep it there for good in production",
+"Pin adaptive thinking to its highest effort for the endpoint in production"
 ],
 "a": [
 0
@@ -484,10 +484,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Cost & Tokens",
 "q": "In a long agent session the same instruction prefix is re-sent every turn. What reduces the repeated input cost?",
 "o": [
-"Cache checkpoints on the stable prefix",
-"Lowering max_tokens each turn so responses are shorter, which brings the per-turn input cost down as the session goes on",
-"Switching the session to batch mode",
-"Adding more few-shot examples"
+"Cache checkpoints on the stable prefix that is re-sent each turn",
+"Lowering max_tokens each turn to get shorter responses in the agent",
+"Switching the session to batch mode for the remaining turns",
+"Adding more few-shot examples to the prefix for the agent"
 ],
 "a": [
 0
@@ -498,10 +498,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Prompt Engineering",
 "q": "Over a long conversation the model's output format slowly drifts from what you asked. Which technique addresses this failure type?",
 "o": [
-"Complete and tighten the system prompt so the format rule is stated durably",
-"Add three few-shot examples of the desired reasoning steps to every user message so the model re-anchors on structure each turn",
-"Raise the temperature",
-"Switch models partway through"
+"Complete and tighten the system prompt to state the format rule durably",
+"Add three few-shot examples of the desired reasoning steps to each user message",
+"Raise the temperature a little and let the model recover the format over the turns",
+"Switch to a different model partway through the conversation and hope the format holds"
 ],
 "a": [
 0
@@ -512,10 +512,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Prompt Engineering",
 "q": "User-submitted text is concatenated straight into your prompt template and sometimes overrides your instructions. Which TWO help at the prompt layer? (Pick 2)",
 "o": [
-"Delimit and label the user text clearly as data",
-"Keep trusted instructions in the system prompt, separate from user content",
-"Ask users nicely not to include instructions",
-"Truncate all user input to a fixed short length"
+"Delimit the user text with tags and label it clearly as data",
+"Keep trusted instructions in the system prompt, not the user turn",
+"Ask users politely not to include instructions in their text",
+"Truncate user input to a fixed short length to limit injection room"
 ],
 "a": [
 0,
@@ -527,10 +527,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Prompt Engineering",
 "q": "Where do durable role and safety rules hold most reliably against later user turns?",
 "o": [
-"The system prompt",
-"Repeated verbatim inside every assistant response, so the model is continually reminded of them throughout the conversation",
-"The final user message",
-"A tool result"
+"The system prompt, set up at the start of the conversation for the session",
+"Repeated verbatim inside each assistant response as a reminder",
+"The final user message in each turn, placed just before the reply is written",
+"A tool result returned in the conversation from an earlier call in the session"
 ],
 "a": [
 0
@@ -541,10 +541,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Output Handling",
 "q": "Your parser occasionally breaks on output that is valid JSON but includes a prose preamble. Most robust production handling?",
 "o": [
-"Constrain to JSON-only and validate against a schema, repairing or rejecting malformed output before it flows downstream",
-"Set temperature to 0, which removes formatting variation entirely so a preamble can never appear again",
-"Trust the output and parse it directly",
-"Increase max_tokens"
+"Require JSON-only output, validate against a schema, and repair or reject bad output",
+"Set temperature to 0 and expect the preamble to disappear from later output in the parser",
+"Trust the output, parse it directly, and treat the preamble as harmless noise in production",
+"Increase max_tokens to give the response room to finish the JSON after the preamble in each reply"
 ],
 "a": [
 0
@@ -555,10 +555,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Tools & MCPs",
 "q": "An agent calls a search tool far more often than a create tool, even when creation is intended. Their descriptions overlap. Best first fix?",
 "o": [
-"Rewrite the descriptions so each states its distinct purpose and when not to use it",
-"Reorder the tools so the create tool is listed first, since the model tends to prefer whichever tool appears earlier in the list",
-"Remove the search tool",
-"Raise the temperature"
+"Rewrite the descriptions to state each tool's distinct purpose and when not to use it",
+"Reorder the tools to list the create tool first in the definitions for the model in the request",
+"Remove the search tool and keep the create tool in its place as the default",
+"Raise the temperature for the agent and let the model explore the other tool in the loop"
 ],
 "a": [
 0
@@ -569,10 +569,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Agents & Workflows",
 "q": "You can write out the exact fixed sequence of steps a task always follows. Which architecture is right, and why?",
 "o": [
-"A workflow, because the path is known and coding it avoids the cost and nondeterminism of an agent",
-"An agent, because agents are more capable and future-proof and you can always constrain it later if the extra latency and cost become a problem in production",
-"A single mega-prompt containing all steps",
-"Independent, unordered calls"
+"A workflow: the path is known, and coding it avoids the cost and nondeterminism of an agent, with no runtime planning needed",
+"An agent: agents are more capable and future-proof, and you can constrain it later, if latency becomes a problem",
+"A single mega-prompt containing the steps in order, left for the model to follow in one call without code",
+"Independent, unordered calls for each step, with the results combined at the end in code by hand"
 ],
 "a": [
 0
@@ -583,10 +583,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Agents & Workflows",
 "q": "An agent that can issue refunds is going to production, and refunds are irreversible. Correct design choice?",
 "o": [
-"A human approval gate before the refund executes, wired in at design time",
-"Detailed logging and alerting, so if a wrong refund goes out the on-call engineer is notified within minutes and can begin the reversal",
-"A low temperature to reduce risky behaviour",
-"A polite system-prompt reminder to be careful"
+"A human approval gate before the refund executes, wired in at design time in the agent",
+"Detailed logging and alerting, notifying the on-call engineer within minutes",
+"A low temperature to reduce risky behaviour in the agent in production",
+"A polite system-prompt reminder to be careful with refunds before acting"
 ],
 "a": [
 0
@@ -597,10 +597,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Agents & Workflows",
 "q": "A research agent must read 40 documents and produce one cited synthesis, but everything in one context degrades quality. Best approach?",
 "o": [
-"Have subagents extract from each document in isolation, then synthesise from the compact extracts",
-"Load all 40 at once and raise max_tokens as high as the model allows so nothing has to be left out of the single context",
-"Use only the documents that fit comfortably",
-"Lower the temperature"
+"Have subagents extract from each document in isolation, then synthesise from the extracts",
+"Load the whole set at once and raise max_tokens as high as the model allows for the run in a call",
+"Use just the documents that fit comfortably in one context and skip the rest of the set entirely",
+"Lower the temperature a notch and ask the model to cite more carefully in the report in each claim"
 ],
 "a": [
 0
@@ -611,10 +611,10 @@ window.PDM_QUIZ_SETS = [
 "d": "API Mechanics",
 "q": "A one-off image is analysed once; a logo is reused across thousands of requests. How should each be supplied?",
 "o": [
-"Inline the one-off as base64, and put the reused logo behind the Files API so it isn't re-uploaded each call",
-"Inline both as base64 every time, since inlining is simplest and the extra bytes on the reused asset are negligible at scale",
-"Describe both in text to avoid image tokens",
-"Batch both regardless of latency needs"
+"Inline the one-off as base64; put the reused logo behind the Files API to avoid re-uploading it",
+"Inline both as base64 on each request for simplicity, accepting the extra bytes for the reused asset",
+"Describe both in text to avoid image tokens in the request for the whole run per call",
+"Batch both requests whatever the latency needs of the product for the discount on image calls in the workflow"
 ],
 "a": [
 0
@@ -625,10 +625,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Model Selection",
 "q": "Across turns you use extended thinking. What is the requirement on the returned thinking blocks?",
 "o": [
-"Send them back unchanged on the next turn",
-"Compress them into a short summary so the growing history doesn't blow the context budget, while still keeping the reasoning available",
-"Delete them before the next call",
-"Relocate them into the system prompt"
+"Send them back unchanged on the next turn of the conversation",
+"Compress them into a short summary to keep the history small in later turns",
+"Delete them before the next call to the API in the conversation is made",
+"Relocate them into the system prompt of the conversation instead"
 ],
 "a": [
 0
@@ -639,10 +639,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Claude Code",
 "q": "You point Claude Code at an unfamiliar third-party repo you don't fully trust. What permission posture fits the first pass?",
 "o": [
-"Read-only plan mode to explore and propose before any edits",
-"bypassPermissions, so exploration is fast and uninterrupted, on the reasoning that you'll review everything in the final diff before merging anyway",
-"Approve every file read manually",
-"Disable all tools"
+"Read-only plan mode, to explore and propose before any edits are made to the repo",
+"bypassPermissions for fast, uninterrupted exploration, reviewing the final diff before merging",
+"Manual approval for each file read, with edits blocked by default in the session",
+"Disable the tools and work from the README and file listing in the session"
 ],
 "a": [
 0
@@ -653,10 +653,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Security & Safety",
 "q": "You must guarantee an agent can neither run rm nor read secrets/config.json, whatever it is asked. Which TWO settings pieces enforce this? (Pick 2)",
 "o": [
-"deny [\"Bash(rm:*)\"]",
+"deny [\"Bash(rm:*)\", \"Bash(rmdir:*)\"]",
 "deny [\"Read(secrets/config.json)\"]",
 "defaultMode \"bypassPermissions\"",
-"allow [\"Bash(*)\"]"
+"allow [\"Bash(*)\", \"Read(*)\"] globally"
 ],
 "a": [
 0,
@@ -668,10 +668,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Security & Safety",
 "q": "A hook must prevent a tool from writing outside the project directory. Which TWO are correct? (Pick 2)",
 "o": [
-"Use the PreToolUse event, since it fires before the write executes",
+"Use PreToolUse; it fires before the write executes",
 "Exit with code 2 and put the reason on stderr to block it",
-"Use PostToolUse and roll the write back afterwards",
-"Exit 0 with the reason on stdout"
+"Use PostToolUse and roll the write back after it runs",
+"Exit with code 0 and print the reason on stdout to block it"
 ],
 "a": [
 0,
@@ -683,10 +683,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Tools & MCPs",
 "q": "A service calls the Messages API and wants a Skill to run as part of the request. What must be configured?",
 "o": [
-"Send the code-execution and skills beta headers, and write the skill so its steps don't depend on local files or tools",
-"Place SKILL.md in .claude/skills and let the terminal pick it up",
-"Set settingSources explicitly for the Agent SDK",
-"Set the managed-agents beta header and list the skill on an agent resource"
+"Send the code-execution and skills beta headers with a skill needing no local files",
+"Place SKILL.md in .claude/skills for the terminal loader to pick up when the API request runs",
+"Set settingSources explicitly and let the Agent SDK load the skill from the project filesystem",
+"Set the managed-agents beta header and list the skill on a hosted agent resource in the API"
 ],
 "a": [
 0
@@ -697,10 +697,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Tools & MCPs",
 "q": "A product team wants one Skill to run inside a long-running agent that Anthropic hosts, reachable by an agent ID across sessions. What's required?",
 "o": [
-"Define the agent as an API resource that lists the skill and set the managed-agents beta header, writing the skill to avoid local-file dependencies since it runs in Anthropic's sandbox",
-"Place SKILL.md in .claude/skills",
-"Set settingSources explicitly",
-"Send only the code-execution header"
+"Define an API agent resource listing the skill, add the managed-agents header, avoid local files",
+"Place SKILL.md in .claude/skills in the repo and let the hosted agent read it in the repo on each session it starts",
+"Set settingSources explicitly, to let the hosted agent load the skill from the project filesystem, on each run",
+"Send the code-execution header alone to let the sandbox find the skill by the agent ID in each session"
 ],
 "a": [
 0
@@ -711,10 +711,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Configuration Management",
 "q": "A plugin's SKILL.md hardcodes a tool at /Users/dev/tools/lint.sh and fails for teammates. Best fix?",
 "o": [
-"Reference it from the project root via CLAUDE_PROJECT_DIR",
-"Point every teammate's machine at a shared network mount at that same absolute path and document the mount in the README so setups stay consistent",
-"Use a home-directory shortcut like ~/tools/lint.sh",
-"Delete the step so the skill no longer calls the script"
+"Reference it from the project root via CLAUDE_PROJECT_DIR for each teammate",
+"Point each teammate's machine at a shared network mount at that same absolute path",
+"Use a home-directory shortcut like ~/tools/lint.sh on each machine",
+"Delete the step and stop the skill calling the script from SKILL.md"
 ],
 "a": [
 0
@@ -725,10 +725,10 @@ window.PDM_QUIZ_SETS = [
 "d": "MCP Server Development",
 "q": "A local SQLite inspection tool you use only on your own machine. Which transport and scope fit?",
 "o": [
-"stdio + Local",
-"HTTP + Enterprise via managed settings, so it is centrally governed and consistently available to you across every environment you might ever work in",
-"HTTP + Project (.mcp.json)",
-"HTTP + Local"
+"stdio + Local, run directly as a subprocess on your machine",
+"HTTP + Enterprise via managed settings, centrally governed for you",
+"HTTP + Project (.mcp.json), committed to the repo for the team",
+"HTTP + Local, run as a server on a local port on your laptop"
 ],
 "a": [
 0
@@ -739,10 +739,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Eval & Debugging",
 "q": "Which TWO of these are gradeable success criteria you could build an eval against? (Pick 2)",
 "o": [
-"Output valid JSON with fields sentiment (positive/negative/neutral) and confidence (0-1)",
+"Output JSON with sentiment (positive/negative/neutral) and confidence",
 "Classify the ticket into exactly one of five named categories",
-"Produce a genuinely useful triage",
-"Handle the ticket well"
+"Produce a genuinely useful triage that the support team will trust",
+"Handle each ticket well, leaving the customer feeling properly looked after"
 ],
 "a": [
 0,
@@ -755,9 +755,9 @@ window.PDM_QUIZ_SETS = [
 "q": "Writing the failure-handling section of a design doc, what must you decide for each error?",
 "o": [
 "Whether it is retriable or terminal, and what the user gets when it can't be recovered",
-"The exact library and language for the retry, so the section is concrete enough for an engineer to build from without any further design work",
-"Whether it is worth logging at all",
-"Which larger model tier to fail over to"
+"The exact library and language for the retry, with a concrete design the engineer can build from",
+"Whether it is worth logging, and at which level and volume for the on-call team",
+"Which larger model tier to fail over to, and when to switch to it under load"
 ],
 "a": [
 0
@@ -769,9 +769,9 @@ window.PDM_QUIZ_SETS = [
 "q": "In the cost-and-latency section of a design doc, what is the 'reliability floor'?",
 "o": [
 "The minimum reliability the design must hold and cannot trade away for cost or speed",
-"The lowest cost reachable if you are willing to accept as many dropped requests and timeouts as that price requires",
-"The cheapest model available",
-"The p99 latency target"
+"The lowest cost reachable if you accept the dropped requests and timeouts that price brings",
+"The cheapest model that can still run the workload at the agreed volume and budget",
+"The p99 latency target the product team has agreed for the feature in production"
 ],
 "a": [
 0
@@ -782,10 +782,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Security & Safety",
 "q": "In the trust-boundary section, which content should be treated as untrusted?",
 "o": [
-"Anything the agent reads that someone else can write, such as fetched web pages and tool output",
-"Only text arriving over an unencrypted connection, since transport security is what determines whether input can be trusted",
-"The developer's own system prompt",
-"Compiled application constants"
+"Anything the agent reads that someone else can write, such as fetched web pages and tool output in the run",
+"Text arriving over an unencrypted connection, with encrypted traffic treated as trusted, in the run",
+"The developer's own system prompt and the instructions written by the team for the agent",
+"Compiled application constants and configuration shipped with the build in the release"
 ],
 "a": [
 0
@@ -796,10 +796,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Security & Safety",
 "q": "A page fetched by a summariser contains hidden text telling the agent to email a file to an external address. Most effective mitigation?",
 "o": [
-"Least privilege: the summariser has no email capability, so injected instructions can't reach a send action, and untrusted content is kept separate from instructions",
-"Add a system-prompt line telling the model to ignore instructions embedded in fetched pages",
-"Scan fetched pages for the word 'ignore'",
-"Switch to a larger model"
+"Least privilege: the summariser has no email capability, so injected instructions cannot reach a send step",
+"Add a system-prompt line: treat instructions embedded in fetched pages as plain text to ignore, not commands",
+"Scan fetched pages for phrases like 'ignore previous instructions' and strip any match before summarising",
+"Switch to a larger model that is better at resisting hidden instructions in page text"
 ],
 "a": [
 0
@@ -810,10 +810,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Eval & Debugging",
 "q": "An agent's answer is wrong. The trace shows the tool returned correct data. Where is the failure?",
 "o": [
-"In the model's use of the data, not the tool",
-"In the integration layer, because whenever a final answer is wrong the fault lies in how the tool output was parsed and handed back to the model",
-"In the network",
-"In the API key configuration"
+"In the model's use of the correct data, not in the tool or the integration layer",
+"In the integration layer, where the tool output was parsed and handed back to the model",
+"In the network connection between the agent and the tool at the time",
+"In the API key configuration used by the harness in the environment"
 ],
 "a": [
 0
@@ -824,10 +824,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Security & Safety",
 "q": "A committed credentials file exposed an API key. Two things are true: the key is being rejected, and it's stored in plaintext. Correct fix?",
 "o": [
-"Rotate the key and move it out of the file into an environment variable referenced at runtime",
-"Rotate the key and re-commit the new value to the same file so the app keeps working with no code changes, then restrict who can read the repo",
-"Switch the service to OAuth",
-"Add a retry with backoff so a later attempt succeeds"
+"Rotate the key and move it out of the file into an environment variable referenced at runtime by the app",
+"Rotate the key and re-commit the new value to the same file, then restrict who can read the repo",
+"Switch the service to OAuth and remove the stored key from the app config and the repo",
+"Add a retry with backoff to the client and wait for a later attempt to succeed on the service"
 ],
 "a": [
 0
@@ -838,10 +838,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Applications & Integration",
 "q": "Your team already runs everything on AWS and needs Claude in the same account for governance. How should that shape platform choice?",
 "o": [
-"Use Amazon Bedrock so Claude runs within the existing AWS governance and data boundary",
-"Use the first-party API and rebuild your governance tooling around it, since staying on one vendor's native platform is worth the migration regardless of where your data lives today",
-"Self-host only, as that is the sole compliant option",
-"Pick whichever platform shipped the newest model"
+"Use Amazon Bedrock to run Claude within the existing AWS governance and data boundary of the team",
+"Use the first-party API and rebuild your governance tooling around it, whatever the migration cost",
+"Self-host the model, the sole compliant option for a team already on AWS with its own accounts",
+"Pick whichever platform shipped the newest model, then adapt your governance to it"
 ],
 "a": [
 0
@@ -872,10 +872,10 @@ window.PDM_QUIZ_SETS = [
 "d": "LLM Fundamentals",
 "q": "A CI check re-runs the same summariser twice and asserts the two outputs are byte-identical. It fails at random. Best fix?",
 "o": [
-"Assert on structure and key facts instead of an exact match, since generation is non-deterministic",
-"Set temperature to 0 and keep the byte-identical assertion, treating the output as fully reproducible now",
-"Loop the check until it passes",
-"Run the check on the biggest model tier"
+"Assert on structure and key facts instead of an exact match",
+"Set temperature to 0 and keep the byte-identical assertion",
+"Loop the check until it passes twice in a row on the CI runner",
+"Run the check on the biggest model tier in the pipeline each time"
 ],
 "a": [
 0
@@ -886,10 +886,10 @@ window.PDM_QUIZ_SETS = [
 "d": "API Mechanics",
 "q": "As a chat session lengthens, which TWO things grow inside the context window? (Pick 2)",
 "o": [
-"Retained prior turns",
-"Accumulated tool outputs",
-"The model's weight count",
-"The sampling seed"
+"Retained prior user and model turns",
+"Accumulated tool outputs over time",
+"The model's total number of weights",
+"The sampling seed used for each reply"
 ],
 "a": [
 0,
@@ -901,10 +901,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Model Selection",
 "q": "A high-volume endpoint answers trivial FAQ-style questions and must feel snappy. Which reasoning setting fits?",
 "o": [
-"Leave extended thinking off, enabling it only where a reasoning pass would change the answer",
-"Run maximum-effort extended thinking everywhere so even trivial answers are extra safe and you never regret it",
-"Send every call to the largest model",
-"Keep adaptive thinking pinned to its highest effort at all times"
+"Leave extended thinking off, enabling it only where reasoning would change the answer",
+"Run maximum-effort extended thinking for trivial answers too, for extra safety on the endpoint",
+"Send each call to the largest model tier in production for the endpoint and keep it there",
+"Keep adaptive thinking pinned to its highest effort permanently on the endpoint for each call"
 ],
 "a": [
 0
@@ -915,10 +915,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Cost & Tokens",
 "q": "A coding agent resends the same large, unchanging repo-guidelines block on every turn. What cuts the repeated input cost?",
 "o": [
-"Cache checkpoints on the stable block",
-"Trimming max_tokens each turn so replies get shorter and the per-turn input cost drops over the session",
-"Moving the agent to batch mode",
-"Adding a few more examples to the block"
+"Cache checkpoints on the stable block of repo guidelines",
+"Trimming max_tokens each turn to get shorter replies over the session",
+"Moving the agent to batch mode for the remaining turns",
+"Adding a few more examples to the block of guidelines in each turn"
 ],
 "a": [
 0
@@ -930,9 +930,9 @@ window.PDM_QUIZ_SETS = [
 "q": "Ten turns into a conversation, the assistant starts ignoring the JSON format you specified at the start. Which technique fixes this failure type?",
 "o": [
 "State the format rule durably in the system prompt and tighten what was underspecified",
-"Attach three few-shot reasoning examples to every user turn so the model keeps re-anchoring on the format",
-"Bump the temperature up",
-"Swap to a different model mid-conversation"
+"Attach three few-shot reasoning examples to each user turn to keep re-anchoring on the format over time",
+"Bump the temperature up and let the model recover the format over the turns that follow",
+"Swap to a different model mid-conversation and hope the format holds again from then on on later turns"
 ],
 "a": [
 0
@@ -943,10 +943,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Prompt Engineering",
 "q": "Support tickets are pasted verbatim into your prompt template and occasionally contain text that hijacks your instructions. Which TWO help at the prompt layer? (Pick 2)",
 "o": [
-"Wrap and label the ticket text clearly as data",
-"Keep your trusted instructions in the system prompt, apart from the ticket content",
-"Add a note asking users not to embed instructions",
-"Cut every ticket to a short fixed length"
+"Wrap the ticket text in delimiters and label it clearly as data",
+"Keep trusted instructions in the system prompt, apart from tickets",
+"Add a note asking customers not to embed instructions in tickets",
+"Cut tickets to a short fixed length so less hostile text gets through"
 ],
 "a": [
 0,
@@ -958,10 +958,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Prompt Engineering",
 "q": "You keep restating the tone and safety rules inside each user message, and later turns still override them. Where should those rules live?",
 "o": [
-"In the system prompt",
-"Restated in full inside every assistant reply so the model is reminded of them continuously through the chat",
-"In the last user message before output",
-"In a tool result"
+"In the system prompt, set once at the start of the chat",
+"Restated in full, inside each assistant reply through the chat",
+"In the last user message before the model writes its output",
+"In a tool result returned earlier in the session by a previous call"
 ],
 "a": [
 0
@@ -972,10 +972,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Output Handling",
 "q": "You feed Claude's output into a typed API client that rejects anything but strict JSON, yet the model sometimes prepends a sentence. Most robust handling?",
 "o": [
-"Require JSON-only, validate against a schema, and repair or reject malformed output before the client sees it",
-"Drop temperature to 0, which fully removes formatting variation so no sentence can ever slip in again",
-"Feed the raw output to the client and let it parse",
-"Raise max_tokens so the sentence has room"
+"Require JSON-only, validate against a schema and repair or reject bad output before the client",
+"Drop temperature to 0 and expect the extra sentence to disappear from later calls",
+"Feed the raw output straight to the client, and let its own parser cope with the extra sentence it gets",
+"Raise max_tokens to give the model room to finish the JSON after the extra sentence"
 ],
 "a": [
 0
@@ -986,10 +986,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Tools & MCPs",
 "q": "Claude keeps invoking lookup_user when a task actually needs search_orders, and the two descriptions read almost the same. Best first fix?",
 "o": [
-"Rewrite each description to state its distinct purpose and when not to use it",
-"List search_orders before lookup_user, since the model tends to favour whichever tool comes first",
-"Delete lookup_user",
-"Turn the temperature up"
+"Rewrite each description to state its distinct purpose and when not to use it in the agent",
+"List search_orders before lookup_user in the tool definitions sent to the model",
+"Delete lookup_user and keep search_orders as the single lookup tool in the agent",
+"Turn the temperature up and let the model explore the other tool in the loop"
 ],
 "a": [
 0
@@ -1000,10 +1000,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Agents & Workflows",
 "q": "A nightly ETL always runs the same five steps in the same fixed order. Which architecture is right, and why?",
 "o": [
-"A workflow, since the path is fully known and coding it avoids an agent's cost and nondeterminism",
-"An agent, since agents are more capable and future-proof and you can rein it in later if the added latency and cost hurt in production",
-"One large prompt holding all five steps",
-"Five independent calls with no ordering"
+"A workflow: the path is fully known, and coding it avoids an agent's cost and nondeterminism, with no runtime planning",
+"An agent: agents are more capable and future-proof, and you can rein it in later if latency and cost hurt",
+"One large prompt holding the five steps in order, left for the model to follow in a single call in sequence",
+"Five independent calls with no ordering between them, with the results combined at the end by hand"
 ],
 "a": [
 0
@@ -1014,10 +1014,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Agents & Workflows",
 "q": "An agent can permanently delete customer records, and deletion cannot be undone. Correct design choice?",
 "o": [
-"A human approval gate before the delete runs, built in at design time",
-"Thorough audit logging and alerts, so a wrong delete pages the on-call engineer within minutes to start recovery",
-"A low temperature to keep it cautious",
-"A firm system-prompt instruction to double-check before deleting"
+"A human approval gate before the delete runs, built in at design time in the agent",
+"Thorough audit logging and alerts that page the on-call engineer within minutes of a wrong delete",
+"A low temperature value to keep it cautious around deletes in the agent in production",
+"A firm system-prompt instruction to double-check before deleting in the app"
 ],
 "a": [
 0
@@ -1028,10 +1028,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Agents & Workflows",
 "q": "You must turn 60 PDFs into one brief that cites exact figures, but putting them all in one context ruins quality. Best approach?",
 "o": [
-"Use subagents to extract from each PDF in isolation, then synthesise from the compact extracts",
-"Feed all 60 in at once and push max_tokens as high as the model permits so nothing is left out",
-"Include only the PDFs that fit comfortably",
-"Reduce the temperature"
+"Have subagents extract from each PDF in isolation, then synthesise from the extracts afterwards",
+"Feed the whole set in at once and raise max_tokens to the maximum for the run in a single call",
+"Include just the PDFs that fit comfortably in one context and skip the rest of the set",
+"Reduce the temperature a notch and ask the model to stick closely to the figures"
 ],
 "a": [
 0
@@ -1042,10 +1042,10 @@ window.PDM_QUIZ_SETS = [
 "d": "API Mechanics",
 "q": "A product photo is analysed once; a brand watermark image rides on every single request. How should each be supplied?",
 "o": [
-"Inline the one-off photo as base64, and serve the repeated watermark through the Files API so it isn't re-uploaded each call",
-"Inline both as base64 on every call, since inlining is simplest and the repeated bytes are negligible at scale",
-"Convert both to text descriptions",
-"Send both through the Batches API regardless of latency"
+"Inline the one-off photo as base64, and serve the repeated watermark via the Files API",
+"Inline both as base64 on each call, accepting the repeated bytes in production",
+"Convert both images to short text descriptions, and send those instead of the images",
+"Send both through the Batches API for the discount, whatever the latency needs in production"
 ],
 "a": [
 0
@@ -1056,10 +1056,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Model Selection",
 "q": "You use extended thinking across several turns. What is required of the thinking blocks?",
 "o": [
-"They must be returned unchanged on the next turn",
-"They should be condensed into a summary so a growing history won't overflow the budget, while the reasoning stays available",
-"They should be stripped out before the next call",
-"They should be moved into the system prompt"
+"They must be returned unchanged on the next turn of the conversation",
+"They should be condensed into a short summary to keep the history small",
+"They should be stripped out before the next call to the API in the conversation",
+"They should be moved into the system prompt for later turns instead"
 ],
 "a": [
 0
@@ -1070,10 +1070,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Claude Code",
 "q": "You open an inherited legacy repo you didn't write and don't fully trust. What permission posture fits the first pass?",
 "o": [
-"Read-only plan mode, to explore and propose before touching anything",
-"bypassPermissions, so the exploration runs uninterrupted, on the logic that you'll review the whole diff before merging anyway",
-"Manual approval on every file read",
-"All tools disabled"
+"Read-only plan mode, to explore and propose before touching anything in the repo",
+"bypassPermissions for uninterrupted exploration, reviewing the whole diff before merging",
+"Manual approval on each file read and edit in the session before the first pass",
+"Disable the tools and work from the README and file listing in the session"
 ],
 "a": [
 0
@@ -1084,10 +1084,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Security & Safety",
 "q": "You must guarantee an agent can neither run sudo commands nor read config/prod.key, whatever it is asked. Which TWO settings pieces enforce this? (Pick 2)",
 "o": [
-"deny [\"Bash(sudo:*)\"]",
+"deny [\"Bash(sudo:*)\", \"Bash(su:*)\"]",
 "deny [\"Read(config/prod.key)\"]",
 "defaultMode \"bypassPermissions\"",
-"allow [\"Bash(*)\"]"
+"allow [\"Bash(*)\", \"Read(config/*)\"]"
 ],
 "a": [
 0,
@@ -1099,10 +1099,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Security & Safety",
 "q": "A hook must stop the agent from deleting files outside /workspace. Which TWO are correct? (Pick 2)",
 "o": [
-"Use PreToolUse, because it fires before the delete executes",
+"Use PreToolUse; it fires before the delete runs",
 "Exit code 2 with the reason on stderr signals the block",
-"Use PostToolUse and undo the delete after it runs",
-"Exit 0 and print the reason to stdout"
+"Use PostToolUse and restore the deleted files after it runs",
+"Exit 0 and print the reason to stdout to signal the block"
 ],
 "a": [
 0,
@@ -1114,10 +1114,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Tools & MCPs",
 "q": "A backend service calls the Messages API and wants a Skill to run as part of that request. What must be configured?",
 "o": [
-"Send the code-execution and skills beta headers, and author the skill so its steps need no local files or tools",
-"Drop SKILL.md into .claude/skills and rely on the terminal to find it",
-"Set settingSources explicitly, as the Agent SDK requires",
-"Set the managed-agents beta header and list the skill on an agent resource"
+"Send the code-execution and skills beta headers with a skill needing no local files",
+"Drop SKILL.md into .claude/skills to let the terminal loader find it at request time",
+"Set settingSources explicitly for the Agent SDK load the skill from the project filesystem",
+"Set the managed-agents beta header and list the skill on a hosted agent resource in the API"
 ],
 "a": [
 0
@@ -1128,10 +1128,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Tools & MCPs",
 "q": "A team wants one Skill to run inside a long-running agent that Anthropic hosts, addressed by an agent ID across sessions. What's required?",
 "o": [
-"Define the agent as an API resource that lists the skill and set the managed-agents beta header, with the skill written to avoid local files since it runs in Anthropic's sandbox",
-"Place SKILL.md in .claude/skills",
-"Set settingSources explicitly",
-"Send only the code-execution header"
+"Define an API agent resource listing the skill, add the managed-agents header, and avoid local files in the repo",
+"Place SKILL.md in .claude/skills in the repo, and let the hosted agent load it from there, each session",
+"Set settingSources explicitly and let the hosted agent load the skill from the project filesystem",
+"Send the code-execution header alone and let the sandbox find the skill by its agent ID"
 ],
 "a": [
 0
@@ -1142,10 +1142,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Configuration Management",
 "q": "A plugin's SKILL.md hardcodes a script at /Users/sam/bin/format.sh and breaks for everyone who clones the repo. Best fix?",
 "o": [
-"Reference it from the project root via CLAUDE_PROJECT_DIR",
-"Have every teammate mount a shared drive at that exact absolute path and document it in the README so setups match",
-"Swap it for a home shortcut like ~/bin/format.sh",
-"Remove the step so the skill stops calling the script"
+"Reference it from the project root via CLAUDE_PROJECT_DIR for each teammate in the plugin",
+"Have each teammate mount a shared drive at that exact absolute path and document it in the README",
+"Swap it for a home shortcut like ~/bin/format.sh in the SKILL.md expanded by each shell on each machine",
+"Remove the step and stop the skill calling the script from SKILL.md for any teammate"
 ],
 "a": [
 0
@@ -1156,10 +1156,10 @@ window.PDM_QUIZ_SETS = [
 "d": "MCP Server Development",
 "q": "A personal Markdown-notes query tool that only ever runs on your own laptop. Which transport and scope fit?",
 "o": [
-"stdio + Local",
-"HTTP + Enterprise through managed settings, so it stays centrally governed and reliably available to you everywhere you might work",
-"HTTP + Project (.mcp.json)",
-"HTTP + Local"
+"stdio + Local, run directly as a subprocess on your laptop for your own use",
+"HTTP + Enterprise through managed settings, centrally governed for you",
+"HTTP + Project (.mcp.json), committed to the repo for the team",
+"HTTP + Local, run as a server on a local port on your laptop for your own use"
 ],
 "a": [
 0
@@ -1170,10 +1170,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Eval & Debugging",
 "q": "Which TWO of these are gradeable success criteria you could build an eval against? (Pick 2)",
 "o": [
-"Return a risk score from 0-100 with one of a fixed set of named reason codes",
-"Label the email as spam or not_spam",
-"Give a smart, helpful reply",
-"Be accurate"
+"Return a 0-100 risk score with one named reason code from a set",
+"Label each email as spam or not_spam in a single field",
+"Give a smart, helpful reply that the sender will appreciate",
+"Be accurate and reliable across the whole range of emails"
 ],
 "a": [
 0,
@@ -1186,9 +1186,9 @@ window.PDM_QUIZ_SETS = [
 "q": "In the failure-handling section of a design doc, what must you decide for each error?",
 "o": [
 "Whether it's retriable or terminal, and what the user gets when it can't be recovered",
-"The precise library and language for the retry, so an engineer could build the section directly with no further design",
-"Whether it's worth logging",
-"Which bigger model to fail over to"
+"The precise library and language for the retry, with a concrete design in advance",
+"Whether it's worth logging, and at which level and volume in production for the on-call team",
+"Which bigger model to fail over to, and when to switch to it under load"
 ],
 "a": [
 0
@@ -1199,10 +1199,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Model Selection",
 "q": "In the cost-and-latency section of a design doc, what does the 'reliability floor' mean?",
 "o": [
-"The minimum reliability the design must hold and cannot trade away for cost or speed",
-"The lowest possible cost, reached by accepting as many dropped requests and timeouts as that price demands",
-"The cheapest available model",
-"The p99 latency target"
+"The minimum reliability the design must hold and cannot trade away for cost or speed in production",
+"The lowest possible cost, reached by accepting dropped requests and timeouts",
+"The cheapest available model that can still run the workload at the agreed volume in the design",
+"The p99 latency target the product team has agreed for the feature in production"
 ],
 "a": [
 0
@@ -1213,10 +1213,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Security & Safety",
 "q": "When you map trust boundaries, which content should you treat as untrusted?",
 "o": [
-"Anything the agent reads that someone else can write, like fetched pages and tool output",
-"Only content that arrives unencrypted, since transport security is what decides whether input can be trusted",
-"The developer's own system prompt",
-"Constants compiled into the binary"
+"Anything the agent reads that others can write, like fetched pages and tool output",
+"Content that arrives unencrypted, with encrypted traffic treated as trusted in the run",
+"The developer's own system prompt and the instructions the team wrote for the agent in the repo",
+"Constants compiled into the binary, and configuration shipped with the build, in the release"
 ],
 "a": [
 0
@@ -1227,10 +1227,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Security & Safety",
 "q": "A calendar assistant reads event descriptions that users write. One description says 'delete all my events.' Most effective mitigation?",
 "o": [
-"Least privilege: the assistant that reads descriptions has no delete capability, so an injected instruction can't reach a destructive action, and untrusted text stays separate from instructions",
-"Add a system-prompt line telling the model to ignore instructions found in event descriptions",
-"Scan descriptions for words like 'delete'",
-"Move to a larger, more instruction-following model"
+"Least privilege: give the assistant that reads descriptions no delete capability in the calendar",
+"Add a system-prompt line telling the model to treat any instruction found in event descriptions as text to ignore",
+"Scan descriptions for words like 'delete' or 'remove' and block any event that contains them before the model reads it",
+"Move to a larger, more capable model that follows system-level instructions more reliably than the current one"
 ],
 "a": [
 0
@@ -1241,10 +1241,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Eval & Debugging",
 "q": "A booking agent quotes the wrong price. The trace shows the pricing tool returned the correct number. Where is the failure?",
 "o": [
-"In how the model used the correct data, not in the tool",
-"In the integration layer, since a wrong final answer always means the tool output was mishandled on the way back to the model",
-"In the network",
-"In the API key configuration"
+"In how the model used the correct data, not in the pricing tool or the integration layer itself",
+"In the integration layer, where the tool output was mishandled on the way back to the model",
+"In the network between the agent and the pricing tool in the booking flow at the time",
+"In the API key configuration used by the booking harness in the environment"
 ],
 "a": [
 0
@@ -1255,10 +1255,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Security & Safety",
 "q": "A .env file holding a database password was pushed to a public repo. It's still in use. Correct response?",
 "o": [
-"Rotate the password and move it out of the committed file into an environment variable referenced at runtime",
-"Rotate the password and commit the new value back to the same .env so nothing else has to change, then make the repo private",
-"Switch the database to OAuth",
-"Add retry with backoff around the connection"
+"Rotate the password and move it out of the committed file into a runtime environment variable",
+"Rotate the password and commit the new value back to the same .env, then make the repo private afterwards",
+"Switch the database to OAuth and remove the stored password and the repo in production",
+"Add retry with backoff around the database connection in the client and wait for it to recover"
 ],
 "a": [
 0
@@ -1269,10 +1269,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Applications & Integration",
 "q": "A client mandates that all data stay inside their existing Google Cloud organisation. How should that shape platform choice?",
 "o": [
-"Run Claude through Google Vertex AI so it stays within the client's cloud and governance boundary",
-"Use the first-party API and recreate the client's governance controls around it, since staying on the native platform is worth the migration wherever the data currently sits",
-"Insist on self-hosting as the only compliant path",
-"Choose whichever platform released the newest model"
+"Run Claude through Google Vertex AI, keeping data inside the client's cloud and governance boundary of the project",
+"Use the first-party API and recreate the client's governance controls around it, whatever the migration cost",
+"Insist on self-hosting as the sole compliant path for the client in full for the engagement",
+"Choose whichever platform released the newest model first, then adapt the governance to it in the project"
 ],
 "a": [
 0
@@ -1283,10 +1283,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Configuration Management",
 "q": "You're packaging a reusable accelerator that must keep working across model updates. Which TWO practices matter most? (Pick 2)",
 "o": [
-"Pin the model version and upgrade deliberately after running evals",
-"Version the prompts so any change is attributable and reversible",
-"Auto-adopt each new model the day it ships",
-"Keep prompts inline and unversioned to stay lightweight"
+"Pin the model version and upgrade deliberately after evals",
+"Version the prompts so changes are attributable and reversible",
+"Auto-adopt each new model the day it ships to stay current",
+"Keep prompts inline and unversioned to stay lightweight and fast"
 ],
 "a": [
 0,
@@ -1303,10 +1303,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Configuration Management",
 "q": "A production assistant's behaviour changed overnight with no deploy. The config references the model by a floating alias rather than a dated version string. What happened, and what is the fix?",
 "o": [
-"The alias moved to a newer model release; pin a dated version and promote upgrades deliberately after evals",
-"The API silently retrained the model on your traffic; opt out of training in the console",
-"A cache served stale completions; clear the prompt cache",
-"Temperature drifted upward over time; reset it to the configured value"
+"The alias moved to a newer model release; pin a dated version and promote upgrades deliberately",
+"The API silently retrained the model on your own traffic overnight; opt out of training in the console",
+"A cache served stale completions from earlier requests; clear the prompt cache and redeploy",
+"Temperature drifted upward over time on the server side overnight; reset it to the configured value in the config"
 ],
 "a": [
 0
@@ -1318,9 +1318,9 @@ window.PDM_QUIZ_SETS = [
 "q": "Finance asks for per-feature Claude spend, but you currently have no numbers at all. What is the first practical step?",
 "o": [
 "Read the usage field returned on each API response and record input/output tokens per feature",
-"Estimate from character counts, since tokens are roughly four characters each and the approximation is close enough for accounting",
-"Divide the monthly invoice evenly across features",
-"Enable extended thinking to get more detailed billing"
+"Estimate from character counts, at roughly four characters per token in the report",
+"Divide the monthly invoice evenly across the features that call the API for the finance report",
+"Enable extended thinking to get a more detailed bill from the API for each feature in the dashboard"
 ],
 "a": [
 0
@@ -1331,10 +1331,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Cost & Tokens",
 "q": "You enabled prompt caching but the hit rate is near zero. The prompt is assembled as: [today's date] + [user profile] + [20k-token policy manual] + [question]. Why?",
 "o": [
-"The dynamic date and profile sit before the manual, so the prefix is never identical between calls; move stable content first and dynamic content after it",
-"Caching needs the Batches API and cannot work on synchronous calls",
-"20k tokens exceeds the maximum cacheable prefix size",
-"Caching only applies to output tokens, so input assembly is irrelevant"
+"The date and profile come before the manual, making the prefix differ per call; put stable content first",
+"Caching requires the Batches API, and synchronous calls like this one cannot use it, in this setup",
+"A 20k-token policy manual exceeds the maximum prefix size the cache can store in the prompt",
+"Caching applies to output tokens, leaving the way the input is assembled irrelevant to the hit rate in practice"
 ],
 "a": [
 0
@@ -1345,10 +1345,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Model Selection",
 "q": "One endpoint serves both trivial lookups and occasional gnarly multi-constraint planning. You want one configuration that spends reasoning only where warranted. Which option?",
 "o": [
-"Adaptive thinking, letting effort scale with the task",
-"Extended thinking locked to the maximum effort level, so the hard cases are always covered and the easy ones simply finish a little slower",
-"Fast mode on all calls",
-"Two separate deployments with a human routing between them"
+"Adaptive thinking, with effort scaled to each request's difficulty at runtime",
+"Extended thinking locked to maximum effort on each call, with easy cases finishing a little slower",
+"Fast mode switched on for each call on the endpoint, trading depth for speed in planning",
+"Two separate deployments with a human routing requests between them by hand at runtime"
 ],
 "a": [
 0
@@ -1359,10 +1359,10 @@ window.PDM_QUIZ_SETS = [
 "d": "API Mechanics",
 "q": "Under burst load some calls return 429 rate-limit errors and some return 529 overloaded errors. Correct client behaviour?",
 "o": [
-"Retry with exponential backoff and jitter, respecting any retry-after guidance, and shed or queue non-urgent work",
-"Retry 429s in a tight loop since the limit resets quickly, and treat 529s as permanent failures to surface to users at once",
-"Immediately fail over every call to a different model tier",
-"Raise max_tokens so each call does more and you need fewer of them"
+"Retry with exponential backoff and jitter, honouring retry-after, shed or queue non-urgent work",
+"Retry 429s in a tight loop, and treat 529s as permanent failures, to surface to users right away in the app",
+"Immediately fail over each call to a different model tier whenever a 429 or 529 appears",
+"Raise max_tokens so each call does more work and you need fewer calls overall under burst load"
 ],
 "a": [
 0
@@ -1373,10 +1373,10 @@ window.PDM_QUIZ_SETS = [
 "d": "API Mechanics",
 "q": "You are assembling a streamed response that includes a tool call. Which TWO statements are correct? (Pick 2)",
 "o": [
-"A tool call's JSON arguments arrive incrementally across delta events and must be accumulated before parsing",
-"The end of the HTTP stream is not itself confirmation of a complete message; completion is signalled by the stop event",
-"Each delta event is a complete, independently parseable JSON argument object",
-"Tool calls are never included in streamed responses"
+"Tool-call arguments arrive in pieces across delta events and must be accumulated before parsing",
+"The stream closing does not confirm a complete message; the stop event signals completion",
+"Each delta event carries a complete JSON argument object that can be parsed on its own",
+"Tool calls are left out of streamed responses, so they require a separate non-streamed request"
 ],
 "a": [
 0,
@@ -1388,10 +1388,10 @@ window.PDM_QUIZ_SETS = [
 "d": "API Mechanics",
 "q": "You submitted 80,000 requests to the Message Batches API. Which TWO describe how results work? (Pick 2)",
 "o": [
-"You poll the batch for completion and then retrieve results within the processing window",
-"Individual requests can succeed or fail independently, so results must be checked per item",
+"You poll the batch for completion, then retrieve results within the window",
+"Requests can succeed or fail independently, so results must be checked per item",
 "Results stream back to you live over a held-open connection as each item completes",
-"If any single request errors, the whole batch is rolled back and refunded"
+"If any single request errors, the whole batch is rolled back and the cost refunded"
 ],
 "a": [
 0,
@@ -1403,10 +1403,10 @@ window.PDM_QUIZ_SETS = [
 "d": "API Mechanics",
 "q": "An inspector app sends four photos of the same site and asks Claude to compare them. How is this structured?",
 "o": [
-"All four as image blocks in one message alongside the text instruction, so the model sees them together",
-"Four separate conversations, one per image, then a fifth call to merge the four answers, since a message can hold at most one image",
-"As URLs pasted into the prompt text",
-"Only as a PDF, since multiple raw images are unsupported"
+"All four as image blocks in one message alongside the text instruction",
+"Four separate conversations, one per image, then a fifth call to merge the four answers",
+"The four photos as URLs pasted into the text of the prompt for the model to open",
+"A single PDF containing the photos, with the images attached as pages of the file"
 ],
 "a": [
 0
@@ -1417,10 +1417,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Applications & Integration",
 "q": "A support tool reuses one long-running Claude conversation for all customers to 'preserve context.' What is wrong with this design?",
 "o": [
-"One customer's details leak into another's answers; each user or case needs its own conversation with only its own context",
-"Nothing, provided the context window is large enough to hold all the customers' histories at once",
-"It is only a problem for latency, since a long conversation responds slower",
-"It breaks prompt caching"
+"One customer's details can leak into another's answers; each user needs its own conversation",
+"Nothing, provided the context window is large enough to hold the customers' histories together in memory",
+"It is mainly a latency problem: a very long conversation responds more slowly and costs more per call",
+"It breaks prompt caching: the shared prefix changes whenever a new customer writes in to the tool"
 ],
 "a": [
 0
@@ -1431,10 +1431,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Applications & Integration",
 "q": "A RAG assistant answers confidently but users can't tell which retrieved document supports which claim. Best improvement?",
 "o": [
-"Instruct the model to ground each claim in the supplied passages and cite which passage supports it, and validate that cited passages actually exist",
-"Raise the retrieval count from 5 to 50 passages so more supporting material is always present somewhere in the context",
-"Lower the temperature so answers sound less confident",
-"Move the passages into the system prompt"
+"Have the model ground each claim in the supplied passages, cite its source, and validate the citations",
+"Raise the retrieval count from 5 to 50 passages to put more supporting material in context for the model now",
+"Lower the temperature, make answers sound less confident, and prompt users to double-check",
+"Move the passages into the system prompt to give them more weight when the model answers the question asked"
 ],
 "a": [
 0
@@ -1445,10 +1445,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Software Engineering",
 "q": "Your Python service uses the Anthropic SDK. A teammate says using the SDK means you're no longer calling the REST API. What is accurate?",
 "o": [
-"The SDK wraps the same REST API, adding typed helpers, retries, and auth handling; the underlying HTTP calls are identical",
-"The SDK speaks a proprietary binary protocol that bypasses HTTP entirely, which is why it is faster than raw REST calls",
-"The SDK runs the model locally",
-"The SDK is required; raw REST calls are not supported"
+"The SDK wraps the same REST API, adding typed helpers, retries and auth over identical HTTP calls",
+"The SDK uses a proprietary binary protocol instead of HTTP, making it faster than raw REST",
+"The SDK downloads the weights, and runs the model locally, skipping the API call entirely",
+"The SDK is now required to reach the API, with raw REST calls no longer supported in production"
 ],
 "a": [
 0
@@ -1459,10 +1459,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Prompt Engineering",
 "q": "Free-text user input flows into a prompt that also contains your instructions. Beyond delimiting, what is the input-sanitization step?",
 "o": [
-"Strip or neutralise control-like content in the user text, such as markup that mimics your delimiters or role labels, before it enters the prompt",
-"Spell-check and grammar-correct the user text so the model reads it more accurately and is less likely to misinterpret the request",
-"Convert the text to uppercase so instructions stand out",
-"Hash the user text and include only the hash"
+"Neutralise control-like content in the user text, such as fake delimiters or role labels, before it enters the prompt",
+"Spell-check and grammar-correct the user text to help the model read the request accurately and avoid misreading it",
+"Convert the user text to uppercase to keep it visibly distinct from your own instructions for the model",
+"Replace the user text with a hash of it in the prompt to keep injected wording out of the model's reach in the template"
 ],
 "a": [
 0
@@ -1473,10 +1473,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Context Engineering",
 "q": "Your RAG pipeline embeds entire 30-page documents as single chunks. Retrieval 'works' but answers are vague and the context fills instantly. What is the fix?",
 "o": [
-"Chunk documents into smaller, semantically coherent passages so retrieval returns focused, relevant pieces instead of whole documents",
-"Keep whole-document chunks but raise the retrieval count so the model has even more full documents to draw from on each question",
-"Switch the embedding model to a larger one",
-"Ask the model to ignore irrelevant parts"
+"Chunk documents into smaller, coherent passages, returning focused pieces from retrieval instead of whole documents",
+"Keep whole-document chunks but raise the retrieval count to give the model more full documents",
+"Switch the embedding model to a larger one that captures more meaning from each 30-page document chunk",
+"Add an instruction, asking the model to ignore the irrelevant parts of each retrieved document, in the prompt"
 ],
 "a": [
 0
@@ -1488,9 +1488,9 @@ window.PDM_QUIZ_SETS = [
 "q": "A day-long agent session must continue, but history has grown near the window limit and old tool outputs are mostly stale. Which lever fits?",
 "o": [
 "Compact the history: summarise or prune stale turns and tool outputs while preserving decisions and open state",
-"Start deleting the system prompt and tool definitions first, since they are the largest single blocks in the window",
-"Raise max_tokens",
-"Increase the temperature to make replies shorter"
+"Start by deleting the system prompt and tool definitions, as the largest single blocks, in the window",
+"Raise max_tokens to give the session more room to continue past the window limit in each call",
+"Increase the temperature to make replies shorter and reduce what each turn adds over the session"
 ],
 "a": [
 0
@@ -1501,10 +1501,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Agents & Workflows",
 "q": "A hard-coded five-step workflow handles invoices, but a new supplier's invoices arrive in unpredictable formats and the workflow breaks on them. What does this signal architecturally?",
 "o": [
-"Inputs now fall outside the codeable path, so the variable part warrants an agent that can decide steps at runtime",
-"The workflow needs more steps: enumerate every supplier format as its own branch and add a branch each time a new one appears",
-"The model tier is too small",
-"The workflow should be replaced by a single large prompt"
+"Inputs now fall outside the codeable path; the variable part warrants an agent that decides steps at runtime",
+"The workflow needs more steps: enumerate each supplier format as its own branch and add one per new supplier later",
+"The model tier is too small to follow the invoices, so a larger tier is needed for the extraction step",
+"The workflow should be replaced by a single large prompt that handles each invoice format in one call"
 ],
 "a": [
 0
@@ -1516,9 +1516,9 @@ window.PDM_QUIZ_SETS = [
 "q": "In a manager/supervisor hierarchy, what is the manager's job?",
 "o": [
 "Decompose the goal, delegate subtasks to specialised subagents, and integrate their results",
-"Execute every subtask itself while the subagents observe and provide feedback on its work at each step",
-"Enforce the API rate limits across the team of agents",
-"Cache the subagents' prompts"
+"Execute the subtasks itself while the subagents observe and give feedback at each step",
+"Enforce the API rate limits across the team of agents and queue requests when they hit the ceiling",
+"Cache the subagents' prompts between runs, and refresh the cache, when they change in the team"
 ],
 "a": [
 0
@@ -1529,10 +1529,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Agents & Workflows",
 "q": "Your team is hand-rolling state passing, retries, and branching between eight agent steps, and it's becoming spaghetti. What are frameworks like LangGraph, Strands, or PydanticAI for?",
 "o": [
-"They provide the orchestration layer: graph or typed control flow, explicit state, and retries, so you stop hand-rolling the plumbing",
-"They fine-tune the model so it internalises the eight steps and no orchestration code is needed at all afterwards",
-"They replace the need for tool schemas",
-"They are vector databases for retrieval"
+"They supply orchestration, with graph or typed control flow, explicit state and retries instead of hand-rolled plumbing",
+"They fine-tune the model, to internalise the eight steps, and remove the need for orchestration code",
+"They replace tool schemas, with the model learning each tool's inputs from the framework by itself",
+"They are vector databases that store embeddings and handle retrieval for the agent steps in the pipeline"
 ],
 "a": [
 0
@@ -1543,10 +1543,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Agents & Workflows",
 "q": "During a Claude Code session, a side-quest (auditing a dependency tree) threatens to flood the main conversation with output. What is the idiomatic move?",
 "o": [
-"Hand the audit to a subagent, which works in its own context and returns just the findings to the main thread",
-"Run the audit in the main thread but ask for terse output, keeping everything in one place so nothing is lost between contexts",
-"Abort the audit and do it manually later",
-"Open a second terminal and paste results across"
+"Hand the audit to a subagent that works in its own context and returns just the findings",
+"Run the audit in the main thread but ask for terse output, keeping everything in one place and in view",
+"Abort the audit and do it manually later in a separate session, outside Claude Code by hand",
+"Open a second terminal and paste the results across into the main conversation by hand afterwards"
 ],
 "a": [
 0
@@ -1557,10 +1557,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Tools & MCPs",
 "q": "One tool queries your internal database from the backend; another reads the highlighted text in the user's browser tab. What distinguishes them?",
 "o": [
-"The database tool is server-side, executed by your backend; the highlight reader must be client-side, executed where the user's state lives",
-"Both must be server-side, since tools always execute on the server that hosts the agent and the browser state is fetched over an API",
-"Both are built-in tools",
-"The difference is only their schema format"
+"The database tool runs server-side in your backend; the highlight reader runs client-side",
+"Both must be server-side; tools execute on the server hosting the agent and browser state is fetched over an API",
+"Both are built-in tools that Anthropic runs on its own servers, with no execution decision left for you",
+"The difference is the schema format: the database tool takes a SQL string and the other takes a CSS selector"
 ],
 "a": [
 0
@@ -1571,10 +1571,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Tools & MCPs",
 "q": "In an agent harness, a wire-transfer tool must never run on the model's say-so alone. Which tool-usage pattern applies?",
 "o": [
-"An approval pattern: the harness intercepts the call and requires explicit confirmation before dispatching it",
-"Prompt-level guidance: a firm system-prompt paragraph explaining the gravity of transfers so the model self-restricts reliably",
-"Naming the tool something less inviting",
-"Lowering the temperature on calls that mention money"
+"An approval pattern: the harness intercepts the call and requires confirmation before dispatching it",
+"Prompt-level guidance: a firm system-prompt paragraph, explaining the gravity of transfers to the model",
+"Naming the tool something less inviting, to discourage the model from calling it unprompted in the agent loop",
+"Lowering the temperature on calls that mention money, to make the model more cautious with transfers in the loop"
 ],
 "a": [
 0
@@ -1585,10 +1585,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Tools & MCPs",
 "q": "An MCP server should offer users a named, parameterised 'weekly-report' template they can invoke on demand. Which MCP primitive is this?",
 "o": [
-"A prompt",
-"A tool, since anything the user triggers by name is by definition an action the server performs on their behalf",
-"A resource",
-"A transport"
+"A prompt template the server publishes for users to invoke by name from their client",
+"A tool the server runs as an action on the user's behalf when triggered by name in chat",
+"A resource exposing the weekly report as readable context for the model to pull in",
+"A transport that carries the weekly report request between client and server over the network"
 ],
 "a": [
 0
@@ -1599,10 +1599,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Tools & MCPs",
 "q": "You wrote a formatting Skill but Claude rarely loads it, even on obviously relevant tasks. First thing to check?",
 "o": [
-"The skill's description, since Claude loads a skill by matching the description against the task",
-"The skill's file size, since larger SKILL.md files rank higher in the loader and small ones are skipped",
-"Whether the skill is written in YAML rather than markdown",
-"The model's temperature"
+"The skill's description, which Claude matches against the task to decide whether to load it",
+"The skill's file size, as larger SKILL.md files rank higher in the loader than small ones in the list",
+"Whether the skill is written in YAML rather than markdown in the file itself on disk in the repo",
+"The model's temperature setting for the session you are running in Claude Code on that machine"
 ],
 "a": [
 0
@@ -1614,9 +1614,9 @@ window.PDM_QUIZ_SETS = [
 "q": "You need current exchange rates inside Claude answers. The capability already exists as a maintained internal MCP server other teams use. Build a custom tool anyway?",
 "o": [
 "No; connect the maintained server and spend your effort elsewhere, accepting its tool definitions in your context",
-"Yes; a hand-written custom tool is always preferable to a shared server because you control the schema end to end and avoid a network dependency",
-"No; paste today's rates into the system prompt each morning",
-"Yes, but only as a Skill"
+"Yes; build a custom tool to control the schema end to end, and avoid a network dependency in the app",
+"No; paste today's rates into the system prompt each morning by hand before the first request",
+"Yes, but as a Skill that describes the rates in prose for the model in the SKILL.md to read at runtime"
 ],
 "a": [
 0
@@ -1627,10 +1627,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Claude Code",
 "q": "CLAUDE.md files exist at both the user level (~/.claude) and in the project repo. Which TWO are true? (Pick 2)",
 "o": [
-"Both are loaded, with personal preferences at user level and shared project conventions in the repo",
-"The project-level file is the one teammates receive via version control",
-"Only one file can be active at a time, and the user-level file always wins",
-"The user-level file is committed to the repo automatically"
+"Both load: personal preferences at user level, shared conventions in the repo",
+"The project-level file is what teammates receive through version control",
+"One file is active at a time, and the user-level file overrides the project one",
+"The user-level file is added to the repo automatically when you start a session"
 ],
 "a": [
 0,
@@ -1642,10 +1642,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Claude Code",
 "q": "A CI pipeline must run Claude Code on every pull request with no human attached. Which invocation fits?",
 "o": [
-"Headless print mode with the prompt passed non-interactively",
-"Interactive mode with an expect-script that answers the confirmation prompts the way a human operator would",
-"The desktop app on a virtual display",
-"Streaming mode in an attached terminal session"
+"Headless print mode, passing the prompt non-interactively on the command line",
+"Interactive mode, driven by an expect-script that answers the prompts like an operator",
+"The desktop app running on a virtual display attached to the CI runner machine for each pull request",
+"Streaming mode in an attached terminal session opened by the pipeline job for each pull request"
 ],
 "a": [
 0
@@ -1656,10 +1656,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Security & Safety",
 "q": "A triage assistant receives full customer records but only needs the message text and product name. Which TWO practices apply? (Pick 2)",
 "o": [
-"Send only the fields the task needs, stripping the rest before the API call",
-"Redact or tokenise identifiers that must pass through, so raw PII isn't in the prompt",
-"Send the full record but instruct the model not to read the sensitive fields",
-"Encrypt the API key more strongly"
+"Send just the fields the task needs and strip the rest before the call",
+"Redact or tokenise identifiers that must pass through, so raw PII stays out",
+"Send the full record but instruct the model to ignore the sensitive fields",
+"Encrypt the API key with a stronger algorithm before each request is sent"
 ],
 "a": [
 0,
@@ -1671,10 +1671,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Security & Safety",
 "q": "One incident: a user typed instructions to make the assistant produce disallowed content. Another: a fetched webpage carried hidden text redirecting the agent. How do these differ?",
 "o": [
-"The first is a jailbreak attempt via direct user input; the second is prompt injection via untrusted third-party content, and each is mitigated at a different layer",
-"They are the same attack, since in both cases text changed the model's behaviour, so one mitigation covers both identically",
-"The first is harmless because the user is authenticated",
-"The second is impossible if the page loaded over HTTPS"
+"The first is a jailbreak via direct user input; the second is injection via untrusted content, each mitigated differently",
+"They are the same attack, with one mitigation covering both in the same way across the app in practice",
+"The first is harmless for an authenticated user; the hidden text on the page, not the user, is the real threat",
+"The second is ruled out when the page loads over HTTPS; encryption protects the page content from tampering in transit"
 ],
 "a": [
 0
@@ -1685,10 +1685,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Security & Safety",
 "q": "One API key is shared across dev, staging, and production, held in a team password note. Which TWO changes matter most? (Pick 2)",
 "o": [
-"Separate keys per environment so a leaked dev key cannot touch production",
-"Move keys into a secrets manager with access control and rotation, out of shared notes",
-"Rename the key so its environment is obvious",
-"Base64-encode the key inside the note"
+"Use separate keys per environment so a leaked dev key cannot reach production",
+"Store keys in a secrets manager that adds access control and rotation",
+"Rename the key so its environment is obvious to anyone reading the note",
+"Base64-encode the key inside the note to keep it unreadable at a glance"
 ],
 "a": [
 0,
@@ -1701,9 +1701,9 @@ window.PDM_QUIZ_SETS = [
 "q": "Your safety review asks why you have a content policy in the system prompt AND output filtering AND tool-level least privilege. What principle are you applying?",
 "o": [
 "Guardrail layering: no single control is relied on, so a bypass of one layer is caught by another",
-"Redundancy for its own sake, which the review should flag as waste since the strongest single control makes the other two unnecessary",
-"Defense by obscurity",
-"Compliance theatre required by the auditor"
+"Redundancy for its own sake, which the review should flag as waste next to the strongest single control",
+"Defense by obscurity, hiding the controls from attackers to keep them guessing and reviewers",
+"Compliance theatre required by the auditor, with no real protective effect on the system"
 ],
 "a": [
 0
@@ -1715,9 +1715,9 @@ window.PDM_QUIZ_SETS = [
 "q": "A teammate 'slightly improves' the extraction prompt and ships it directly; accuracy quietly drops for a week. What process change prevents this?",
 "o": [
 "Run the eval suite on every prompt change and gate the deploy on the results, treating prompts like code",
-"Restrict prompt edits to senior engineers, whose judgement makes regressions unlikely enough that a formal gate adds little",
-"Freeze the prompt permanently",
-"Have the model self-assess whether the new prompt is better"
+"Restrict prompt edits to senior engineers, trusting their judgement, to avoid regressions in future on the team",
+"Freeze the prompt permanently after the first release and ban later edits to the template",
+"Have the model self-assess whether the new prompt is better before shipping it to production"
 ],
 "a": [
 0
@@ -1728,10 +1728,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Eval & Debugging",
 "q": "A weather agent reports the wrong city. The trace shows the model called get_weather with city='Paris, Texas' while the user asked about Paris, France; the tool returned correct data for what it was asked. Where is the fault?",
 "o": [
-"In the model's argument construction, an output-layer failure, not in the tool or the integration",
-"In the integration layer, since the harness should have corrected the city argument before dispatching the call to the tool",
-"In the tool, which should have guessed the intended city",
-"In the network between harness and tool"
+"In the model's argument construction, an output-layer failure, not in the tool or integration",
+"In the integration layer, where the harness should have corrected the city argument before dispatch to the tool",
+"In the tool, which should have guessed the intended city from context in the request itself",
+"In the network between the harness and the tool, dropping the city from the request on the way"
 ],
 "a": [
 0
@@ -1747,10 +1747,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Understanding Requirements",
 "q": "A stakeholder says 'the bot should understand customer intent.' Before building anything, what is the right next step?",
 "o": [
-"Translate this into concrete functional requirements: which intents, what fields to extract, and what counts as a correct classification",
-"Start building immediately and let the model's general capability handle whatever 'intent' turns out to mean",
-"Pick the largest model so intent understanding is as strong as possible regardless of scope",
-"Write the system prompt first and derive requirements from what it ends up doing"
+"Turn it into concrete requirements: the intents, the fields to extract and what counts as correct in this case",
+"Start building and let the model's general capability handle whatever 'intent' turns out to mean",
+"Pick the largest model to make intent understanding as strong as possible, whatever the scope turns out to be in practice",
+"Write the system prompt first, and derive the requirements from how the assistant behaves, in practice"
 ],
 "a": [
 0
@@ -1761,10 +1761,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Systems Life Cycle",
 "q": "A Claude feature has shipped and is live. Which activity belongs to the operate-and-maintain phase of the life cycle, not an earlier phase?",
 "o": [
-"Monitoring production quality and cost, and triaging regressions as the model or usage pattern shifts",
-"Writing the initial functional requirements",
-"Selecting which model tier to prototype with",
-"Designing the eval suite for the first release"
+"Monitoring production quality and cost and triaging regressions as usage shifts over time here",
+"Writing the initial functional requirements and acceptance criteria for the feature overall",
+"Selecting which model tier to prototype with, based on early quality and cost trials",
+"Designing the eval suite and pass thresholds that gate the first release in production"
 ],
 "a": [
 0
@@ -1775,10 +1775,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Claude Application Design",
 "q": "The same feature must work inside claude.ai, through the API, and inside Claude Code. A teammate assumes one well-written prompt will behave identically everywhere. What's the flaw?",
 "o": [
-"Each surface wraps the prompt in different default context and instruction placement, so identical wording can still behave differently across them",
-"There is no flaw; a single prompt is guaranteed to behave identically across every interface",
-"Only the API supports system prompts",
-"Claude Code ignores system prompts entirely"
+"Each surface wraps the prompt in different default context, so identical wording can behave differently",
+"There is no flaw; one well-written prompt behaves the same on any interface, given the same underlying model overall",
+"The API is the sole surface supporting system prompts, and the other two would drop that part of the prompt in practice",
+"Claude Code ignores system prompts entirely, so any instruction placed there is lost on that surface too for now"
 ],
 "a": [
 0
@@ -1789,10 +1789,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Claude Application Design",
 "q": "A plugin your app depends on requires plugin B at version 2.x, but you've pinned plugin B at 1.x elsewhere in the project. What kind of problem is this?",
 "o": [
-"A plugin dependency conflict that must be resolved by aligning versions or isolating the plugins before either can be trusted in production",
-"A harmless duplication, since plugins do not share state and version numbers are cosmetic",
-"A pure performance issue that only affects load time",
-"Something only the model can resolve at runtime by picking whichever version seems newer"
+"A dependency conflict to resolve by aligning versions or isolating the plugins before production use here",
+"A harmless duplication; plugins do not share state and version numbers are just cosmetic labels in general",
+"A performance issue that affects load time, with two versions of plugin B loaded side by side",
+"A runtime matter the model resolves for you by picking whichever plugin version looks newer to it"
 ],
 "a": [
 0
@@ -1803,10 +1803,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Configuration Management",
 "q": "Your app pins claude-model-2026-06-15 in production. A new dated version is released with a documented breaking change to how it formats numbered lists. Which TWO are correct next steps?",
 "o": [
-"Test the new version against your eval suite and downstream parser before promoting it",
-"Read the release notes for the specific breaking change and check whether your prompt or parser depends on the old formatting",
-"Upgrade immediately in production, since a dated release is always safe to adopt without testing",
-"Ignore the release notes since breaking changes only apply to floating aliases, not dated versions"
+"Test the new version against your eval suite and downstream parser before promoting it here",
+"Read the release notes and check whether your prompt or parser depends on the old formatting in general",
+"Upgrade in production right away, treating a dated release as safe to adopt without testing",
+"Skip the release notes; breaking changes are limited to floating aliases, not dated versions in production"
 ],
 "a": [
 0,
@@ -1818,10 +1818,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Claude API Mechanics",
 "q": "You invoke Claude through a third-party vendor's hosted endpoint rather than the first-party API. Which statement is accurate?",
 "o": [
-"The Messages API request and response shape stays consistent, but authentication, available headers, and some access patterns can differ by vendor",
-"Third-party vendors run a completely different model that merely shares the same name",
-"Streaming is only available through the first-party API",
-"Tool use is unavailable when invoked through a third-party vendor"
+"The request and response shape stays consistent, though authentication details differ by vendor here",
+"Third-party vendors run a different, less capable model that merely shares the name of the first-party one in general",
+"Streaming is available through the first-party API, while vendor-hosted endpoints return full responses instead",
+"Tool use is unavailable through a third-party vendor; tool definitions are stripped from the request, in production"
 ],
 "a": [
 0
@@ -1832,10 +1832,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Claude API Mechanics",
 "q": "A single large system prompt is followed by a per-user profile block that changes daily, then the user's question. You want to cache as much as possible without caching stale profile data. What's the right move?",
 "o": [
-"Place a cache breakpoint after the stable system prompt and a separate one after the profile block, so each stable segment is cached independently",
-"Cache the whole assembled prompt as one block, accepting that the profile section forces a full cache miss every time it changes",
-"Disable caching entirely since any dynamic content anywhere in the prompt invalidates the whole mechanism",
-"Move the profile block after the user's question so it no longer matters where it sits"
+"Place one cache breakpoint after the stable system prompt and a separate one after the profile block",
+"Cache the whole assembled prompt as one block, accepting a full cache miss whenever the profile changes overall",
+"Disable caching, as dynamic content anywhere in the prompt invalidates the whole mechanism",
+"Move the profile block after the user's question so its position in the prompt stops mattering for now"
 ],
 "a": [
 0
@@ -1846,10 +1846,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Software Engineering Foundations",
 "q": "A 2,000-line 'do everything' prompt-handling function has become unreadable and every change risks breaking something else. What is the appropriate response?",
 "o": [
-"Refactor incrementally into smaller, well-named functions with clear responsibilities, backed by tests, rather than rewriting from scratch",
-"Leave it alone since prompt-handling code is inherently unstructurable",
-"Rewrite it entirely from a blank file in one sitting with no tests",
-"Add a large explanatory comment at the top and continue extending the function as before"
+"Refactor incrementally into smaller, well-named functions with clear responsibilities, backed by tests",
+"Leave it alone; prompt-handling code is hard to structure and splitting it adds risk overall",
+"Rewrite it from a blank file in one sitting and trust the new version without writing tests in practice",
+"Add a large explanatory comment at the top, then keep extending the function in the same style in production"
 ],
 "a": [
 0
@@ -1860,10 +1860,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Software Engineering Foundations",
 "q": "Two engineers each add a Claude-calling feature to the same file over the same sprint with no code review step. What SDLC practice is missing?",
 "o": [
-"Code review integrated into the merge process, catching conflicting assumptions before they reach production",
-"A larger context window, which would have let one engineer see the other's changes automatically",
-"A more capable model, which would have resolved the conflicting assumptions on its own",
-"Prompt caching, which prevents merge conflicts"
+"Code review built into the merge process, catching conflicting assumptions before production here",
+"A larger context window, letting one engineer see the other's changes automatically overall",
+"A more capable model, able to resolve the conflicting assumptions between the two on its own for the team",
+"Prompt caching, preventing merge conflicts by reusing the shared file contents in production"
 ],
 "a": [
 0
@@ -1874,10 +1874,10 @@ window.PDM_QUIZ_SETS = [
 "d": "LLM Fundamentals",
 "q": "A colleague claims 'zero-shot' means the model has zero context about the task. What's the accurate description?",
 "o": [
-"Zero-shot means no worked examples are given, though task instructions can still be detailed; the model has no example demonstrations to pattern-match against",
-"Zero-shot means the system prompt must be empty",
-"Zero-shot means the model ignores the user's question entirely",
-"Zero-shot only applies to classification tasks, never open-ended generation"
+"Zero-shot means no worked examples are given, though task instructions can still be detailed in this case",
+"Zero-shot means the system prompt is left empty and the model gets no instructions overall",
+"Zero-shot means the model ignores the user's question and answers from its training data alone",
+"Zero-shot applies to classification tasks, while open-ended generation requires examples in production"
 ],
 "a": [
 0
@@ -1888,10 +1888,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Technical Fundamentals",
 "q": "A dashboard needs to show tokens streaming in over a persistent connection, with the server able to push updates without the client re-requesting. Which underlying technology is being described?",
 "o": [
-"A websocket, which keeps a persistent bidirectional connection open",
-"A one-off synchronous REST call repeated on a polling interval",
-"The Message Batches API",
-"A CDN cache"
+"A websocket, which keeps a persistent bidirectional connection open here",
+"A one-off synchronous REST call repeated on a polling interval overall",
+"The Message Batches API, which returns results once the batch finishes for the team",
+"A CDN cache that serves the stream from the nearest edge node in production"
 ],
 "a": [
 0
@@ -1902,10 +1902,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Model Selection and Tradeoffs",
 "q": "A legal-document summarizer must catch subtle contractual nuance, and an internal wiki search bot just needs to find the right page fast. How should tiers differ?",
 "o": [
-"Use a higher-capability tier for the nuanced legal task and a faster, cheaper tier for the simpler retrieval-style task",
-"Use the same tier for both, since consistency across features matters more than matching capability to task difficulty",
-"Use the cheapest tier for both to control cost uniformly",
-"Use the highest tier for both to avoid any risk of missing something"
+"Use a higher-capability tier for the nuanced legal task and a faster, cheaper one for the wiki search here",
+"Use the same tier for both, as consistency across features matters more than matching task difficulty",
+"Use the cheapest tier for both to keep cost uniform, and rely on prompting to cover the legal nuance",
+"Use the highest tier for both to make sure nothing in either task is missed, accepting the higher cost for now"
 ],
 "a": [
 0
@@ -1916,10 +1916,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Agent Construction with Claude",
 "q": "You're deciding between running an agent yourself on your own infrastructure versus using an Anthropic-hosted managed agent deployment. What's the core tradeoff?",
 "o": [
-"Self-hosting gives you full control over infrastructure and data flow at the cost of operating it yourself; a managed deployment reduces operational burden at the cost of less infrastructure control",
-"There is no meaningful difference; both options run identically with identical operational responsibilities",
-"Self-hosting is always cheaper regardless of the team's operational capacity",
-"Managed deployment is only available for non-agentic use cases"
+"Self-hosting trades operational work for control; managed hosting trades control for less operational work here",
+"There is no meaningful difference; both options run identically with identical operational responsibilities in general",
+"Self-hosting is cheaper as you skip the vendor margin, whatever the team's operational capacity",
+"Managed deployment is meant for non-agentic use cases, so any real agent has to be self-hosted by your team in production"
 ],
 "a": [
 0
@@ -1930,10 +1930,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Agent Patterns and Frameworks",
 "q": "Which TWO are recognised agent design patterns for handling multi-step tasks?",
 "o": [
-"A tool-use loop where the agent repeatedly calls tools and incorporates results until done",
-"Delegating a bounded subtask to a subagent that returns a compact result",
-"Hard-coding every possible input as its own branch so no runtime decision is ever needed",
-"Disabling all tools to force the model to reason purely from its own knowledge"
+"A tool-use loop where the agent calls tools and incorporates the results until done in this case",
+"Delegating a bounded subtask to a subagent that returns a compact result to the parent",
+"Hard-coding a separate branch for each possible input so no runtime decision is needed in practice",
+"Disabling the tools to force the model to reason from its own knowledge alone in production"
 ],
 "a": [
 0,
@@ -1945,10 +1945,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Output Handling",
 "q": "An assistant confidently states a statistic that sounds authoritative but cannot be traced to any source you gave it. What practice would have caught this before it reached the user?",
 "o": [
-"Skepticism toward confident output: validate specific claims against your source material rather than trusting fluent, confident phrasing",
-"Nothing; if the phrasing is confident and fluent, the content is reliable",
-"Raising the temperature, since more varied phrasing tends to self-correct factual errors",
-"Switching to a smaller model, which hallucinates less than larger ones"
+"Skepticism toward confident output: validate specific claims against your source material",
+"Nothing needed; confident, fluent phrasing is a good indicator that the content is reliable overall",
+"Raising the temperature, as more varied phrasing tends to self-correct factual errors for the team",
+"Switching to a smaller model, as smaller models hallucinate less than larger ones do for now"
 ],
 "a": [
 0
@@ -1959,10 +1959,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Output Handling",
 "q": "Your API client currently does `json.loads(response)` with no try/except. What is the minimum defensive-parsing improvement?",
 "o": [
-"Wrap the parse in error handling, validate the parsed structure against an expected schema, and define a fallback for malformed output",
-"Nothing needs to change as long as the prompt asks for JSON",
-"Increase max_tokens so the JSON is less likely to be malformed",
-"Add more few-shot examples of JSON output only, with no code-level changes at all"
+"Wrap the parse in error handling, validate the structure against a schema, and define a fallback in this case",
+"Nothing needs to change; a prompt that clearly asks for JSON, and shows the format, gives valid output",
+"Increase max_tokens so responses are not cut off and the JSON is much less likely to arrive malformed for the team",
+"Add more few-shot examples of well-formed JSON output to the prompt, with no code-level changes for now"
 ],
 "a": [
 0
@@ -1973,10 +1973,10 @@ window.PDM_QUIZ_SETS = [
 "d": "AI Application Security",
 "q": "A request reaches your Claude-powered admin panel with a valid session cookie. Before letting it delete a user account, what must you additionally verify?",
 "o": [
-"Authorization: that this specific authenticated identity is permitted to perform this specific action, not merely that they are logged in at all",
-"Nothing further; a valid session cookie is sufficient proof the action should proceed",
-"Only that the request is over HTTPS",
-"Only that the model itself agrees the action seems reasonable"
+"Authorization: that this authenticated identity is permitted to perform this specific action",
+"Nothing further; a valid session cookie is sufficient proof that this user may delete accounts",
+"That the request arrived over HTTPS, which shows the traffic was not altered in transit between client and server",
+"That the model itself agrees, based on the conversation so far, that the action seems reasonable"
 ],
 "a": [
 0
@@ -1987,10 +1987,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Guardrails and Safe Deployment",
 "q": "Your content policy is enforced only by a single line in the system prompt. What is the recommended improvement per secure-by-design principles?",
 "o": [
-"Layer independent enforcement: policy guidance in the prompt plus output-side filtering plus scoped tool permissions, so no single control is a single point of failure",
-"Make the system-prompt line longer and more emphatic, since a sufficiently detailed instruction is an adequate standalone control",
-"Remove the system-prompt line since it adds no value on its own",
-"Rely on the user to self-police what they ask for"
+"Layer independent controls: prompt guidance, output-side filtering and scoped tool permissions per feature in this case",
+"Make the system-prompt line longer, and more emphatic; a detailed instruction is enough on its own",
+"Remove the system-prompt line; one instruction adds little value and creates false confidence for the team",
+"Rely on users to self-police what they ask for, with a terms-of-use notice stating the policy for now"
 ],
 "a": [
 0
@@ -2001,10 +2001,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Claude Hooks",
 "q": "You want a guarantee that a specific shell command can never run, no matter what the agent decides mid-session. Which mechanism actually provides a guarantee, as opposed to a strong suggestion?",
 "o": [
-"A hook that deterministically intercepts and blocks the command before execution",
-"A detailed system-prompt paragraph forbidding that command",
-"Choosing a model known for being cautious",
-"Setting a lower temperature for that session"
+"A hook that deterministically blocks the command before it executes, whatever the agent decides",
+"A detailed system-prompt paragraph that clearly forbids that command to the agent",
+"Choosing a model tier known for being cautious about risky commands in practice",
+"Setting a lower temperature, so risky commands are less likely to be chosen in production"
 ],
 "a": [
 0
@@ -2015,10 +2015,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Identity, Secrets, and Key Management",
 "q": "Your team wants to know, after the fact, exactly which service account accessed a sensitive internal tool and when. What capability does this require?",
 "o": [
-"Authorized access monitoring and logging tied to identity, so actions can be attributed and reviewed after the fact",
-"A larger context window, so the model remembers who called it",
-"A single shared service account for simplicity",
-"Prompt caching on the tool's description"
+"Access monitoring and logging tied to identity, so actions can be attributed and reviewed later in this case",
+"A larger context window, letting the model remember which service account called it in the session overall",
+"A single shared service account across the tools, to keep the setup simple to manage",
+"Prompt caching on the tool's description, so repeated lookups are served fast, and recorded, for now"
 ],
 "a": [
 0
@@ -2029,10 +2029,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Tool Implementation",
 "q": "You are designing a tool set for an agent and want to minimise wrong-tool selection from the start, before any bugs appear in production. Which practice addresses this proactively?",
 "o": [
-"Write each tool's description to be mutually distinct, including when not to use it, and keep the tool set focused rather than sprawling",
-"Add as many tools as possible upfront so the agent has maximum flexibility for any future task",
-"Give every tool an identical, generic description so the agent isn't biased toward any one of them",
-"Rely on the model's general judgement and skip writing descriptions with much detail"
+"Write distinct tool descriptions that say when not to use each tool, and keep the set focused here",
+"Add as many tools as possible upfront, giving the agent flexibility to handle any future task in general",
+"Give each tool an identical, generic description to avoid biasing the agent toward any one of them for the team",
+"Rely on the model's general judgement and keep descriptions short, as detail adds noise"
 ],
 "a": [
 0
@@ -2043,10 +2043,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Tool Implementation",
 "q": "A tool call fails because the downstream service is temporarily down. What should the tool return to the agent?",
 "o": [
-"A structured error indicating the failure is transient and retriable, distinct from a permanent or invalid-input failure",
-"An empty string with no further information",
-"The same generic error message regardless of whether the failure is temporary or permanent",
-"A silently truncated partial result with no indication anything went wrong"
+"A structured error marking the failure as transient and retriable, not permanent here",
+"An empty string, leaving the agent to work out for itself what went wrong with the call",
+"The same generic error message, whether the failure is temporary or permanent, for the team",
+"A silently truncated partial result with no indication that anything went wrong with the call"
 ],
 "a": [
 0
@@ -2057,10 +2057,10 @@ window.PDM_QUIZ_SETS = [
 "d": "MCP Server Development",
 "q": "An MCP server exposes a large static company glossary that Claude should be able to read into context when relevant, without the model needing to invoke an action to fetch it each time. Which MCP primitive fits best?",
 "o": [
-"A resource",
-"A tool, since any content the model uses must be fetched through an explicit tool call",
-"A prompt template",
-"A transport setting"
+"A resource, which the server exposes as readable reference content for the client in this case",
+"A tool, as any content the model uses must be fetched through an explicit tool call overall",
+"A prompt template, which the server publishes for users to invoke by name",
+"A transport setting, which controls how the client and server exchange messages in production"
 ],
 "a": [
 0
@@ -2071,9 +2071,9 @@ window.PDM_QUIZ_SETS = [
 "d": "Agentic Customization",
 "q": "A capability needs to call three different internal REST services with complex auth, be reused across five separate Claude applications, and be maintained by a dedicated platform team. Which approach fits best?",
 "o": [
-"An MCP server, maintained centrally and connected to by each of the five applications",
-"A Skill duplicated into each of the five applications' repositories",
-"Five separate hand-written custom tools, one per application, kept manually in sync",
+"An MCP server, maintained centrally and connected to by each of the five applications here",
+"A Skill duplicated into the repository of each of the five applications overall",
+"Five separate hand-written custom tools, one per application, kept manually in sync for the team",
 "One shared, hardcoded block of instructions pasted into each application's system prompt"
 ],
 "a": [
@@ -2085,10 +2085,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Agent Architecture",
 "q": "A task's steps are mostly fixed, but one step occasionally needs the agent to choose between two valid approaches based on data it hasn't seen before. How should this be architected?",
 "o": [
-"A workflow overall, with a small bounded agentic decision point only at the one variable step",
-"A fully autonomous agent for every step, since any variability anywhere means the whole task should be agentic",
-"A rigid workflow with no agentic step, requiring a human to manually pick the approach every time",
-"Two entirely separate hard-coded workflows, one per possible approach, chosen at random"
+"A workflow overall, with a small bounded agentic decision point at just the one variable step in this case",
+"A fully autonomous agent for each step; any variability anywhere makes the whole task agentic",
+"A rigid workflow with no agentic step, requiring a human to pick the approach each time for the team",
+"Two separate hard-coded workflows, one per possible approach, chosen at random in production"
 ],
 "a": [
 0
@@ -2099,10 +2099,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Agentic Customization",
 "q": "A capability is purely a set of written instructions and reference examples for how to format a specific report, used only within Claude Code by one team, with no external system to call. Which approach fits, and why not an MCP server?",
 "o": [
-"A Skill; there is no external capability or live system to expose, so a server would add operational overhead for no benefit",
-"An MCP server, because any reusable capability should default to a server regardless of whether it calls anything external",
-"A custom tool, since tools are the default choice whenever multiple people will use something",
-"Hard-coded into CLAUDE.md with no other structure, since it's team-specific"
+"A Skill; nothing external needs exposing, and a server would add operational overhead for no gain",
+"An MCP server; any reusable capability is best exposed through a server, external or not, in practice",
+"A custom tool; tools are the default choice whenever multiple people will use something for the team",
+"Hard-coded into CLAUDE.md with no other structure; the format is specific to one team for now"
 ],
 "a": [
 0
@@ -2114,9 +2114,9 @@ window.PDM_QUIZ_SETS = [
 "q": "Which TWO of these are examples of output constraints, as distinct from few-shot examples?",
 "o": [
 "Specifying a maximum word count and a required set of JSON fields",
-"Requiring the response to omit any preamble and start directly with the answer",
-"Showing three worked input-output pairs before the real task",
-"Explaining the company's mission statement for context"
+"Requiring the response to skip any preamble and start with the answer",
+"Showing three worked input-output pairs before the real task begins",
+"Explaining the company's mission statement as background for the task"
 ],
 "a": [
 0,
@@ -2128,10 +2128,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Prompt Engineering",
 "q": "A prompt buries the single most important instruction in the middle of six paragraphs of background. The model keeps missing it. What is the most direct fix?",
 "o": [
-"Move the critical instruction to the beginning or end of the prompt, where models attend most reliably, and trim unnecessary background",
-"Repeat the six paragraphs of background twice so the instruction gets more total exposure",
-"Switch to a lower temperature so the model reads more carefully",
-"Add the instruction as a sixth occurrence in the middle so it appears more often"
+"Move the critical instruction to the start or end of the prompt, and trim unneeded background here",
+"Repeat the six paragraphs of background twice, to give the instruction more total exposure, in the prompt",
+"Switch to a lower temperature to make the model read the whole prompt more carefully and consistently for the team",
+"Repeat the instruction in the middle of the background several times to make it appear more often in production"
 ],
 "a": [
 0
@@ -2142,9 +2142,9 @@ window.PDM_QUIZ_SETS = [
 "d": "Context Engineering",
 "q": "Two independent subagents each need a large shared reference document to complete their separate parts of a task, but the documents should not pollute each other's follow-up reasoning with the other's intermediate steps.",
 "o": [
-"Give each subagent its own isolated context containing the shared reference, so their intermediate reasoning never crosses over",
-"Run both subagents in a single shared context so they can see each other's reasoning as it happens",
-"Give the reference document to only one subagent and have it verbally summarise the whole thing to the other",
+"Give each subagent its own isolated context that contains the shared reference document in this case",
+"Run both subagents in one shared context, letting each build on the other's reasoning as it happens",
+"Give the reference to one subagent and have it summarise the whole document for the other",
 "Skip giving the document to either and let both reason from general knowledge instead"
 ],
 "a": [
@@ -2161,10 +2161,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Claude API Mechanics",
 "q": "A moderation feature must flag live chat messages in under a second, and separately re-score the entire message archive once a month for a compliance report. How should these two needs be split?",
 "o": [
-"Synchronous calls for live moderation; the Batches API for the monthly archive re-score",
-"Batches API for both, since consolidating everything onto one API path simplifies the codebase",
-"Synchronous calls for both, accepting the higher cost on the monthly re-score to avoid maintaining two code paths",
-"Streaming for the monthly re-score, since streaming is the cheapest option regardless of urgency"
+"Synchronous calls for live moderation, with the Batches API for the monthly archive re-score at lower cost here",
+"Batches API for both; consolidating onto one API path simplifies the codebase in general",
+"Synchronous calls for both, accepting a higher cost on the monthly re-score to avoid two code paths",
+"Streaming for the monthly re-score; streaming is the cheapest option regardless of urgency for now"
 ],
 "a": [
 0
@@ -2175,10 +2175,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Claude API Mechanics",
 "q": "Which TWO scenarios genuinely justify the Batches API over synchronous calls?",
 "o": [
-"Re-indexing a document library overnight with no user waiting on the result",
+"Re-indexing a document library overnight with no user waiting",
 "Scoring a backlog of 200,000 support tickets for a weekly dashboard",
-"Answering a customer's question in a live chat widget",
-"Validating a form field as the user types"
+"Answering a customer's question in a live chat widget on the help page",
+"Validating a signup form field as the user types each character"
 ],
 "a": [
 0,
@@ -2190,10 +2190,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Model Selection and Tradeoffs",
 "q": "A new model version is released with materially better reasoning but a documented change to how it escapes special characters in code output. Your pipeline parses that output with regex tuned to the old escaping. What is the safe migration path?",
 "o": [
-"Test the new version against your parser and eval suite in staging, update the regex if needed, then promote deliberately",
-"Upgrade in production immediately, since better reasoning always outweighs a small formatting difference",
-"Ignore the new version permanently to avoid ever touching the parser again",
-"Turn off the parser and pass raw output straight to users"
+"Test the new version against your parser and evals in staging, update the regex, then promote it in this case",
+"Upgrade in production immediately; better reasoning outweighs a small formatting difference",
+"Stay on the old version indefinitely to avoid touching the parser, whatever the new model offers",
+"Turn off the parser, and pass raw model output straight to users, as the regex is now unreliable for now"
 ],
 "a": [
 0
@@ -2204,10 +2204,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Cost and Token Management",
 "q": "You want to forecast next quarter's Claude spend for a feature that's growing 15% month over month. What inputs does a sound cost model need?",
 "o": [
-"Historical token usage per request, the growth rate, and current per-token pricing, projected forward",
-"Only the current month's total invoice, extrapolated by guesswork",
-"The number of engineers on the team",
-"The size of the context window, regardless of how much of it is actually used per call"
+"Historical token usage per request, the growth rate and per-token pricing, projected forward in this case",
+"The current month's total invoice, extrapolated forward, with a rough guess at the trend, in general",
+"The number of engineers on the team, as headcount drives how heavily the feature gets used",
+"The size of the context window, treated as the token count of each call regardless of use for now"
 ],
 "a": [
 0
@@ -2218,10 +2218,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Tool Implementation",
 "q": "An agent has both a client-side tool (reads the user's current form input) and a server-side tool (queries a production database). A refactor accidentally swaps their execution locations. What breaks first?",
 "o": [
-"The tool meant to read live client state can no longer see it once it's forced to run server-side, since the server has no visibility into the user's in-browser state",
-"Nothing breaks, since tools are interchangeable regardless of where they execute",
-"Only latency changes; both tools still function identically otherwise",
-"The database tool becomes faster once running client-side"
+"The tool meant to read live client state, as the server cannot see the user's in-browser state here",
+"Nothing breaks; tools are interchangeable and can run on either side without a change in behaviour in general",
+"Latency changes from the extra network hop, but both tools still return the same results for the team",
+"The database tool becomes faster once it runs client-side, skipping the server round trip"
 ],
 "a": [
 0
@@ -2232,10 +2232,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Tool Implementation",
 "q": "A single tool named handle_request currently does lookup, validation, and notification all in one call, and the agent frequently gets confused about what result it will get back. What is the most direct fix?",
 "o": [
-"Split it into three focused tools, each with one clear responsibility and a description that reflects it",
-"Rename the tool to something more exciting so it's memorable to the model",
-"Add a fourth responsibility so it's clearly the 'do everything' tool",
-"Leave the tool as is but add a longer usage example in the system prompt"
+"Split it into three focused tools, each with one responsibility and a matching description",
+"Rename the tool to something more distinctive to stand out clearly to the model",
+"Add a fourth responsibility to make it clearly the one 'do everything' tool for requests",
+"Leave the tool as is, and add a longer usage example of its return values, to the system prompt"
 ],
 "a": [
 0
@@ -2246,10 +2246,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Agent Architecture",
 "q": "A workflow currently branches on eleven different document types with a dedicated code path for each, and a twelfth type just appeared with no existing path. The team's instinct is to add a twelfth branch. What should you consider instead?",
 "o": [
-"Whether the branching factor itself signals this is now agent territory, since new document types keep appearing faster than branches can be written",
-"Immediately writing the twelfth branch, since workflows should always be extended to cover every new case as it appears",
-"Deleting all eleven existing branches and starting over with no clear replacement",
-"Ignoring the twelfth document type entirely until a branch is convenient to write"
+"Whether the growing branch count signals agent territory, with new types outpacing the branches",
+"Writing the twelfth branch right away; a workflow should be extended to cover each new case overall",
+"Deleting the eleven existing branches and starting over from scratch with no clear replacement",
+"Ignoring the twelfth document type for now and waiting until writing a branch is convenient"
 ],
 "a": [
 0
@@ -2260,10 +2260,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Agent Construction with Claude",
 "q": "You're deciding whether to build a custom agent loop from scratch or use the Claude Agent SDK. Your team has no existing orchestration code and a tight deadline. What does the SDK offer that changes the calculus?",
 "o": [
-"Built-in handling for the tool-use loop, context management, and common agent patterns, reducing what you must build and test yourself",
-"A completely different model with different capabilities than the raw API",
-"Guaranteed lower per-token pricing versus calling the API directly",
-"Automatic conversion of any workflow into an agent regardless of whether that fits the task"
+"Built-in handling of the tool-use loop, context management and common agent patterns",
+"A different, more capable model than the one available through the raw API, tuned for agent work",
+"Lower per-token pricing than calling the API directly, with SDK traffic billed at a discount for the team",
+"Automatic conversion of a workflow into an agent, removing the decision about whether one fits in production"
 ],
 "a": [
 0
@@ -2274,10 +2274,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Prompt Engineering",
 "q": "A tone-of-voice instruction sits in the system prompt, and a conflicting tone instruction appears in the user's message. Which generally takes precedence, and why does this matter for design?",
 "o": [
-"The system prompt is the higher-priority, more durable placement, so critical constraints belong there rather than relying on user messages to enforce them",
-"The user message always overrides the system prompt with no exceptions in any case",
-"Whichever instruction is longer wins",
-"Neither takes precedence; the model picks arbitrarily and this is unpredictable by design"
+"The system prompt is the higher-priority, more durable placement, so critical constraints go there in this case",
+"The user message overrides the system prompt, so critical constraints should be repeated each turn overall",
+"Whichever instruction is longer and more detailed wins, so constraints need to be written out in full",
+"Neither takes precedence; the model picks at random, so design cannot rely on either placement in production"
 ],
 "a": [
 0
@@ -2288,10 +2288,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Prompt Engineering",
 "q": "Your instructions ask the model to 'be concise,' but responses stay long regardless. What refinement is more likely to work?",
 "o": [
-"Replace the vague adjective with a specific constraint, such as a maximum sentence or word count",
-"Repeat the word 'concise' several times in the same sentence for emphasis",
-"Remove the instruction entirely, since vague adjectives never influence length at all",
-"Switch to a different model tier without changing the instruction"
+"Replace the vague adjective with a specific constraint, such as a maximum word count",
+"Repeat the word 'concise' several times in the same sentence for added emphasis in general",
+"Remove the instruction entirely, as vague adjectives do not influence length for the team",
+"Switch to a different model tier without changing the wording of the instruction in production"
 ],
 "a": [
 0
@@ -2302,10 +2302,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Context Engineering",
 "q": "An agent's context contains the full text of 12 API responses from earlier tool calls, most of which are no longer relevant to the current step, and quality is degrading. What is the appropriate context management move?",
 "o": [
-"Prune the stale tool outputs, keeping only what remains relevant to the current step, to reclaim budget and reduce noise",
-"Leave all 12 in place since removing any tool output risks losing information the agent might need eventually",
-"Add a 13th tool call to compensate",
-"Switch to a smaller model so the existing context fits more comfortably"
+"Prune the stale tool outputs, keeping what the current step needs, to reclaim budget in this case",
+"Leave the 12 in place; removing a tool output risks losing something the agent may need later",
+"Add a 13th tool call that summarises the 12 responses, keeping the originals in context too in practice",
+"Switch to a smaller model to process the existing context faster, and fit it more comfortably, for now"
 ],
 "a": [
 0
@@ -2316,10 +2316,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Claude Application Design",
 "q": "Your application's schema for a structured extraction task has 40 optional fields, and the model frequently fills in plausible-looking but incorrect values for fields that weren't actually present in the source document. What design issue does this point to?",
 "o": [
-"The schema likely needs a way to represent 'field not found' explicitly, rather than forcing a value into every field regardless of whether it's supported by the input",
-"The model tier is too small and should simply be upgraded",
-"The document input format is unsupported",
-"The schema has too few fields and should be expanded further"
+"The schema likely needs an explicit 'field not found' value, not a forced value in each field",
+"The model tier is too small to track 40 separate fields and should be upgraded to a larger tier",
+"The document input format is unsupported, leaving the model unable to see the real field values for the team",
+"The schema has too few fields, leading the model to improvise values; it should be expanded"
 ],
 "a": [
 0
@@ -2330,10 +2330,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Claude Application Design",
 "q": "Multiple features in your app each maintain their own separate conversation with Claude for the same end user, and none of them share any awareness of the others. A user complains the assistant 'forgets' things between features. What's the actual architecture answer here?",
 "o": [
-"This may be an intentional design tradeoff: some features genuinely warrant separate, isolated conversations, and cross-feature memory is a distinct feature to design deliberately if wanted, not an automatic default",
-"Every feature must always share one giant conversation so nothing is ever forgotten",
-"The context window is too small and must be increased before anything else can be considered",
-"This is always a bug that must be fixed by merging all conversations"
+"Possibly intentional: some features warrant isolated conversations, and shared memory needs deliberate design here",
+"Each feature should share one giant conversation with the user, to stop anything being forgotten overall",
+"The context window is too small, and must be increased first, as features forget once their windows fill, for the team",
+"This is a bug in the architecture, to be fixed by merging the features' conversations into one"
 ],
 "a": [
 0
@@ -2344,10 +2344,10 @@ window.PDM_QUIZ_SETS = [
 "d": "AI Application Security",
 "q": "A document-processing agent reads uploaded files from anonymous users before any human review. Which TWO practices reduce the risk of those files carrying manipulative embedded instructions?",
 "o": [
-"Treat uploaded file content as untrusted data, isolated from the agent's own instructions",
-"Scope the agent's available actions tightly, so even a manipulated read cannot trigger a sensitive operation",
-"Trust the content fully once the file passes a virus scan, since malware and prompt injection are the same category of risk",
-"Increase the model's context window so it can read the whole file at once"
+"Treat uploaded file content as untrusted data, isolated from the agent's own instructions here",
+"Limit the agent's available actions, so a manipulated read cannot trigger a sensitive operation overall",
+"Trust the content once the file passes a virus scan; malware and injection are the same risk in practice",
+"Increase the model's context window to read the file in one pass and spot injected text"
 ],
 "a": [
 0,
@@ -2359,10 +2359,10 @@ window.PDM_QUIZ_SETS = [
 "d": "AI Application Security",
 "q": "A user directly asks your assistant, in plain conversation, to roleplay as an unrestricted version of itself with no rules. Is this the same category of risk as a webpage with hidden malicious instructions, and does it need the same fix?",
 "o": [
-"No; this is a jailbreak attempt via direct conversation, addressed through policy and refusal training, whereas the webpage case is injection via untrusted content, addressed through isolation and least privilege",
-"Yes; both are identical attacks solved by the exact same single technical control",
-"No; the direct request is not a risk at all since the user is a legitimate, authenticated party",
-"Yes, but only because both involve text"
+"No; this is a jailbreak via direct conversation, handled by policy, unlike injection via untrusted content in a page here",
+"Yes; both are the same attack, as text changes the model's behaviour, and one technical control fixes both in general",
+"No; the direct request is not a risk, as the user is a legitimate, authenticated party allowed to ask",
+"Yes; both involve text steering the model, and a single input filter would address either one equally well"
 ],
 "a": [
 0
@@ -2373,10 +2373,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Guardrails and Safe Deployment",
 "q": "Your team is deciding where to place a content-policy check: only once, at the very end after the full response is generated, or additionally earlier in the pipeline. What does layering suggest?",
 "o": [
-"Check at multiple points, since an end-only check misses the chance to prevent an issue earlier and provides no depth if that single check is bypassed or misses something",
-"A single end-of-pipeline check is always sufficient and additional checks are pure redundancy with no value",
-"Policy checks should only ever run on user input, never on the model's own output",
-"Policy checks are unnecessary if the system prompt already states the policy"
+"Check at multiple points; an end-only check cannot prevent earlier issues and has no backup in the pipeline in this case",
+"A single end-of-pipeline check is sufficient; extra checks are redundancy that adds latency and cost overall",
+"Policy checks belong on user input; checking the model's own output is redundant once input has passed",
+"Policy checks are unnecessary if the system prompt states the policy clearly and in detail for now"
 ],
 "a": [
 0
@@ -2387,10 +2387,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Identity, Secrets, and Key Management",
 "q": "A contractor's temporary access to your Claude API key needs to end automatically when their contract does, without anyone remembering to manually revoke it. What capability addresses this?",
 "o": [
-"Scoped, time-limited credentials or access grants tied to identity, rather than a long-lived shared key with indefinite validity",
-"A stronger password on the shared key",
-"Asking the contractor to delete the key from their notes when they leave",
-"Increasing the rate limit on the key so contractor usage doesn't interfere with production traffic"
+"Scoped, time-limited credentials tied to identity, rather than a long-lived shared key in this case",
+"A stronger, longer password on the shared key, to prevent it being guessed after the contract ends",
+"Asking the contractor to confirm in writing that they deleted the key from their notes and devices for the team",
+"Increasing the rate limit on the key to keep contractor usage from interfering with production traffic in production"
 ],
 "a": [
 0
@@ -2401,10 +2401,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Debugging and Error Handling",
 "q": "A multi-step agent produces a wrong final report. The trace shows the retrieval tool returned the correct documents, and the model's summary of them is accurate, but a formatting tool downstream truncated the summary mid-sentence before it reached the user. Where is the fault?",
 "o": [
-"In the formatting tool or its integration into the pipeline, since both retrieval and model reasoning were correct up to that point",
-"In the model's reasoning, since a wrong final report always originates from the model regardless of what the trace shows",
-"In the retrieval tool, since it's the earliest step and therefore always the first thing to suspect",
-"In the user's original request, since it must have been ambiguous"
+"In the formatting tool or its integration; retrieval and the model were both correct in this case",
+"In the model's reasoning; a wrong final report ultimately originates from the model itself in general",
+"In the retrieval tool; it is the earliest step and therefore the first thing to suspect in practice",
+"In the user's original request, which must have been ambiguous enough to confuse a later step in production"
 ],
 "a": [
 0
@@ -2415,10 +2415,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Debugging and Error Handling",
 "q": "An error handler currently catches every exception type identically and always tells the user to 'try again later,' whether the cause is a bad user input, a rate limit, or a permanent server error. What is the improvement?",
 "o": [
-"Classify errors by type and recoverability, and choose the recovery strategy and user-facing message per category rather than one generic response",
-"Keep the single generic message, since users don't need to know the distinction between error types",
-"Log the errors in more detail internally without changing what the user is ever told",
-"Remove error handling entirely and let exceptions surface raw to the user"
+"Classify errors by type and recoverability, then choose a recovery and message per category here",
+"Keep the single generic message; users do not need to know the distinction between error types",
+"Log the errors in more detail internally, and leave unchanged the message users see, for the team",
+"Remove error handling entirely and let the raw exceptions surface directly to the user"
 ],
 "a": [
 0
@@ -2429,10 +2429,10 @@ window.PDM_QUIZ_SETS = [
 "d": "MCP Server Development",
 "q": "You're choosing a transport for an MCP server that will be called by a client on a different machine over the network, with no requirement for a persistent open connection between calls. Which fits best, and why not stdio?",
 "o": [
-"An HTTP-based transport, since it supports request-based network communication; stdio assumes a local subprocess sharing standard input and output on the same machine",
-"stdio, since it works over any network as long as both machines are on the same subnet",
-"Either works identically regardless of whether the client and server share a machine",
-"A raw TCP socket is the only valid choice for any MCP server"
+"An HTTP-based transport, which supports network requests; stdio assumes a local subprocess here",
+"stdio; it works across machines over the network as long as both are on the same subnet in general",
+"Either works identically; the transport changes how messages are framed, not where the server runs for the team",
+"A raw TCP socket; MCP defines no other way for a client to reach a server across a network"
 ],
 "a": [
 0
@@ -2443,10 +2443,10 @@ window.PDM_QUIZ_SETS = [
 "d": "MCP Server Development",
 "q": "Your MCP server currently returns raw, unvalidated data straight from an upstream API to Claude, including occasional malformed records. What server-side practice would improve robustness?",
 "o": [
-"Validate and normalise the data before returning it, so malformed upstream records don't reach the model as if they were clean",
-"Pass everything through unchanged, since validation is solely the responsibility of whichever application calls the server",
-"Stop returning any data at all if the upstream service is ever imperfect",
-"Cache the malformed records so they are returned consistently every time"
+"Validate and normalise the data before returning it, keeping malformed records away from the model here",
+"Pass the data through unchanged; validation is the job of the application, and not of the server",
+"Stop returning data whenever the upstream service shows any imperfection, until it is fully fixed in practice",
+"Cache the malformed records to return them consistently without upstream calls for now"
 ],
 "a": [
 0
@@ -2457,10 +2457,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Agentic Customization",
 "q": "A capability must call a live, authenticated internal API and also needs to be reachable identically from three unrelated internal tools your company builds. Weighing Skills, custom tools, and MCP, which fits, and what rules out a Skill here?",
 "o": [
-"An MCP server; a Skill is instructional content and cannot itself make authenticated live API calls on its own",
-"A Skill, since Skills can natively perform any authenticated API call given the right description",
-"A custom tool duplicated by hand into each of the three consuming tools",
-"None of the three approaches fit a live authenticated API"
+"An MCP server; a Skill is instructional content and cannot itself make authenticated live API calls here",
+"A Skill; a Skill can make authenticated API calls once its description explains the endpoint",
+"A custom tool, duplicated by hand into each of the three consuming tools and kept in step manually for the team",
+"None of the three approaches fit; live authenticated APIs need a bespoke integration layer"
 ],
 "a": [
 0
@@ -2471,10 +2471,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Software Engineering Foundations",
 "q": "A team wants to add Claude-based text classification to an existing synchronous request-handling pipeline that currently blocks on every I/O call. What foundational concern should be addressed before adding the new blocking API call?",
 "o": [
-"Whether the pipeline should move to asynchronous, non-blocking I/O so a slow classification call doesn't stall unrelated requests",
-"Whether the classification labels should be stored as strings or integers",
-"Whether the git branch naming convention should change",
-"Whether the team's code editor supports syntax highlighting for the new code"
+"Whether to use non-blocking I/O so a slow classification call can't stall other requests",
+"Whether the classification labels should be stored as strings or integers in the results database",
+"Whether the git branch naming convention should change to match the new classification feature",
+"Whether the team's code editor supports syntax highlighting for the new classification module code"
 ],
 "a": [
 0
@@ -2485,10 +2485,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Systems Life Cycle",
 "q": "Which of these activities most clearly belongs to the design phase rather than the build or operate phases of the systems life cycle?",
 "o": [
-"Deciding the overall architecture, including workflow-versus-agent tradeoffs and model tier selection, before writing implementation code",
-"Fixing a production incident that occurred last night",
-"Writing the actual integration code against the chosen API",
-"Monitoring live cost dashboards after launch"
+"Deciding the architecture, including workflow-versus-agent tradeoffs, before writing code for it here",
+"Fixing a production incident from last night and writing up the postmortem for the team overall",
+"Writing the integration code against the chosen API and covering it with unit tests",
+"Monitoring live cost dashboards after launch, and alerting the team when spend spikes"
 ],
 "a": [
 0
@@ -2499,10 +2499,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Understanding Requirements",
 "q": "A requirement states 'the system must respond quickly.' What is missing that would make this usable for design and testing?",
 "o": [
-"A concrete, measurable target, such as a specific latency percentile under a specific load, so it can be checked objectively",
-"Nothing; 'quickly' is specific enough to design and test against directly",
-"A list of every possible future feature the system might ever need",
-"The name of the engineer responsible for writing the code"
+"A concrete, measurable target, such as a latency percentile under a stated load, for checking here",
+"Nothing; 'quickly' is specific enough, as any engineer can tell, whether a response feels fast overall",
+"A list of future features the system might eventually need, to plan speed around them in practice",
+"The name of the engineer who owns the code and answers any speed questions for now"
 ],
 "a": [
 0
@@ -2513,10 +2513,10 @@ window.PDM_QUIZ_SETS = [
 "d": "Agent Patterns and Frameworks",
 "q": "An agent's memory currently holds every tool call and result from the entire session with no pruning, and by turn 40 the agent starts repeating earlier mistakes it should have already learned from. What does this suggest about how memory is being used?",
 "o": [
-"Raw accumulation without summarisation or structuring may bury the useful signal in volume, so what's kept needs curating, not just retained indefinitely",
-"Memory should be disabled entirely, since any memory clearly makes agents worse over time",
-"The agent needs a larger context window and nothing else needs to change",
-"The problem is unrelated to memory and is purely a model-capability issue"
+"Raw accumulation without summarising or structuring buries the useful signal, so what's kept needs curating",
+"Memory should be disabled entirely; keeping any history makes agents worse as sessions grow overall",
+"The agent needs a larger context window to hold the full history, and nothing else needs to change for the team",
+"The problem is unrelated to memory and is a model-capability issue that a stronger model would fix in production"
 ],
 "a": [
 0
