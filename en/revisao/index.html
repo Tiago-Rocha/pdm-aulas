@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review for test 2 · PDM</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2430;--mut:#667085;--line:#e3e6eb;--ok:#13804a;--okbg:#e5f5ec;--bad:#c22f2f;--badbg:#fbe9e9;--acc:#2f5bd3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-bottom:1px solid var(--line);background:var(--card)}
+header h1{font-size:19px;margin:0}
+header a{color:var(--mut);font-size:14px}
+main{max-width:1180px;margin:0 auto;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:start}
+@media (max-width:860px){main{grid-template-columns:1fr;padding:14px}.card{padding:18px}.q{font-size:19px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+.meta{color:var(--mut);font-size:14px;margin:0 0 8px}
+.q{font-size:21px;font-weight:600;margin:0 0 18px}
+.ops{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ops button{width:100%;text-align:left;font:inherit;padding:13px 15px;border:1.5px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;display:flex;gap:12px;color:inherit}
+.ops button:hover:not(:disabled){border-color:var(--acc)}
+.ops button b{min-width:20px}
+.ops button:disabled{cursor:default}
+.ops .ok{border-color:var(--ok);background:var(--okbg)}
+.ops .bad{border-color:var(--bad);background:var(--badbg)}
+.fb{margin:18px 0 0;padding:14px 16px;border-radius:10px;background:#f1f3f6}
+.fb strong.ok{color:var(--ok)} .fb strong.bad{color:var(--bad)}
+.acoes{margin-top:18px;display:flex;justify-content:flex-end}
+.btn{font:inherit;font-weight:600;padding:11px 20px;border-radius:10px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+.btn.sec{background:#eef1f6;color:var(--ink)}
+input{font:inherit;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;width:100%;max-width:320px;margin:0 10px 10px 0}
+#mapa h2{font-size:17px;margin:0}
+#mapa .meta{margin-bottom:14px}
+.area{margin:0 0 11px}
+.area .lin{display:flex;justify-content:space-between;font-size:14.5px;gap:8px}
+.area .lin span:last-child{color:var(--mut);white-space:nowrap}
+.barra{height:9px;border-radius:5px;background:#eceff3;overflow:hidden;margin-top:4px}
+.barra i{display:block;height:100%;border-radius:5px}
+.prog{height:5px;background:#eceff3;border-radius:3px;margin:0 0 18px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc)}
+.fim h2{margin:0 0 4px;font-size:26px}
+.estuda{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.estuda span{padding:7px 12px;border-radius:999px;font-weight:600;font-size:15px}
+.err{border-top:1px solid var(--line);padding:14px 0}
+.err p{margin:4px 0}
+.err .t{color:var(--mut);font-size:14px}
+.aviso{color:var(--mut);font-size:13px;margin-top:10px}
+</style>
+</head>
+<body>
+<header><h1>Review for test 2</h1><a href="../../revisao/">Português</a></header>
+<main>
+  <section id="palco" class="card"></section>
+  <aside id="mapa" class="card"></aside>
+</main>
+<script>
+const D = {"sala": "rev-teste2", "lang": "en", "areas": [{"id": "localizacao", "nome": "Location"}, {"id": "fora-do-ecra", "nome": "Off screen"}, {"id": "hardware", "nome": "Hardware"}, {"id": "observabilidade", "nome": "Observability"}, {"id": "testes-e-ci", "nome": "Testing and CI"}, {"id": "postmortems", "nome": "Postmortems"}, {"id": "assinar-e-distribuir", "nome": "Signing and distribution"}, {"id": "channels-e-ci-cd", "nome": "Channels and CI/CD"}, {"id": "lojas-e-monetizacao", "nome": "Stores and monetization"}, {"id": "da-consola-a-loja", "nome": "From console to store"}], "qs": [{"n": 1, "tema": "Location", "q": "Tempo Açores only needs the nearest island. What accuracy should it ask the system for?", "ops": ["The highest, so it never misses the island", "Always GPS, as it is the surest source", "Only cell towers, so it never uses battery", "The lowest that is enough for the island"], "certa": 3, "porque": "High accuracy means GPS, and GPS drains battery, so you ask for the lowest the use case can live with. Cell towers alone are too coarse.", "area": "localizacao"}, {"n": 2, "tema": "Location", "q": "The person refused location and picked \"never again\". What does the app do on tapping \"Where am I?\"", "ops": ["Explains the problem and opens the settings", "Uses the last position saved for the person", "Turns the GPS on and asks for the position", "Shows the permission window once again"], "certa": 0, "porque": "After \"permanently denied\" the window no longer appears, only the phone settings can fix it. Asking again does nothing and reusing old positions is misleading.", "area": "localizacao"}, {"n": 3, "tema": "Location", "q": "How does <code>flutter_map</code> show a map of Angra do Heroísmo on screen?", "ops": ["It requests square images by zoom and place", "It downloads the whole world map on opening", "It draws the map from a local bundled file", "It requests one big image of the whole island"], "certa": 0, "porque": "A map is made of 256 px tiles and the app only requests those on screen, for the current zoom. There is no single map and no file holding everything.", "area": "localizacao"}, {"n": 4, "tema": "Location", "q": "Location permission was granted, but the phone's GPS is switched off. What case is this?", "ops": ["A normal case: cell towers give the position", "A restricted permission, due to parental control", "A denied permission, which is asked again", "A separate case: the service is switched off"], "certa": 3, "porque": "A disabled service is not a permission, it is the phone having location off, and the app handles it separately with a message and a shortcut to turn it on.", "area": "localizacao"}, {"n": 5, "tema": "Off screen", "q": "You left Tempo Açores halfway through a form and the system killed the app. What text is back when you reopen it?", "ops": ["Everything, as the system keeps the open screens", "Only what you typed in the last five minutes", "Only what the app saved when it went to background", "Nothing, because the app always wipes the form"], "certa": 2, "porque": "A killed app starts from scratch, so only what it saved earlier comes back, for example when it goes to background. The system does not keep your text.", "area": "fora-do-ecra"}, {"n": 6, "tema": "Off screen", "q": "You want a daily reminder at 20:00 that works even in airplane mode. Which solution fits?", "ops": ["A foreground service that is always running", "A push notification sent by a server", "A local notification set by the app", "A scheduled task that runs at night"], "certa": 2, "porque": "A local notification is scheduled by the app and needs no internet. Push depends on a server and a scheduled task gives no guarantee of the exact time.", "area": "fora-do-ecra"}, {"n": 7, "tema": "Off screen", "q": "A yellow warning arrives on the phone while Tempo Açores is closed. Who sent it?", "ops": ["A server, through FCM or APNs push", "The app itself, with an internal alarm", "<code>go_router</code>, while the app is still open", "WorkManager, every fifteen minutes"], "certa": 0, "porque": "A push notification comes from a server and arrives even when the app is closed. App alarms are local notifications and the router only handles screens.", "area": "fora-do-ecra"}, {"n": 8, "tema": "Off screen", "q": "Tapping the warning notification should open the São Miguel screen directly. What makes that possible?", "ops": ["A foreground service for that island", "A push notification with a longer text", "A deep link with the path /ilha/sao-miguel", "A scheduled task that opens the right screen"], "certa": 2, "porque": "The notification carries a path and the app hands it to the router, which opens the right screen. Without it the app opens on the home screen and the person has to search.", "area": "fora-do-ecra"}, {"n": 9, "tema": "Hardware", "q": "The weather app shows your position in airplane mode, but the map won't load. Why?", "ops": ["GPS sends the position and the map gets it", "GPS uses mobile data and the map Bluetooth", "GPS only listens, the map needs mobile data", "GPS uses Wi-Fi and the map uses satellites"], "certa": 2, "porque": "GPS only listens to satellites and needs no internet; only the map downloads data. The trap is thinking GPS talks to the satellites.", "area": "hardware"}, {"n": 10, "tema": "Hardware", "q": "Why does an NFC card work without a battery?", "ops": ["It has a tiny battery that lasts for years", "It uses the screen light to switch the chip on", "It connects to the phone by Bluetooth up close", "It takes its power from the reader's field"], "certa": 3, "porque": "The card's coil picks up the reader's field, which is enough for the chip to answer; away from the reader it is off. Battery and Bluetooth are mix-ups with other devices.", "area": "hardware"}, {"n": 11, "tema": "Hardware", "q": "On an older Android, a BLE scan asks for location. Why?", "ops": ["For privacy: nearby devices reveal where you are", "Because it is a package bug that is still unfixed", "Because the scan only reaches far with GPS turned on", "Because BLE uses satellites to find the peripheral"], "certa": 0, "porque": "Nearby Bluetooth devices can reveal where the person is, so Android requires location. It is not a bug and BLE does not use GPS.", "area": "hardware"}, {"n": 12, "tema": "Hardware", "q": "A banking app uses Face ID. What does it get from your face?", "ops": ["A photo of your face, kept only on the phone", "Just yes or no, the 3D map stays in the OS", "The 3D map of dots, to compare inside the app", "A photo of your face, stored on the server"], "certa": 1, "porque": "The 3D map is compared in the Secure Enclave and never leaves it; the app only gets yes or no. There is no photo, just infrared dots.", "area": "hardware"}, {"n": 13, "tema": "Observability", "q": "We want to know how many people open the forecast for Corvo. What do we use?", "ops": ["An analytics event, like <code>forecast_opened</code>", "A test that runs in CI on every PR", "A <code>log.error</code> with the exception stack trace", "A <code>log.warn</code> whenever the network fails"], "certa": 0, "porque": "Counting what people do is analytics: an event with a fixed name. Logs answer why something broke, not what gets used.", "area": "observabilidade"}, {"n": 14, "tema": "Testing and CI", "q": "Why write the test and watch it fail before fixing the bug?", "ops": ["So the new code runs faster in the tests", "So the teammate knows there is still work to do", "To prove the test really catches that bug", "So CI turns red and warns the team"], "certa": 2, "porque": "A test that was never red may pass with the bug still in it and proves nothing. Seeing it fail and then pass is the proof.", "area": "testes-e-ci"}, {"n": 15, "tema": "Testing and CI", "q": "In a Tempo Açores test, what does a fake repository do?", "ops": ["It retries the API request until it answers", "It keeps a copy of the real forecast for the test", "It runs the test in CI without needing an emulator", "It replaces the API and can fake a network failure"], "certa": 3, "porque": "The fake repository replaces the network and lets you trigger the error without internet, in the arrange part of the test. It touches no real data and publishes nothing.", "area": "testes-e-ci"}, {"n": 16, "tema": "Testing and CI", "q": "The CI on a pull request is red. What happens to the merge?", "ops": ["It goes in, but the deploy is left undone", "It goes in, and the teammate fixes main later", "It goes in if the group teammate approves the code", "It stays out of main until the tests pass"], "certa": 3, "porque": "Red does not get in, so main stays green and what is published passed the tests. A teammate's approval does not replace CI.", "area": "testes-e-ci"}, {"n": 17, "tema": "Observability", "q": "In Tempo Açores, what does 99.7% crash-free users mean for a version?", "ops": ["Almost all sessions ended without the app freezing up once", "Almost all people used the app without suffering a crash", "Almost all screens opened the forecast without showing an error", "Almost all API requests came back with the 200 status code"], "certa": 1, "porque": "The metric counts people with no crash in the period, not screens, requests or sessions. Above 99.5% is healthy and the stores watch it.", "area": "observabilidade"}, {"n": 18, "tema": "Observability", "q": "The Alerts tab shows wrong data and the version is already on phones. How do you turn it off without the store?", "ops": ["Delete the tab's logs on the server so the tab disappears", "Ask the store to pull the old version from all the phones", "Publish a new version and hope that people update the app", "Turn off the feature flag and the tab vanishes in seconds"], "certa": 3, "porque": "A flag changes an already installed version, no store involved: that is the kill switch. A store fix takes days and some people never update.", "area": "observabilidade"}, {"n": 19, "tema": "Observability", "q": "Which of these analytics events makes sense to record in Tempo Açores?", "ops": ["<code>favorite_saved</code>, with the island that the person picked", "<code>account_created</code>, with the email that the person gave at signup", "search, with the exact text that the person typed in", "<code>button_pressed</code>, on every tap on every single screen"], "certa": 0, "porque": "An event should answer a question, here how many people find the app useful. Never log typed text, emails or taps that answer nothing.", "area": "observabilidade"}, {"n": 20, "tema": "Observability", "q": "The app crashes on the phone before making any request. Why is there no trace in the pdm-api logs?", "ops": ["The server only records the requests that reach it", "The server logs only keep requests made in debug mode", "The phone only sends the logs when it is on Wi-Fi", "The server deletes the lines of requests that end in error"], "certa": 0, "porque": "Logs show what the server saw; what fails only on the phone needs crash capture in the app. Each tool answers a different question.", "area": "observabilidade"}, {"n": 21, "tema": "Testing and CI", "q": "You want to test that, offline, Tempo Açores shows the error and a Try again button. Which test do you write?", "ops": ["A unit test of the calculations of distances and times", "A widget test, with a fake repository that fails offline", "A whole-app test, connected to the real production API", "A unit test of <code>fromJson</code> with the JSON from the real API"], "certa": 1, "porque": "A widget test draws the screen in memory in under a second, and the fake pretends there is no network. fromJson and calculations do not draw screens.", "area": "testes-e-ci"}, {"n": 22, "tema": "Testing and CI", "q": "A test passes on Monday and fails on Tuesday with nobody touching the code. Why is that dangerous?", "ops": ["Flutter deletes the test after the second failure in a row", "The team gets used to red and stops looking at the result", "The fake stops answering the requests of the test", "The test runs slower every single time that it fails"], "certa": 1, "porque": "A flaky test passes and fails at random, for example by using today's date or the real API. The harm is the team ignoring red, even when it is a real bug.", "area": "testes-e-ci"}, {"n": 23, "tema": "Postmortems", "q": "Which of these postmortem sentences follows the rule of not pointing at anyone?", "ops": ["Rui wiped the database without asking for confirmation", "The engineer should have read the alert during the night", "One command can wipe the database without asking first", "The test team failed by not catching the error in time"], "certa": 2, "porque": "Blameless describes what in the system let the error through, not who made it. People afraid of punishment hide things, and what is hidden happens again.", "area": "postmortems"}, {"n": 24, "tema": "Postmortems", "q": "A CrowdStrike file had 20 fields and the program expected 21. Which lesson fits Tempo Açores?", "ops": ["Pin the Flutter version in the CI file and in the build file", "Retry the request nonstop until the API returns correct data", "Test the restore of backups, not just the backup itself", "Wrong API data should give an error on screen, not a crash"], "certa": 3, "porque": "The program read a 21st value that did not exist and crashed because it trusted the data. The others are lessons from other cases: Microsoft, red CI and GitLab.", "area": "postmortems"}, {"n": 25, "tema": "Signing and distribution", "q": "The release build of Tempo Açores opens, but login fails. It worked in debug. What is the likeliest cause?", "ops": ["The <code>versionCode</code> of the build is lower than the previous one", "The Internet permission is missing from the main manifest", "The upload key was created with a different password", "The <code>applicationId</code> is the same as another group's app"], "certa": 1, "porque": "In debug Flutter adds the Internet permission by itself; in release it only exists if it is in the main manifest. The other causes block installing, not login.", "area": "assinar-e-distribuir"}, {"n": 26, "tema": "Signing and distribution", "q": "A tester has version 1 and installs version 2 on top: «App not installed». What happened?", "ops": ["Version 2 was sent by email instead of through Firebase", "Version 2 was signed with a different key than version 1", "Version 2 has a higher <code>versionName</code> than version 1 does", "Version 2 was built with the Internet permission enabled"], "certa": 1, "porque": "The phone only accepts updates signed with the same key as the installed app, for example another computer's debug key. The versionName is just text to read.", "area": "assinar-e-distribuir"}, {"n": 27, "tema": "Signing and distribution", "q": "You are about to give testers a new Tempo Açores build. What must happen to the <code>versionCode</code>?", "ops": ["It must match the one in the published <code>applicationId</code>", "It must be reset back to 1 on each new distribution round", "It must match the number inside the app's <code>versionName</code>", "It must be higher than the one on the installed version"], "certa": 3, "porque": "Android compares the versionCode, the number after the + in pubspec, and refuses a lower one over a higher one. That is why it goes up on every distributed build.", "area": "assinar-e-distribuir"}, {"n": 28, "tema": "Signing and distribution", "q": "You want your app on three classmates' Android phones this week, free and without a store. Which option fits?", "ops": ["GitHub Release, using each person's debug key", "Firebase App Distribution, using the testers' emails", "Google Play internal testing, using the testers' emails", "Apple TestFlight, using the testers' emails"], "certa": 1, "porque": "App Distribution is free, has no review and serves Android. TestFlight is iOS only and internal testing needs a paid Play Console account.", "area": "assinar-e-distribuir"}, {"n": 29, "tema": "Channels and CI/CD", "q": "In Tempo Açores you want to know whenever the phone gets plugged in, each time it changes. Which channel?", "ops": ["An EventChannel, giving a stream from native to Dart", "A federated plugin, with one package per platform", "A MethodChannel, which asks native for the level once", "A MethodChannel, which asks every single second"], "certa": 0, "porque": "EventChannel is for when native announces changes. MethodChannel is question and answer, always started by Dart, and asking in a loop is polling.", "area": "channels-e-ci-cd"}, {"n": 30, "tema": "Channels and CI/CD", "q": "The app calls a MethodChannel and, in Chrome, crashes with MissingPluginException. Why?", "ops": ["The native side replied to the Dart call with an error", "On the web there is no Kotlin or Swift on the other side", "On the web a MethodChannel only accepts text messages", "The channel name has a slash in it, like <code>pdm/battery</code>"], "certa": 1, "porque": "A channel needs someone on the other side, and the web has no Kotlin or Swift. If native exists and says no, the exception is another one, PlatformException.", "area": "channels-e-ci-cd"}, {"n": 31, "tema": "Channels and CI/CD", "q": "The app's automatic build needs the upload key password. Where should it be stored?", "ops": ["In a comment on the project's issue, for the team", "In the <code>build.yml</code> file, inside the group's repository", "In <code>key.properties</code>, sent in the PR to the main branch", "In GitHub secrets, used only while the build runs"], "certa": 3, "porque": "Secrets live in encrypted repository secrets and the build recreates the files on a temporary machine. Anything pushed to git is visible to everyone with access.", "area": "channels-e-ci-cd"}, {"n": 32, "tema": "Channels and CI/CD", "q": "The group sets up a build that, on every merge to main, creates the APK and puts it in a Release. Which part is it?", "ops": ["CD, continuous delivery: each merge produces an installable version", "CI, continuous integration: each PR is checked automatically by GitHub", "CD, continuous delivery: each PR is approved by someone on the team", "CI, continuous integration: each commit runs all of the tests"], "certa": 0, "porque": "CI checks the code on every change; CD delivers a version on every accepted change. Building and publishing the APK is delivery, not verification.", "area": "channels-e-ci-cd"}, {"n": 33, "tema": "Stores and monetization", "q": "In an app installed on the phone, which payment must go through the store and pay a commission?", "ops": ["Ordering a meal in a delivery app", "Paying for an Uber ride in the app", "Buying the ferry ticket to Pico", "Unlocking the Pro dark theme"], "certa": 3, "porque": "Digital content used inside the app goes through the store. Rides, tickets and food are real-world services paid by card or Stripe.", "area": "lojas-e-monetizacao"}, {"n": 34, "tema": "Stores and monetization", "q": "A new personal Google Play account wants to publish a first app. What is required before production?", "ops": ["A company registration with a D-U-N-S number", "A closed test with 12 testers for 14 days", "A closed test with 100 testers for 7 days", "A manual review done by Google engineers"], "certa": 1, "porque": "Personal accounts need 12 testers for 14 days in a row. D-U-N-S is for company accounts, which skip this rule.", "area": "lojas-e-monetizacao"}, {"n": 35, "tema": "Stores and monetization", "q": "What is the main reason Apple rejects submissions on the App Store?", "ops": ["Business: outside payments and pricing", "Design: copies, spam, wrapped sites", "Performance: crashes, unfinished apps", "Legal: privacy and copyright problems"], "certa": 2, "porque": "Performance is the most common section: the app crashes or is unfinished. The others exist but weigh much less.", "area": "lojas-e-monetizacao"}, {"n": 36, "tema": "Stores and monetization", "q": "How is subscription app revenue split between old and new apps?", "ops": ["Most of it goes to apps launched in the last year", "Revenue is shared equally across all apps", "Most of it goes to apps launched before 2020", "Most new apps pass one thousand dollars a month"], "certa": 2, "porque": "Revenue is concentrated in older apps (brand, users, years of paywall tests). Only 17 in 100 new apps reach $1,000 a month.", "area": "lojas-e-monetizacao"}, {"n": 37, "tema": "From console to store", "q": "What is the order of the Google Play gates, from the smallest group to the largest?", "ops": ["Closed, internal, open and production", "Internal, closed, open and production", "Open, internal, closed and production", "Internal, open, closed and production"], "certa": 1, "porque": "You climb from internal (up to 100, no review) to closed, open and production, with the same build. The others swap the gates.", "area": "da-consola-a-loja"}, {"n": 38, "tema": "From console to store", "q": "Our app does not ask Firebase or PostHog for data in code. Must they appear in the data label?", "ops": ["No, only what our own code collects counts", "Yes, but only if the app has many users", "Yes, the packages collect data as well", "No, the store fills in the packages' label"], "certa": 2, "porque": "The label (Data safety, privacy labels) covers what the app and its SDKs collect. A false label can get the app removed.", "area": "da-consola-a-loja"}, {"n": 39, "tema": "From console to store", "q": "Apple rejects the app under rule 2.1: the reviewer could not sign in. What is the right response?", "ops": ["Remove the login and keep the same build number", "Resubmit the same build hoping for another reviewer", "Add a demo account and send a new build", "Argue the rule by email with the reviewer"], "certa": 2, "porque": "The reviewer needs a demo account in the notes, and a new build gets a higher number. Resubmitting or arguing does not help.", "area": "da-consola-a-loja"}, {"n": 40, "tema": "From console to store", "q": "Version 1.0.1 of Tempo Açores starts crashing at 20% of the rollout. What do you do?", "ops": ["Halt it, fix it and ship a new build", "Jump to 100% now to finish the process", "Wait for the crashes to drop on their own", "Undo the rollout, restore the old version"], "certa": 0, "porque": "You halt so nobody else gets it, fix it and ship a new build. There is no undo: people who have it keep it until the fix.", "area": "da-consola-a-loja"}]};
+const T = {pergunta:"Question",de:"of",seguinte:"Next",ver_fim:"See the result",certo:"Right.",errado:"Wrong. The right one is",mapa:"Your map",mapa_sub:"Right answers per area, so far.",sem_resp:"nothing yet",acabaste:"Done",certas:"right",estuda:"Study first",estuda_nada:"You got at least 3 out of 4 in every area. Go over the ones you missed below.",erradas:"The ones you missed",tua:"Your answer",a_certa:"The right one",recomecar:"Start again in another order",confirmar:"Delete your answers and start again?",intro:"40 questions in the test format, in an order that is only yours. At the end you see the areas where you missed the most: that is what you study this weekend.",nome:"Your name",comecar:"Start",sem_api:"No connection to the board: your map still works here."};
+const SALA = new URLSearchParams(location.search).get("sala") || D.sala;
+const API = "https://api-pdm.sublimecipher.com/v1/play/" + SALA + "/";
+const K = "pdm-revisao-" + SALA;
+const L = "ABCD";
+const $ = s => document.querySelector(s);
+const esc = s => s; // o texto vem das páginas da aula, já em HTML
+
+function load(){ try { return JSON.parse(localStorage.getItem(K)) } catch(e){ return null } }
+function save(){ try { localStorage.setItem(K, JSON.stringify(S)) } catch(e){} }
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
+function cor(p){ return `hsl(${Math.round(p * 120)},62%,${p > .5 ? 40 : 46}%)` }
+function fundo(p){ return `hsl(${Math.round(p * 120)},70%,92%)` }
+
+let S = load();
+let apiOk = true;
+
+function novo(nome){
+  S = { id: (S && S.id) || Math.random().toString(36).slice(2, 12), nome, ordem: shuffle(D.qs.map((_, i) => i)),
+        perm: D.qs.map(() => shuffle([0, 1, 2, 3])), resp: {}, i: 0 };
+  save(); render();
+}
+
+function contas(){
+  const c = {}; D.areas.forEach(a => c[a.id] = { r: 0, t: 0 });
+  for (const [qi, op] of Object.entries(S ? S.resp : {})) { const q = D.qs[qi]; c[q.area].t++; if (op === q.certa) c[q.area].r++ }
+  return c;
+}
+
+function enviar(area){
+  const c = contas()[area];
+  fetch(API + area, { method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ player: S.id, name: S.nome, team: D.lang, right: c.r, total: c.t }) })
+    .then(r => { apiOk = r.ok; mapa() }).catch(() => { apiOk = false; mapa() });
+}
+
+function mapa(){
+  const c = contas();
+  $("#mapa").innerHTML = `<h2>${T.mapa}</h2><p class="meta">${T.mapa_sub}</p>` + D.areas.map(a => {
+    const x = c[a.id], p = x.t ? x.r / x.t : 0;
+    return `<div class="area"><div class="lin"><span>${a.nome}</span><span>${x.t ? x.r + "/" + x.t : T.sem_resp}</span></div>
+      <div class="barra"><i style="width:${x.t ? Math.max(p * 100, 4) : 0}%;background:${cor(p)}"></i></div></div>`
+  }).join("") + (apiOk ? "" : `<p class="aviso">${T.sem_api}</p>`);
+}
+
+function inicio(){
+  $("#palco").innerHTML = `<p class="q" style="font-weight:400">${T.intro}</p>
+    <form id="f"><input id="nome" required maxlength="24" placeholder="${T.nome}" autocomplete="name"><button class="btn">${T.comecar}</button></form>`;
+  $("#f").onsubmit = e => { e.preventDefault(); const n = $("#nome").value.trim(); if (n) novo(n) };
+  $("#nome").focus();
+}
+
+function pergunta(){
+  const qi = S.ordem[S.i], q = D.qs[qi], perm = S.perm[qi], dada = S.resp[qi];
+  const area = D.areas.find(a => a.id === q.area).nome;
+  const feito = Object.keys(S.resp).length;
+  let h = `<div class="prog"><i style="width:${feito / D.qs.length * 100}%"></i></div>
+    <p class="meta">${T.pergunta} ${S.i + 1} ${T.de} ${D.qs.length} · ${area}</p><p class="q">${esc(q.q)}</p><ol class="ops">`;
+  perm.forEach((o, k) => {
+    let cls = "";
+    if (dada !== undefined) { if (o === q.certa) cls = "ok"; else if (o === dada) cls = "bad" }
+    h += `<li><button data-o="${o}" class="${cls}" ${dada !== undefined ? "disabled" : ""}><b>${L[k]}</b><span>${q.ops[o]}</span></button></li>`;
+  });
+  h += `</ol>`;
+  if (dada !== undefined) {
+    const certo = dada === q.certa, letra = L[perm.indexOf(q.certa)];
+    const ultima = S.i === D.qs.length - 1;
+    h += `<div class="fb"><strong class="${certo ? "ok" : "bad"}">${certo ? T.certo : T.errado + " " + letra + "."}</strong> ${q.porque}</div>
+      <div class="acoes"><button class="btn" id="seg">${ultima ? T.ver_fim : T.seguinte}</button></div>`;
+  }
+  $("#palco").innerHTML = h;
+  document.querySelectorAll(".ops button:not(:disabled)").forEach(b => b.onclick = () => {
+    S.resp[qi] = +b.dataset.o; save(); enviar(q.area); render();
+  });
+  const seg = $("#seg"); if (seg) { seg.onclick = () => { S.i++; save(); render(); window.scrollTo(0, 0) }; seg.focus({ preventScroll: true }) }
+}
+
+function fim(){
+  const c = contas(); let r = 0; D.areas.forEach(a => r += c[a.id].r);
+  const fracas = D.areas.map(a => ({ a, p: c[a.id].t ? c[a.id].r / c[a.id].t : 0 })).filter(x => x.p < .75).sort((x, y) => x.p - y.p);
+  let h = `<div class="fim"><h2>${T.acabaste}: ${r} ${T.de} ${D.qs.length} ${T.certas}</h2>
+    <p class="meta" style="margin-top:14px;font-weight:600;color:var(--ink)">${T.estuda}</p>`;
+  h += fracas.length ? `<div class="estuda">${fracas.map(x => `<span style="background:${fundo(x.p)};color:hsl(${Math.round(x.p * 120)},70%,26%)">${x.a.nome} · ${c[x.a.id].r}/${c[x.a.id].t}</span>`).join("")}</div>` : `<p>${T.estuda_nada}</p>`;
+  const erradas = S.ordem.filter(qi => S.resp[qi] !== D.qs[qi].certa);
+  if (erradas.length) {
+    h += `<h3 style="margin:26px 0 6px">${T.erradas}</h3>` + erradas.map(qi => { const q = D.qs[qi];
+      return `<div class="err"><p class="t">${D.areas.find(a => a.id === q.area).nome}</p><p><b>${q.q}</b></p>
+        <p style="color:var(--bad)">${T.tua}: ${q.ops[S.resp[qi]]}</p><p style="color:var(--ok)">${T.a_certa}: ${q.ops[q.certa]}</p><p class="t">${q.porque}</p></div>` }).join("");
+  }
+  h += `<div class="acoes"><button class="btn sec" id="rec">${T.recomecar}</button></div></div>`;
+  $("#palco").innerHTML = h;
+  $("#rec").onclick = () => { if (confirm(T.confirmar)) { const nome = S.nome; novo(nome); D.areas.forEach(a => enviar(a.id)) } };
+}
+
+function render(){
+  mapa();
+  if (!S || !S.nome || !S.ordem) return inicio();
+  if (S.i >= D.qs.length) return fim();
+  pergunta();
+}
+document.addEventListener("keydown", e => {
+  if (!S || !S.ordem || S.i >= D.qs.length || e.target.tagName === "INPUT") return;
+  const k = L.indexOf(e.key.toUpperCase()); if (k < 0) return;
+  const b = document.querySelectorAll(".ops button")[k]; if (b && !b.disabled) b.click();
+});
+render();
+</script>
+</body>
+</html>
