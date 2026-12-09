@@ -41,8 +41,8 @@
     { n: 33, d: "2026-12-04", h: "08:30-12:30", t: "Revisão para o teste 2", te: "Revision for test 2", repo: null, kind: "workshop" },
     { n: 34, d: "2026-12-07", h: "16:00-18:00", t: "Teste escrito 2", te: "Written test 2", repo: null, kind: "test" },
     { n: 35, d: "2026-12-09", h: "16:30-18:30", t: "Release final e como vai ser a defesa", te: "Final release and what the defence looks like", repo: null, kind: "" },
-    { n: 36, d: "2026-12-14", h: "16:00-18:00", t: "Apresentações e defesas (I)", te: "Presentations and defences (I)", repo: null, kind: "final" },
-    { n: 37, d: "2026-12-16", h: "08:30-10:30", t: "Apresentações e defesas (II) e encerramento", te: "Presentations and defences (II) and wrap-up", repo: null, kind: "final" }
+    { n: 36, d: "2026-12-14", h: "16:00-18:00", t: "Apresentações e defesas", te: "Presentations and defences", repo: null, kind: "final" },
+    { n: 37, d: "2026-12-16", h: "08:30-10:30", t: "Encerramento", te: "Wrap-up", repo: null, kind: "final" }
   ];
   // Língua da página: <html lang="en"> nas páginas de en/, português nas restantes.
   var EN = (document.documentElement.getAttribute("lang") || "").toLowerCase().indexOf("en") === 0;
